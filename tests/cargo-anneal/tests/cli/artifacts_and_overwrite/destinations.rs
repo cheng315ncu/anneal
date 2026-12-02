@@ -264,3 +264,7 @@ fn rejects_invalid_olean_cache_and_prebuilt_dir_roots() {
         ck_d(d, dr, &["--prebuilt-dir", &pb], None, exp, pat);
     }
 }
+
+#[cfg(feature = "setup")]
+#[path = "destinations/setup_install_at_archive_edges.rs"]
+mod setup_install_at_archive_edges;
