@@ -262,3 +262,6 @@ fn three_tier_diff_formats_ledger_and_policy_gates() {
     assert_eq!(ri(&[&cp, "--require-kernel-replay", "2"]).0, Some(1));
     assert_eq!(ri(&[&cp, "--allowed-axioms", "propext"]).0, Some(1));
 }
+
+#[path = "passive_taint_and_scope/core_sanitize_and_identifiers.rs"]
+mod core_sanitize_and_identifiers;
