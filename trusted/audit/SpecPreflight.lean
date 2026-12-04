@@ -7,10 +7,12 @@
 -- those terms.
 
 import Lean.Elab.Import
+import Lean.Elab.Term
 import Lean.Parser.Tactic
 import Lean.Compiler.ImplementedByAttr
 import Lean.Compiler.ExternAttr
 import Lean.Compiler.CSimpAttr
+import Lean.Util.PtrSet
 
 /-!
 # Runtime Target Preflight and Module Index (`SpecPreflight.lean`)
@@ -1873,6 +1875,331 @@ def isPairedUnsafeRec (env : Environment) (m : Name) (ci : ConstantInfo) :
       | _, _ => false
     | none => false
 
+/-- Return the final result-sort universe level of an inductive type
+`∀ ..., Sort lvl`, or `none` if the type does not end in a `Sort`. -/
+def inductiveResultSortLevel? : Expr → Option Level
+  | .forallE _ _ body _ => inductiveResultSortLevel? body
+  | .sort lvl => some lvl
+  | _ => none
+
+/-- Return `true` iff `env` contains Lean 4.37+'s foundation `getObjTagNat`
+primitive (`unsafe opaque getObjTagNat.{u}`) declared in `Init.Prelude`. Fails
+closed (`false`) on toolchains lacking the primitive (such as Lean 4.35) and
+whenever any other module defines a forged root `getObjTagNat`. -/
+def hasFoundationGetObjTagNat (env : Environment) : Bool :=
+  match env.find? `getObjTagNat, env.getModuleIdxFor? `getObjTagNat with
+  | some (.opaqueInfo oi), some idx =>
+    env.header.moduleNames[idx.toNat]? == some `Init.Prelude &&
+      oi.isUnsafe && oi.levelParams.length == 1
+  | _, _ => false
+
+/-- Build `head (bvar b_0) ... (bvar b_n)` for a list of de Bruijn indices. -/
+def mkBVarAppList (head : Expr) (bvars : List Nat) : Expr :=
+  bvars.foldl (fun acc idx => .app acc (.bvar idx)) head
+
+/-- Strip `n` nested `.lam` binders, returning the inner body. -/
+def stripNLams : Nat → Expr → Option Expr
+  | 0, e => some e
+  | k + 1, .lam _ _ b _ => stripNLams k b
+  | _, _ => none
+
+/-- Check whether `motive` has the exact `T.ctorIdx` `casesOn` motive shape:
+`numIndices` index lambdas followed by a scrutinee lambda whose domain is
+`indName.{lvls}` applied to the shifted parameter bvars and the motive's index
+bvars, returning `Nat`. -/
+def isCtorIdxMotive (indName : Name) (lvls : List Level)
+    (numParams numIndices : Nat) (motive : Expr) : Bool :=
+  let arity := numParams + numIndices
+  let paramBvars := (List.range numParams).map fun j => arity + numIndices - j
+  let idxBvars := (List.range numIndices).map fun r => numIndices - 1 - r
+  let expectedScrutDom :=
+    mkBVarAppList (.const indName lvls) (paramBvars ++ idxBvars)
+  go numIndices motive expectedScrutDom
+where
+  go : Nat → Expr → Expr → Bool
+    | 0, .lam _ dom (.const `Nat []) _, expectedScrutDom =>
+      dom == expectedScrutDom
+    | k + 1, .lam _ _ body _, expectedScrutDom =>
+      go k body expectedScrutDom
+    | _, _, _ => false
+
+/-- Check whether `parentVal` has Lean's canonical `mkCtorIdx` body shape:
+`numParams + numIndices + 1` lambdas matching `parentTy`'s `forallE` binders
+with codomain `Nat`, whose body is literally
+`T.casesOn.{1, lvls} params... motive indices... (bvar 0) minor_0 ... minor_{k-1}`
+where each `minor_cidx` wraps `.lit (.natVal cidx)` in `ctor.numFields` lambdas.
+This prevents user-authored `T.ctorIdx` definitions from hiding an
+`@[implemented_by T.ctorIdx._impl]` runtime-vs-kernel divergence. -/
+def isCtorIdxParentBody (env : Environment) (indVal : InductiveVal)
+    (parentTy parentVal : Expr) : Bool :=
+  let lvls := indVal.levelParams.map .param
+  let arity := indVal.numParams + indVal.numIndices
+  match stripOuter arity parentTy parentVal with
+  | none => false
+  | some body =>
+    match body.getAppFn with
+    | .const fnName fnLvls =>
+      let args := body.getAppArgs
+      let minorBase := indVal.numParams + 1 + indVal.numIndices + 1
+      if fnName != .str indVal.name "casesOn" ||
+          fnLvls != (.succ .zero :: lvls) ||
+          args.size != minorBase + indVal.ctors.length then false
+      else
+        let paramsOk := (List.range indVal.numParams).all fun i =>
+          args[i]? == some (.bvar (arity - i))
+        let motiveOk := match args[indVal.numParams]? with
+          | some mot =>
+            isCtorIdxMotive indVal.name lvls indVal.numParams indVal.numIndices mot
+          | none => false
+        let indicesOk := (List.range indVal.numIndices).all fun r =>
+          args[indVal.numParams + 1 + r]? == some (.bvar (indVal.numIndices - r))
+        let scrutOk :=
+          args[indVal.numParams + 1 + indVal.numIndices]? == some (.bvar 0)
+        let minorsOk := (List.range indVal.ctors.length).all fun cidx =>
+          match indVal.ctors[cidx]?, args[minorBase + cidx]? with
+          | some ctorName, some minor =>
+            match env.find? ctorName with
+            | some (.ctorInfo ctorVal) =>
+              ctorVal.induct == indVal.name && ctorVal.cidx == cidx &&
+                stripNLams ctorVal.numFields minor == some (.lit (.natVal cidx))
+            | _ => false
+          | _, _ => false
+        paramsOk && motiveOk && indicesOk && scrutOk && minorsOk
+    | _ => false
+where
+  stripOuter : Nat → Expr → Expr → Option Expr
+    | 0, .forallE _ pDom (.const `Nat []) pBi, .lam _ vDom body vBi =>
+      if pDom == vDom && pBi == vBi then some body else none
+    | k + 1, .forallE _ pDom pBody pBi, .lam _ vDom vBody vBi =>
+      if pDom == vDom && pBi == vBi then stripOuter k pBody vBody else none
+    | _, _, _ => none
+
+/-- Check whether `val` has the exact lambda-and-`getObjTagNat` body generated
+by Lean 4.37+ `Lean.mkCtorIdxImpl` for an inductive `indName` with universe
+parameters `lvls`, result sort level `indSortLvl`, `arity` parameters and
+indices, and parent `T.ctorIdx` type `parentTy`: every lambda binder domain and
+`BinderInfo` matches `parentTy`'s corresponding `forallE` binder, the codomain
+is `Nat`, and the body is literally
+`getObjTagNat.{indSortLvl} (indName.{lvls} bvar_arity ... bvar_1) (bvar 0)`. -/
+def isCtorIdxImplBody (indName : Name) (lvls : List Level) (arity : Nat)
+    (indSortLvl : Level) (parentTy val : Expr) : Bool :=
+  let expectedIndApp :=
+    mkBVarAppList (.const indName lvls) ((List.range arity).map fun i => arity - i)
+  go arity parentTy val expectedIndApp
+where
+  go : Nat → Expr → Expr → Expr → Bool
+    | 0, .forallE _ pDom (.const `Nat []) pBi, .lam _ vDom body vBi,
+        expectedIndApp =>
+      pDom == vDom && pBi == vBi &&
+        match body with
+        | .app (.app (.const `getObjTagNat [tagLvl]) tyArg) (.bvar 0) =>
+          tagLvl == indSortLvl && tyArg == expectedIndApp
+        | _ => false
+    | k + 1, .forallE _ pDom pBody pBi, .lam _ vDom vBody vBi,
+        expectedIndApp =>
+      pDom == vDom && pBi == vBi && go k pBody vBody expectedIndApp
+    | _, _, _, _ => false
+
+/-- Check that `parentTy` has the exact `indVal.numParams + indVal.numIndices`
+outer `forallE` binder domains of `indVal.type`, followed by a scrutinee
+binder of type `indVal.name.{lvls} bvar_{arity-1} ... bvar_0` and codomain
+`Nat`. -/
+def isCtorIdxParentType (indVal : InductiveVal) (parentTy : Expr) : Bool :=
+  let lvls := indVal.levelParams.map .param
+  let arity := indVal.numParams + indVal.numIndices
+  let expectedScrutDom :=
+    mkBVarAppList (.const indVal.name lvls)
+      ((List.range arity).map fun i => arity - 1 - i)
+  go arity indVal.type parentTy expectedScrutDom
+where
+  go : Nat → Expr → Expr → Expr → Bool
+    | 0, .sort _, .forallE _ scrutDom (.const `Nat []) _, expectedScrutDom =>
+      scrutDom == expectedScrutDom
+    | k + 1, .forallE _ iDom iBody _, .forallE _ pDom pBody _, expectedScrutDom =>
+      iDom == pDom && go k iBody pBody expectedScrutDom
+    | _, _, _, _ => false
+
+/-- Peel `n` leading `forallE` binders and return the remaining body. -/
+private def stripNForalls : Nat → Expr → Option Expr
+  | 0, e => some e
+  | k + 1, .forallE _ _ body _ => stripNForalls k body
+  | _, _ => none
+
+/-- Check whether `e` is a canonical `T.casesOn` minor wrapper passed to
+`T.rec` for constructor `cidx` (out of `numCtors`) with `numFields` fields:
+either the bare `casesOn` minor parameter `bvar (numCtors - 1 - cidx)` (when
+`T.rec` introduces no induction hypotheses), or `numFields + nIH` lambdas
+applying `bvar (numCtors - 1 - cidx + numFields + nIH)` to the `numFields`
+field binders `[numFields + nIH - 1, ..., nIH]`. -/
+private def isCanonicalCasesOnMinor (numCtors cidx numFields : Nat)
+    (e : Expr) : Bool :=
+  let baseBVar := numCtors - 1 - cidx
+  if e == .bvar baseBVar then
+    true
+  else
+    let rec peel (depth : Nat) : Expr → Nat × Expr
+      | .lam _ _ body _ => peel (depth + 1) body
+      | body => (depth, body)
+    let (totalLams, body) := peel 0 e
+    if totalLams < numFields then
+      false
+    else
+      let expected :=
+        mkBVarAppList (.bvar (baseBVar + totalLams))
+          ((List.range numFields).map fun j => totalLams - 1 - j)
+      body == expected
+
+/-- Verify that `T.casesOn` is Lean's canonical safe `.defnInfo` in module `m`
+delegating directly to the kernel-generated `.recInfo` `T.rec` in module `m`
+with exact parameter, motive, constructor-aligned minor, index, and scrutinee
+wiring. Prevents a crafted `.olean` from replacing `T.casesOn` with a divergent
+safe definition while preserving `T.ctorIdx`'s surface syntax. -/
+def isCanonicalCasesOn (env : Environment) (m : Name)
+    (indVal : InductiveVal) : Bool :=
+  let casesName := .str indVal.name "casesOn"
+  let recName := .str indVal.name "rec"
+  match env.find? casesName, env.getModuleIdxFor? casesName,
+      env.find? recName, env.getModuleIdxFor? recName with
+  | some casesCi@(.defnInfo casesVal), some casesIdx,
+      some (.recInfo recVal), some recIdx =>
+    let k := indVal.ctors.length
+    let p := indVal.numParams
+    let q := indVal.numIndices
+    let nmot := recVal.numMotives
+    let nmin := recVal.numMinors
+    let levelsOk :=
+      match casesVal.levelParams with
+      | motiveLvl :: rest =>
+        rest == indVal.levelParams && !indVal.levelParams.contains motiveLvl &&
+          recVal.levelParams == casesVal.levelParams
+      | [] => false
+    if env.header.moduleNames[casesIdx.toNat]? != some m ||
+        env.header.moduleNames[recIdx.toNat]? != some m ||
+        casesCi.isUnsafe || casesCi.isPartial ||
+        recVal.k || recVal.all != indVal.all ||
+        recVal.numParams != p || recVal.numIndices != q ||
+        recVal.rules.length != k || nmot == 0 || nmin < k ||
+        !levelsOk then
+      false
+    else
+      let expectedMotiveSlot? : Option Nat :=
+        match stripNForalls (p + nmot + nmin + q + 1) recVal.type with
+        | some retTy =>
+          match retTy.getAppFn with
+          | .bvar b =>
+            let base := nmin + q + 1
+            if base <= b && b < base + nmot then
+              some (nmot - 1 - (b - base))
+            else
+              none
+          | _ => none
+        | none => none
+      match expectedMotiveSlot?,
+          stripNLams (p + 1 + q + 1 + k) casesVal.value with
+      | some motiveSlot, some casesBody =>
+        match casesBody.getAppFn with
+        | .const fnName fnLvls =>
+          let rArgs := casesBody.getAppArgs
+          if fnName != recName ||
+              fnLvls != casesVal.levelParams.map .param ||
+              rArgs.size != p + nmot + nmin + q + 1 then
+            false
+          else
+            let paramsOk := (List.range p).all fun i =>
+              rArgs[i]? == some (.bvar (p + q + k + 1 - i))
+            let motiveOk :=
+              rArgs[p + motiveSlot]? == some (.bvar (q + 1 + k))
+            let indicesOk := (List.range q).all fun r =>
+              rArgs[p + nmot + nmin + r]? == some (.bvar (q + k - r))
+            let scrutOk :=
+              rArgs[p + nmot + nmin + q]? == some (.bvar k)
+            let minorsOk := (List.range k).all fun cidx =>
+              match indVal.ctors[cidx]?, recVal.rules[cidx]? with
+              | some ctorName, some rule =>
+                match env.find? ctorName with
+                | some (.ctorInfo ctorVal) =>
+                  if ctorVal.induct != indVal.name ||
+                      ctorVal.cidx != cidx ||
+                      rule.ctor != ctorName ||
+                      rule.nfields != ctorVal.numFields then
+                    false
+                  else
+                    match stripNLams (p + nmot + nmin + rule.nfields) rule.rhs with
+                    | some rhsBody =>
+                      match rhsBody.getAppFn with
+                      | .bvar b =>
+                        if rule.nfields <= b && b < rule.nfields + nmin then
+                          let minorIdx := rule.nfields + nmin - 1 - b
+                          match rArgs[p + nmot + minorIdx]? with
+                          | some rMinor =>
+                            isCanonicalCasesOnMinor k cidx ctorVal.numFields rMinor
+                          | none => false
+                        else
+                          false
+                      | _ => false
+                    | none => false
+                | _ => false
+              | _, _ => false
+            paramsOk && motiveOk && indicesOk && scrutOk && minorsOk
+        | _ => false
+      | _, _ => false
+  | _, _, _, _ => false
+
+/-- Return `true` when `ci` is the compiler-generated `T.ctorIdx._impl`
+auxiliary paired by Lean 4.37+ (`Lean/Meta/Constructions/CtorIdx.lean`) with a
+safe, non-`Prop` multi-constructor inductive `T` in module `m`: foundation
+`Init` `getObjTagNat` exists in `env`, `ci` is an `unsafe`, `.opaque`-hint
+`.defnInfo` whose parent `T.ctorIdx` is a safe, non-partial, `.regular`-hint
+`.defnInfo` in `m` with matching `type` (aligned to `indVal.type` and
+`T params... indices... → Nat`), `levelParams`, canonical `T.casesOn`
+delegating to kernel `T.rec`, and canonical `T.casesOn` constructor-index body,
+and `ci.value` is literally
+`fun params... indices... discr => getObjTagNat.{indSortLvl} (T ...) discr`. -/
+def isPairedCtorIdxImpl (env : Environment) (m : Name) (ci : ConstantInfo) :
+    Bool :=
+  if !hasFoundationGetObjTagNat env then false
+  else match ci with
+  | .defnInfo v =>
+    if v.safety != .unsafe || !(v.hints matches .opaque) then false
+    else match ci.name with
+      | .str parent@(.str indName "ctorIdx") "_impl" =>
+        match env.find? indName, env.getModuleIdxFor? indName,
+            env.find? parent, env.getModuleIdxFor? parent with
+        | some (.inductInfo indVal), some indIdx,
+            some parentCi@(.defnInfo parentVal), some pIdx =>
+          match inductiveResultSortLevel? indVal.type with
+          | some indSortLvl =>
+            env.header.moduleNames[indIdx.toNat]? == some m &&
+              env.header.moduleNames[pIdx.toNat]? == some m &&
+              !indVal.isUnsafe && indVal.numCtors > 1 &&
+              indSortLvl.isNeverZero &&
+              indVal.levelParams == ci.levelParams &&
+              !parentCi.isUnsafe && !parentCi.isPartial &&
+              (parentVal.hints matches .regular _) &&
+              ci.type == parentCi.type &&
+              ci.levelParams == parentCi.levelParams &&
+              isCtorIdxParentType indVal parentCi.type &&
+              isCanonicalCasesOn env m indVal &&
+              isCtorIdxParentBody env indVal parentCi.type parentVal.value &&
+              isCtorIdxImplBody indName (indVal.levelParams.map .param)
+                (indVal.numParams + indVal.numIndices) indSortLvl
+                parentCi.type v.value
+          | none => false
+        | _, _, _, _ => false
+      | _ => false
+  | _ => false
+
+/-- Return `true` when `(declName, implName)` is Lean 4.37+'s compiler-generated
+`@[implemented_by T.ctorIdx._impl]` entry on `T.ctorIdx` in module `m`, backed
+by a verified `isPairedCtorIdxImpl` declaration. -/
+def isPairedCtorIdxImplementedBy (env : Environment) (m : Name)
+    (declName implName : Name) : Bool :=
+  implName == .str declName "_impl" &&
+    (match env.getModuleIdxFor? implName with
+     | some idx => env.header.moduleNames[idx.toNat]? == some m
+     | none => false) &&
+    (env.find? implName).any (isPairedCtorIdxImpl env m)
+
 /-- Fail closed when module `m`'s compiled `isModule` header flag `actual`
 differs from the `"isModule"` expectation `expected` that `cargo-anneal`
 derived from the staged source header. -/
@@ -1898,6 +2225,33 @@ private def readUInt64LE (bytes : ByteArray) (off : Nat) : Nat :=
 private def alignUp64K (n : Nat) : Nat :=
   ((n + 65535) / 65536) * 65536
 
+namespace ModuleDataLayoutV435
+def numObjs
+    (_ : Bool → Array Import → Array Name → Array ConstantInfo → Array Name →
+      Array (Name × Array EnvExtensionEntry) → ModuleData) : Nat :=
+  5
+end ModuleDataLayoutV435
+
+namespace ModuleDataLayoutV437
+def numObjs {α β : Type}
+    (_ : Bool → Array Import → Array Name → Array ConstantInfo → Array Name →
+      Array (Name × Array EnvExtensionEntry) → α → β → ModuleData) : Nat :=
+  7
+end ModuleDataLayoutV437
+
+open ModuleDataLayoutV435 ModuleDataLayoutV437 in
+/-- Object-field count of `Lean.ModuleData` in the active Lean toolchain,
+statically checked against `@ModuleData.mk` (`5` in Lean 4.35; `7` in Lean
+4.37+ after `constTrie?` and `extraConstTrie?` were added). -/
+def expectedModuleDataNumObjs : Nat :=
+  numObjs @ModuleData.mk
+
+/-- Minimum byte size of a serialized `Lean.ModuleData` constructor object
+(8-byte header + `expectedModuleDataNumObjs` 8-byte pointers + 8-byte padded
+scalar section carrying `isModule : Bool`). -/
+def expectedModuleDataBytes : Nat :=
+  8 + expectedModuleDataNumObjs * 8 + 8
+
 /-- Pure, bounds-checked read of `ModuleData.isModule` from the root object of
 a primary `.olean` v2 file without invoking `CompactedRegion.read` or `mmap`. -/
 private def parsePrimaryOleanIsModule (m : Name) (bytes : ByteArray)
@@ -1910,12 +2264,13 @@ private def parsePrimaryOleanIsModule (m : Name) (bytes : ByteArray)
   let rootOff := rootPtr - baseAddr
   if rootOff % 8 != 0 then
     fail s!"unaligned olean root pointer in {m}"
-  if rootOff < oleanHeaderSize + 8 || rootOff + 56 > bytes.size then
+  if rootOff < oleanHeaderSize + 8 ||
+      rootOff + expectedModuleDataBytes > bytes.size then
     fail s!"out-of-bounds olean root object in {m}"
   let numObjs := (bytes.get! (rootOff + 6)).toNat
   let tag := (bytes.get! (rootOff + 7)).toNat
   let scalarOff := rootOff + 8 + numObjs * 8
-  if tag != 0 || numObjs != 5 then
+  if tag != 0 || numObjs != expectedModuleDataNumObjs then
     fail s!"invalid olean ModuleData layout in {m}"
   let flag := bytes.get! scalarOff
   if flag == 0 then
@@ -2000,13 +2355,14 @@ def validateOleanRegionChain (m : Name) (parts : Array System.FilePath)
         | fail s!"out-of-bounds olean companion root object in {m}"
       if rootOff % 8 != 0 then
         fail s!"unaligned olean companion root pointer in {m}"
-      if rootOff < oleanHeaderSize + 8 || rootOff + 56 > rBytes.size then
+      if rootOff < oleanHeaderSize + 8 ||
+          rootOff + expectedModuleDataBytes > rBytes.size then
         fail s!"out-of-bounds olean companion root object in {m}"
-      let numObjs := rBytes.get! (rootOff + 6)
+      let numObjs := (rBytes.get! (rootOff + 6)).toNat
       let tag := rBytes.get! (rootOff + 7)
-      unless numObjs == 5 && tag == 0 do
+      unless numObjs == expectedModuleDataNumObjs && tag == 0 do
         fail s!"invalid olean companion ModuleData layout in {m}"
-      let isModByte := rBytes.get! (rootOff + 8 + 5 * 8)
+      let isModByte := rBytes.get! (rootOff + 8 + expectedModuleDataNumObjs * 8)
       unless isModByte == 0 || isModByte == 1 do
         fail s!"invalid olean companion isModule flag in {m}"
       prevEndAligned := some (alignUp64K (baseAddr + bytes.size))
@@ -2088,6 +2444,48 @@ def sameConstantShape (a b : ConstantInfo) : Bool :=
       | _, _ => false
     | _, _ => true
 
+/-- Strict structural equality for `ConstantInfo` comparing all `Expr` fields
+with `Expr.equal` (preserving binder names and `BinderInfo`, unlike `Expr.eqv`
+/ `BEq Expr`). Used by `validateModuleDataTries` to verify Lean 4.37+
+`ModuleData.constTrie?` leaves against the validated `constants` array. -/
+def sameStrictConstantShape (a b : ConstantInfo) : Bool :=
+  let sameOptExpr : Option Expr → Option Expr → Bool
+    | some e1, some e2 => e1.equal e2
+    | none, none => true
+    | _, _ => false
+  let kindAndFlags :=
+    a.name == b.name && kind a == kind b &&
+    a.isUnsafe == b.isUnsafe && a.isPartial == b.isPartial &&
+    a.levelParams == b.levelParams && a.type.equal b.type &&
+    sameOptExpr (a.value? true) (b.value? true) && a.all == b.all
+  if !kindAndFlags then
+    false
+  else
+    match a, b with
+    | .defnInfo da, .defnInfo db =>
+      da.hints == db.hints
+    | .inductInfo ia, .inductInfo ib =>
+      ia.numParams == ib.numParams && ia.numIndices == ib.numIndices &&
+      ia.ctors == ib.ctors && ia.numNested == ib.numNested &&
+      ia.isRec == ib.isRec && ia.isReflexive == ib.isReflexive
+    | .ctorInfo ca, .ctorInfo cb =>
+      ca.induct == cb.induct && ca.cidx == cb.cidx &&
+      ca.numParams == cb.numParams && ca.numFields == cb.numFields
+    | .recInfo ra, .recInfo rb =>
+      ra.all == rb.all &&
+      ra.numParams == rb.numParams && ra.numIndices == rb.numIndices &&
+      ra.numMotives == rb.numMotives && ra.numMinors == rb.numMinors &&
+      ra.k == rb.k &&
+      ra.rules.length == rb.rules.length &&
+      (ra.rules.zip rb.rules).all fun (r1, r2) =>
+        r1.ctor == r2.ctor && r1.nfields == r2.nfields &&
+        r1.rhs.equal r2.rhs
+    | .quotInfo qa, .quotInfo qb =>
+      match qa.kind, qb.kind with
+      | .type, .type | .ctor, .ctor | .lift, .lift | .ind, .ind => true
+      | _, _ => false
+    | _, _ => true
+
 /-- Verify that a companion `.olean` / `.olean.server` constant `compCi` matches
 its `.olean.private` counterpart `privCi`: either full structural equality of a
 non-`unsafe` constant (`!compCi.isUnsafe && sameConstantShape privCi compCi`)
@@ -2097,19 +2495,396 @@ or, under `isMod = true`, Lean's module-system body erasure of a non-`unsafe`
 (`https://github.com/leanprover/lean4/blob/5045d0056413266e57c625dcd7c365b10e377c52/src/Lean/AddDecl.lean#L113-L127`,
 which maps `DefinitionSafety.partial`—such as a non-`@[expose]` recursive
 definition's `<f>._unsafe_rec` auxiliary—to `AxiomVal.isUnsafe = true`). -/
-def isValidCompanionConstant (isMod : Bool) (privCi compCi : ConstantInfo) :
-    Bool :=
-  !privCi.isUnsafe && (
-    (!compCi.isUnsafe && sameConstantShape privCi compCi) ||
-    (isMod && match privCi, compCi with
-      | .thmInfo _, .axiomInfo ax
-      | .defnInfo _, .axiomInfo ax
-      | .opaqueInfo _, .axiomInfo ax =>
-        ax.isUnsafe == privCi.isPartial &&
-          compCi.name == privCi.name &&
-          compCi.levelParams == privCi.levelParams &&
-          compCi.type == privCi.type
-      | _, _ => false))
+def isValidCompanionConstant (isMod : Bool) (privCi compCi : ConstantInfo)
+    (allowCtorIdxImpl : Bool := false) : Bool :=
+  if allowCtorIdxImpl then
+    sameConstantShape privCi compCi ||
+      (isMod && match privCi, compCi with
+        | .defnInfo _, .axiomInfo ax =>
+          ax.isUnsafe &&
+            compCi.name == privCi.name &&
+            compCi.levelParams == privCi.levelParams &&
+            compCi.type == privCi.type
+        | _, _ => false)
+  else
+    !privCi.isUnsafe && (
+      (!compCi.isUnsafe && sameConstantShape privCi compCi) ||
+      (isMod && match privCi, compCi with
+        | .thmInfo _, .axiomInfo ax
+        | .defnInfo _, .axiomInfo ax
+        | .opaqueInfo _, .axiomInfo ax =>
+          ax.isUnsafe == privCi.isPartial &&
+            compCi.name == privCi.name &&
+            compCi.levelParams == privCi.levelParams &&
+            compCi.type == privCi.type
+        | _, _ => false))
+
+/-! ## Explicit raw-`UInt64` cached-metadata validation -/
+
+/-- Pointer-identity memoization sets used while validating cached `Name.hash`,
+`Level.data`, and `Expr.data` words.
+
+Standard `Std.HashSet` instances hash and compare via the very cached fields
+under inspection and could skip a distinct heap node whose structural twin had
+valid metadata. Keying strictly on physical pointer identity (`PtrSet`) checks
+every distinct deserialized object while keeping shared DAG traversal linear. -/
+private unsafe structure CachedMetaMemo where
+  names : PtrSet Name := mkPtrSet
+  levels : PtrSet Level := mkPtrSet
+  exprs : PtrSet Expr := mkPtrSet
+
+/-- Recompute `Name.hash` from validated children and fail closed on any
+raw-`UInt64` bit mismatch against the stored computed field.
+
+The formulas mirror pinned Lean `Init/Prelude.lean` (`Name.hash`). We compare
+raw `UInt64` words rather than performing a structural pattern-match rebuild
+because Lean's compiler can optimize non-recursive match-and-reconstruct
+branches into constructor reuse (returning the original heap pointer and
+preserving tampered cached words). -/
+private unsafe def validateNameCachedHash (ref : IO.Ref CachedMetaMemo)
+    (ctx : String) : Name → IO Unit
+  | n => do
+    -- Use `modifyGet` (never `ref.get` + `ref.set`) so `CachedMetaMemo` keeps
+    -- reference count 1 and `PtrSet.insert` mutates in place in O(1).
+    if (← ref.modifyGet fun st => (st.names.contains n, st)) then
+      return ()
+    let expected : UInt64 ← match n with
+      | .anonymous => pure (.ofNatLT 1723 (of_decide_eq_true rfl))
+      | .str p s =>
+        validateNameCachedHash ref ctx p
+        pure (mixHash p.hash s.hash)
+      | .num p v =>
+        validateNameCachedHash ref ctx p
+        let vHash : UInt64 :=
+          if h : v < UInt64.size then
+            UInt64.ofNatLT v h
+          else
+            UInt64.ofNatLT 17 (of_decide_eq_true rfl)
+        pure (mixHash p.hash vHash)
+    unless expected == n.hash do
+      throw <| IO.userError
+        s!"cached metadata mismatch in {ctx}: Name.hash expected {expected}, found {n.hash}"
+    ref.modify fun st => { st with names := st.names.insert n }
+
+/-- Recompute `Level.data` from validated children and fail closed on any
+raw-`UInt64` mismatch against the stored computed field (`Lean/Level.lean`). -/
+private unsafe def validateLevelCachedData (ref : IO.Ref CachedMetaMemo)
+    (ctx : String) : Level → IO Unit
+  | l => do
+    if (← ref.modifyGet fun st => (st.levels.contains l, st)) then
+      return ()
+    let expected : Level.Data ← match l with
+      | .zero => pure (Level.mkData 2221 0 false false)
+      | .mvar mvarId =>
+        validateNameCachedHash ref ctx mvarId.name
+        pure (Level.mkData (mixHash 2237 (hash mvarId)) 0 true false)
+      | .param name =>
+        validateNameCachedHash ref ctx name
+        pure (Level.mkData (mixHash 2239 (hash name)) 0 false true)
+      | .succ u =>
+        validateLevelCachedData ref ctx u
+        pure (Level.mkData (mixHash 2243 u.data.hash) (u.data.depth.toNat + 1)
+          u.data.hasMVar u.data.hasParam)
+      | .max u v =>
+        validateLevelCachedData ref ctx u
+        validateLevelCachedData ref ctx v
+        pure (Level.mkData (mixHash 2251 (mixHash u.data.hash v.data.hash))
+          (Nat.max u.data.depth.toNat v.data.depth.toNat + 1)
+          (u.data.hasMVar || v.data.hasMVar)
+          (u.data.hasParam || v.data.hasParam))
+      | .imax u v =>
+        validateLevelCachedData ref ctx u
+        validateLevelCachedData ref ctx v
+        pure (Level.mkData (mixHash 2267 (mixHash u.data.hash v.data.hash))
+          (Nat.max u.data.depth.toNat v.data.depth.toNat + 1)
+          (u.data.hasMVar || v.data.hasMVar)
+          (u.data.hasParam || v.data.hasParam))
+    let expectedBits : UInt64 := expected
+    let actualBits : UInt64 := l.data
+    unless expectedBits == actualBits do
+      throw <| IO.userError
+        s!"cached metadata mismatch in {ctx}: Level.data expected {expectedBits}, found {actualBits}"
+    ref.modify fun st => { st with levels := st.levels.insert l }
+
+/-- Validate `Name` hashes embedded in `Expr.mdata` key-value metadata. -/
+private unsafe def validateMDataCachedNames (ref : IO.Ref CachedMetaMemo)
+    (ctx : String) (m : MData) : IO Unit := do
+  for (k, v) in m.entries do
+    validateNameCachedHash ref ctx k
+    if let .ofName n := v then
+      validateNameCachedHash ref ctx n
+
+/-- Freshly compute `Expr.data` for each `Expr` constructor from validated
+child fields using the active Lean toolchain's own `Expr` computed-field
+constructors.
+
+Each helper is `@[noinline]` and receives only unpacked fields (never the
+deserialized parent `Expr`), preventing Lean's compiler from reusing the parent
+heap object and preserving a tampered cached `Expr.data` word while staying
+portable across Lean releases whose `Expr.mkData` hash width/mixing changes. -/
+@[noinline] private def freshExprConstData (n : Name) (lvls : List Level) : Expr.Data :=
+  (Expr.const n lvls).data
+
+@[noinline] private def freshExprBVarData (idx : Nat) : Expr.Data :=
+  (Expr.bvar idx).data
+
+@[noinline] private def freshExprSortData (lvl : Level) : Expr.Data :=
+  (Expr.sort lvl).data
+
+@[noinline] private def freshExprFVarData (fvarId : FVarId) : Expr.Data :=
+  (Expr.fvar fvarId).data
+
+@[noinline] private def freshExprMVarData (mvarId : MVarId) : Expr.Data :=
+  (Expr.mvar mvarId).data
+
+@[noinline] private def freshExprMDataData (m : MData) (body : Expr) : Expr.Data :=
+  (Expr.mdata m body).data
+
+@[noinline] private def freshExprProjData (s : Name) (i : Nat) (body : Expr) : Expr.Data :=
+  (Expr.proj s i body).data
+
+@[noinline] private def freshExprAppData (f a : Expr) : Expr.Data :=
+  (Expr.app f a).data
+
+@[noinline] private def freshExprLamData (n : Name) (t b : Expr) (bi : BinderInfo) : Expr.Data :=
+  (Expr.lam n t b bi).data
+
+@[noinline] private def freshExprForallEData (n : Name) (t b : Expr) (bi : BinderInfo) :
+    Expr.Data :=
+  (Expr.forallE n t b bi).data
+
+@[noinline] private def freshExprLetEData (n : Name) (t v b : Expr) (nondep : Bool) : Expr.Data :=
+  (Expr.letE n t v b nondep).data
+
+@[noinline] private def freshExprLitData (l : Literal) : Expr.Data :=
+  (Expr.lit l).data
+
+/-- Recompute `Expr.data` from validated children via the toolchain-portable
+`@[noinline] freshExpr*Data` helpers and fail closed on any raw-`UInt64`
+mismatch against the stored computed field (`Lean/Expr.lean`).
+
+Every cached bit packed by the active Lean toolchain's `Expr.Data` layout
+(hash, `approxDepth`, `hasFVar`, `hasExprMVar`, `hasLevelMVar`,
+`hasLevelParam`, and `looseBVarRange`) is checked by comparing the exact
+64-bit `UInt64` word. -/
+private unsafe def validateExprCachedData (ref : IO.Ref CachedMetaMemo)
+    (ctx : String) : Expr → IO Unit
+  | e => do
+    if (← ref.modifyGet fun st => (st.exprs.contains e, st)) then
+      return ()
+    let expected : Expr.Data ← match e with
+      | .const n lvls =>
+        validateNameCachedHash ref ctx n
+        for lvl in lvls do
+          validateLevelCachedData ref ctx lvl
+        pure (freshExprConstData n lvls)
+      | .bvar idx =>
+        pure (freshExprBVarData idx)
+      | .sort lvl =>
+        validateLevelCachedData ref ctx lvl
+        pure (freshExprSortData lvl)
+      | .fvar fvarId =>
+        validateNameCachedHash ref ctx fvarId.name
+        pure (freshExprFVarData fvarId)
+      | .mvar mvarId =>
+        validateNameCachedHash ref ctx mvarId.name
+        pure (freshExprMVarData mvarId)
+      | .mdata m body =>
+        validateMDataCachedNames ref ctx m
+        validateExprCachedData ref ctx body
+        pure (freshExprMDataData m body)
+      | .proj s i body =>
+        validateNameCachedHash ref ctx s
+        validateExprCachedData ref ctx body
+        pure (freshExprProjData s i body)
+      | .app f a =>
+        validateExprCachedData ref ctx f
+        validateExprCachedData ref ctx a
+        pure (freshExprAppData f a)
+      | .lam n t b bi =>
+        validateNameCachedHash ref ctx n
+        validateExprCachedData ref ctx t
+        validateExprCachedData ref ctx b
+        pure (freshExprLamData n t b bi)
+      | .forallE n t b bi =>
+        validateNameCachedHash ref ctx n
+        validateExprCachedData ref ctx t
+        validateExprCachedData ref ctx b
+        pure (freshExprForallEData n t b bi)
+      | .letE n t v b nondep =>
+        validateNameCachedHash ref ctx n
+        validateExprCachedData ref ctx t
+        validateExprCachedData ref ctx v
+        validateExprCachedData ref ctx b
+        pure (freshExprLetEData n t v b nondep)
+      | .lit l =>
+        pure (freshExprLitData l)
+    let expectedBits : UInt64 := expected
+    let actualBits : UInt64 := e.data
+    unless expectedBits == actualBits do
+      throw <| IO.userError
+        s!"cached metadata mismatch in {ctx}: Expr.data expected {expectedBits}, found {actualBits}"
+    ref.modify fun st => { st with exprs := st.exprs.insert e }
+
+/-- Validate every cached `Name.hash`, `Level.data`, and `Expr.data` word
+reachable inside a `ConstantInfo` (name, level parameters, type, value,
+inductive/constructor metadata, and recursor rules). -/
+private unsafe def validateConstantInfoCachedMetadata
+    (ref : IO.Ref CachedMetaMemo) (ci : ConstantInfo) : IO Unit := do
+  let ctx := s!"declaration {ci.name}"
+  validateNameCachedHash ref ctx ci.name
+  for lp in ci.levelParams do
+    validateNameCachedHash ref ctx lp
+  validateExprCachedData ref ctx ci.type
+  match ci with
+  | .defnInfo v =>
+    validateExprCachedData ref ctx v.value
+    for a in v.all do validateNameCachedHash ref ctx a
+  | .thmInfo v =>
+    validateExprCachedData ref ctx v.value
+    for a in v.all do validateNameCachedHash ref ctx a
+  | .opaqueInfo v =>
+    validateExprCachedData ref ctx v.value
+    for a in v.all do validateNameCachedHash ref ctx a
+  | .inductInfo v =>
+    for a in v.all do validateNameCachedHash ref ctx a
+    for c in v.ctors do validateNameCachedHash ref ctx c
+  | .ctorInfo v =>
+    validateNameCachedHash ref ctx v.induct
+  | .recInfo v =>
+    for a in v.all do validateNameCachedHash ref ctx a
+    for r in v.rules do
+      validateNameCachedHash ref ctx r.ctor
+      validateExprCachedData ref ctx r.rhs
+  | .axiomInfo _ | .quotInfo _ => pure ()
+
+private unsafe def validateConstantsCachedMetadataImpl
+    (constants : Array ConstantInfo) : IO Unit := do
+  let ref ← IO.mkRef ({} : CachedMetaMemo)
+  for ci in constants do
+    validateConstantInfoCachedMetadata ref ci
+
+/-- Validate every cached `Name.hash`, `Level.data`, and `Expr.data` word across
+`constants` using pointer-identity memoization. Fails closed on any single-bit
+discrepancy before declarations reach kernel replay. -/
+@[implemented_by validateConstantsCachedMetadataImpl]
+def validateConstantsCachedMetadata (_constants : Array ConstantInfo) : IO Unit :=
+  throw <| IO.userError
+    "cached metadata validator requires runtime implementation"
+
+private unsafe def validateNamesCachedHashImpl
+    (ctx : String) (names : Array Name) : IO Unit := do
+  let ref ← IO.mkRef ({} : CachedMetaMemo)
+  for n in names do
+    validateNameCachedHash ref ctx n
+
+/-- Validate every cached `Name.hash` word across `names` using
+pointer-identity memoization. Used to check deserialized `ConstTrie` keys on
+Lean 4.37+. -/
+@[implemented_by validateNamesCachedHashImpl]
+def validateNamesCachedHash (_ctx : String) (_names : Array Name) : IO Unit :=
+  throw <| IO.userError
+    "cached name-hash validator requires runtime implementation"
+
+/-- Elaborator-selected check ensuring Lean 4.37+'s deserialized
+`ModuleData.constTrie?` and `ModuleData.extraConstTrie?` match the validated
+`constNames`/`constants` and `extraConstNames` arrays structurally on every
+`.olean` part and carry intact raw `Name.hash`, `Level.data`, and `Expr.data`
+cached metadata words on every deserialized trie key and `ConstantInfo` leaf
+(and statically asserting the 5-field `ModuleData.mk` layout on Lean 4.35
+where `Lean.ConstTrie` does not exist). -/
+elab "checkModuleDataTries" m:term:max data:term:max eqCi:term:max
+    valConsts:term:max valNames:term:max failFn:term:max : term => do
+  let env ← Lean.getEnv
+  if env.contains `Lean.ConstTrie then
+    let stx ← `(show IO Unit from do
+      let md : ModuleData := $data
+      let eqCiFn : ConstantInfo → ConstantInfo → Bool := $eqCi
+      let valConstsFn : Array ConstantInfo → IO Unit := $valConsts
+      let valNamesFn : String → Array Name → IO Unit := $valNames
+      let failIt : String → IO Unit := $failFn
+      let eqTrie {α : Type} (eqVal : α → α → Bool)
+          (a b : ConstTrie α) : Bool := Id.run do
+        let mut stack : List (ConstTrie α × ConstTrie α) := [(a, b)]
+        while !stack.isEmpty do
+          let (t1, t2) :: rest := stack | break
+          stack := rest
+          match t1, t2 with
+          | .leaf k1 v1, .leaf k2 v2 =>
+            if k1 != k2 || !eqVal v1 v2 then return false
+          | .inner k1 c1, .inner k2 c2 =>
+            if k1 != k2 || c1.size != c2.size then return false
+            for i in [:c1.size] do
+              stack := (c1[i]!, c2[i]!) :: stack
+          | .node k1 v1 c1, .node k2 v2 c2 =>
+            if k1 != k2 || !eqVal v1 v2 || c1.size != c2.size then return false
+            for i in [:c1.size] do
+              stack := (c1[i]!, c2[i]!) :: stack
+          | _, _ => return false
+        return true
+      let collectTrie {α : Type} (t : ConstTrie α) : Array Name × Array α := Id.run do
+        let mut stack : List (ConstTrie α) := [t]
+        let mut keys : Array Name := #[]
+        let mut vals : Array α := #[]
+        while !stack.isEmpty do
+          let cur :: rest := stack | break
+          stack := rest
+          match cur with
+          | .leaf k v =>
+            keys := keys.push k
+            vals := vals.push v
+          | .inner k cs =>
+            keys := keys.push k
+            for c in cs do
+              stack := c :: stack
+          | .node k v cs =>
+            keys := keys.push k
+            vals := vals.push v
+            for c in cs do
+              stack := c :: stack
+        return (keys, vals)
+      match md.constTrie? with
+      | none =>
+        failIt s!"missing ModuleData constTrie in {$m}"
+      | some ct =>
+        let expected := ConstTrie.ofArrays md.constNames md.constants
+        unless eqTrie eqCiFn ct expected do
+          failIt s!"mismatched ModuleData constTrie in {$m}"
+        let (ctKeys, ctVals) := collectTrie ct
+        valNamesFn s!"constTrie {$m}" ctKeys
+        valConstsFn ctVals
+      match md.extraConstTrie? with
+      | none =>
+        failIt s!"missing ModuleData extraConstTrie in {$m}"
+      | some ect =>
+        let expected := ConstTrie.ofNames md.extraConstNames
+        unless eqTrie (fun _ _ => true) ect expected do
+          failIt s!"mismatched ModuleData extraConstTrie in {$m}"
+        let (ectKeys, _) := collectTrie ect
+        valNamesFn s!"extraConstTrie {$m}" ectKeys)
+    Lean.Elab.Term.elabTerm stx (some (mkApp (mkConst ``IO) (mkConst ``Unit)))
+  else
+    let stx ← `(show IO Unit from do
+      let _ : Bool → Array Import → Array Name → Array ConstantInfo →
+          Array Name → Array (Name × Array EnvExtensionEntry) → ModuleData :=
+        @ModuleData.mk
+      let _ := ($m : Name)
+      let _ := ($data : ModuleData)
+      let _ := ($eqCi : ConstantInfo → ConstantInfo → Bool)
+      let _ := ($valConsts : Array ConstantInfo → IO Unit)
+      let _ := ($valNames : String → Array Name → IO Unit)
+      let _ := ($failFn : String → IO Unit)
+      pure ())
+    Lean.Elab.Term.elabTerm stx (some (mkApp (mkConst ``IO) (mkConst ``Unit)))
+
+/-- Verify that any serialized lookup tries (`constTrie?`, `extraConstTrie?`)
+carried by `data` on Lean 4.37+ match `data.constNames`/`data.constants` and
+`data.extraConstNames` structurally and pass raw cached-metadata validation on
+every deserialized trie key and `ConstantInfo` copy, failing closed on any
+forged or tampered trie entry. -/
+def validateModuleDataTries (m : Name) (data : ModuleData) : IO Unit :=
+  checkModuleDataTries m data sameStrictConstantShape
+    validateConstantsCachedMetadata validateNamesCachedHash fail
 
 /-- Return `true` when `a` and `b` agree on kind, name, universe parameters,
 type, mutual block, safety, and value (including theorem proofs and `opaque`
@@ -2177,10 +2952,14 @@ structure TargetCompilerOverrides where
   externDecls : NameSet := {}
   csimp : NameSet := {}
 
-private def collectPartTargetOverrides (data : ModuleData)
-    (init : TargetCompilerOverrides := {}) : TargetCompilerOverrides :=
+def collectPartTargetOverrides (env : Environment) (data : ModuleData)
+    (modName : Name) (init : TargetCompilerOverrides := {}) :
+    TargetCompilerOverrides :=
   { implementedBy :=
-      collectPartNames Compiler.implementedByAttr.ext data Prod.fst
+      (partExtEntries Compiler.implementedByAttr.ext data).foldl
+        (fun s (declName, implName) =>
+          if isPairedCtorIdxImplementedBy env modName declName implName then s
+          else s.insert declName)
         init.implementedBy
     externDecls :=
       collectPartNames externAttr.ext data Prod.fst init.externDecls
@@ -2224,7 +3003,8 @@ def readImportedModuleParts (arts : NameMap ImportArtifacts) (m : Name) :
 every serialized `.olean*` and `.ir*` part of `m` (see
 `readImportedModuleParts`), rejecting any `.olean*` companion whose `isModule`
 flag differs from the primary `.olean`'s. -/
-def collectModuleTargetOverrides (arts : NameMap ImportArtifacts) (m : Name)
+def collectModuleTargetOverrides (env : Environment)
+    (arts : NameMap ImportArtifacts) (m : Name)
     (init : TargetCompilerOverrides := {}) :
     IO (TargetCompilerOverrides × Array (ModuleData × CompactedRegion) ×
       Array (ModuleData × CompactedRegion)) := do
@@ -2235,7 +3015,7 @@ def collectModuleTargetOverrides (arts : NameMap ImportArtifacts) (m : Name)
     unless part.isModule == primary.isModule do
       fail s!"mismatched olean companion isModule flag in {m}"
   let ov := (olean ++ ir).foldl
-    (fun acc (data, _) => collectPartTargetOverrides data acc) init
+    (fun acc (data, _) => collectPartTargetOverrides env data m acc) init
   return (ov, olean, ir)
 
 /-- Collect, for every retained non-`Proof` target module in `"targets"`
@@ -2261,9 +3041,11 @@ index. Every target constant must therefore equal the stored constant, and a
 target constant whose name another loaded module also declares is rejected
 unless it is a lazily realized equation-style theorem (`isRealizedTheoremName`)
 equal to the owning module's, which is then reported under the owning module
-only. Any `unsafe` target constant is rejected. The second list names paired
-`p._unsafe_rec` auxiliaries (`isPairedUnsafeRec`), which are `partial`; the
-third names the module's `@[implemented_by]`, `@[extern]`, and `@[csimp]`
+only. Any unpaired `unsafe` target constant is rejected. The second list names
+paired `p._unsafe_rec` (`partial`, `isPairedUnsafeRec`) and verified Lean
+4.37+ `T.ctorIdx._impl` (`unsafe`, `isPairedCtorIdxImpl`) compiler
+auxiliaries; the third names the module's `@[implemented_by]`, `@[extern]`,
+and `@[csimp]`
 subjects, read directly from every serialized `.olean*` and `.ir*` part via
 `readImportedModuleParts` and `partExtEntries` (matching `"target-audit"`), and
 every serialized `Lean.aliasExtension` entry across all parts is validated
@@ -2319,6 +3101,7 @@ def collectTargetConsts (j : Json) (foundation : Array Name) : IO Json := do
     validateTargetModuleIsModuleConsistency t data.isModule expectedIsModule
     unless data.constNames == data.constants.map ConstantInfo.name do
       fail s!"invalid target inventory {t}"
+    validateModuleDataTries t data
     let mut seen : NameSet := {}
     let mut privConsts : Std.HashMap Name ConstantInfo := {}
     let mut all : Array String := #[]
@@ -2331,7 +3114,7 @@ def collectTargetConsts (j : Json) (foundation : Array Name) : IO Json := do
       if hasEmptyStrComponent ci.name || hasMalformedRootOrPrivate ciUser then
         fail s!"invalid target constant identifier {ci.name} in {t}"
       privConsts := privConsts.insert ci.name ci
-      if ci.isUnsafe then
+      if ci.isUnsafe && !isPairedCtorIdxImpl env t ci then
         fail s!"target module {t} declares unsafe constant {ci.name}"
       -- A later equal-header theorem replaces the stored constant while
       -- `const2ModIdx` keeps the first module, so the stored constant must
@@ -2349,32 +3132,36 @@ def collectTargetConsts (j : Json) (foundation : Array Name) : IO Json := do
         continue
       let enc := encodeCanonName ci.name
       all := all.push enc
-      if isPairedUnsafeRec env t ci then
+      if isPairedUnsafeRec env t ci || isPairedCtorIdxImpl env t ci then
         paired := paired.push enc
     let privExtras : NameSet := .ofList data.extraConstNames.toList
     for n in data.extraConstNames do
       if !seen.contains n && (env.checked.get.find? n).isSome then
         fail s!"uninventoried kernel compiler helper {n}"
-    let (targetOv, oleanParts, irParts) ← collectModuleTargetOverrides arts t
+    let (targetOv, oleanParts, irParts) ←
+      collectModuleTargetOverrides env arts t
     targetOverridesCache := targetOverridesCache.insert t targetOv
     for (partData, _) in oleanParts do
       unless partData.imports == data.imports do
         fail s!"mismatched target companion imports in {t}"
       unless partData.constNames == partData.constants.map ConstantInfo.name do
         fail s!"invalid target inventory {t}"
+      validateModuleDataTries t partData
       let mut partSeen : NameSet := {}
       for ci in partData.constants do
         if partSeen.contains ci.name then
           fail s!"duplicate target declaration {ci.name}"
         partSeen := partSeen.insert ci.name
         if ci.isUnsafe &&
-            !(privConsts.get? ci.name).any
-              (isValidCompanionConstant data.isModule · ci) then
+            !(privConsts.get? ci.name).any (fun privCi =>
+              isValidCompanionConstant data.isModule privCi ci
+                (allowCtorIdxImpl := isPairedCtorIdxImpl env t privCi)) then
           fail s!"target module {t} declares unsafe constant {ci.name}"
         let some privCi := privConsts.get? ci.name
           | fail (s!"target companion constant {ci.name} missing from " ++
               s!"private inventory of {t}")
-        unless isValidCompanionConstant data.isModule privCi ci do
+        unless isValidCompanionConstant data.isModule privCi ci
+            (allowCtorIdxImpl := isPairedCtorIdxImpl env t privCi) do
           fail s!"mismatched target companion constant {ci.name} in {t}"
       for n in partData.extraConstNames do
         unless privExtras.contains n || privConsts.contains n do
@@ -2382,6 +3169,8 @@ def collectTargetConsts (j : Json) (foundation : Array Name) : IO Json := do
             s!"private inventory of {t}")
         if !seen.contains n && (env.checked.get.find? n).isSome then
           fail s!"uninventoried kernel compiler helper {n}"
+    for (partData, _) in irParts do
+      validateModuleDataTries t partData
     let overrideNames :=
       targetOv.implementedBy ++ targetOv.externDecls ++ targetOv.csimp
     let overrides :=
@@ -2468,7 +3257,7 @@ def collectTargetConsts (j : Json) (foundation : Array Name) : IO Json := do
               | some cached => pure cached
               | none =>
                 let (loaded, _, _) ←
-                  collectModuleTargetOverrides arts targetMod
+                  collectModuleTargetOverrides env arts targetMod
                 targetOverridesCache :=
                   targetOverridesCache.insert targetMod loaded
                 pure loaded
