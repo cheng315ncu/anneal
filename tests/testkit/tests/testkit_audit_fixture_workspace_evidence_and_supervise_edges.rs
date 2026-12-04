@@ -12,12 +12,21 @@
 
 #![forbid(unsafe_code)]
 
-use std::{fs, io::ErrorKind, path::Path, process::Command, time::Duration};
+#[cfg(target_os = "linux")]
+use std::io::ErrorKind;
+#[cfg(unix)]
+use std::process::Command;
+use std::{fs, path::Path, time::Duration};
 
+#[cfg(unix)]
+use anneal_testkit::ReadOnlyTreeGuard;
 use anneal_testkit::{
-    FailureStage, Invocation, PrimaryExpectation, ProcessSupervisor, ReadOnlyTreeGuard,
-    RunDirectory, SharedOleanCache, SimulatedStoreConfig, ToolchainEnv, ToolchainMode,
-    WorkspaceBuilder, parse_fixture_file, run_in_simulated_nix_store,
+    FailureStage, PrimaryExpectation, RunDirectory, SharedOleanCache, ToolchainEnv, ToolchainMode,
+    WorkspaceBuilder, parse_fixture_file,
+};
+#[cfg(target_os = "linux")]
+use anneal_testkit::{
+    Invocation, ProcessSupervisor, SimulatedStoreConfig, run_in_simulated_nix_store,
 };
 
 fn tempdir(tag: &str) -> tempfile::TempDir {
@@ -136,15 +145,21 @@ fn process_supervise_store_sim_and_toolchain_edges() {
 
     // Child spawns a fast-exiting grandchild and sleeps briefly so it becomes
     // an exited zombie in `-pgid`, exercising `waitpid` `rc > 0` reaping.
-    #[cfg(unix)]
+    // Linux-only (`PR_SET_CHILD_SUBREAPER`); canonicalize `dir` so symlinked
+    // `TMPDIR` roots never trip `reject_symlink_components`.
+    #[cfg(target_os = "linux")]
     {
-        let logs = dir.path().join("logs");
-        let work = dir.path().join("work");
+        let root = fs::canonicalize(dir.path()).unwrap();
+        let logs = root.join("logs");
+        let work = root.join("work");
         fs::create_dir_all(&work).unwrap();
         let sup = ProcessSupervisor::new(Duration::from_secs(5)).unwrap();
-        let inv = Invocation::new("/bin/sh", &["-c", "(/bin/true &); sleep 0.05"]);
-        let out = sup.run(&inv, &work, &logs, dir.path()).unwrap();
+        let inv = Invocation::new("/bin/sh", &["-c", "(/bin/true & echo $! > gpid); sleep 0.05"]);
+        let out = sup.run(&inv, &work, &logs, &root).unwrap();
         out.expect_code(0).unwrap();
+        let gpid: u32 = fs::read_to_string(work.join("gpid")).unwrap().trim().parse().unwrap();
+        assert!(gpid > 0);
+        assert_eq!(fs::metadata(format!("/proc/{gpid}")).unwrap_err().kind(), ErrorKind::NotFound);
     }
 
     // `toolchain::canonical_file` rejects a directory passed as `cli_bin`.
@@ -237,16 +252,12 @@ fn workspace_drop_restore_overlap_and_symlink_copy_edges() {
         "fixture copy source and destination must be disjoint",
     );
 
-    // `copy_to_work`: preserve symlinks and ignore FIFOs cleanly.
+    // `copy_to_work`: preserve symlinks and reject top-level special files.
     let src_tree = dir.path().join("src_tree");
     fs::create_dir_all(&src_tree).unwrap();
     fs::write(src_tree.join("target.txt"), b"ok").unwrap();
     #[cfg(unix)]
-    {
-        std::os::unix::fs::symlink("target.txt", src_tree.join("link.txt")).unwrap();
-        let status = Command::new("mkfifo").arg(src_tree.join("pipe")).status().unwrap();
-        assert!(status.success(), "mkfifo failed: {status}");
-    }
+    std::os::unix::fs::symlink("target.txt", src_tree.join("link.txt")).unwrap();
     ws.copy_to_work(&src_tree, "copied").unwrap();
     assert_eq!(fs::read(ws.work_dir().join("copied/target.txt")).unwrap(), b"ok");
     #[cfg(unix)]
@@ -257,8 +268,13 @@ fn workspace_drop_restore_overlap_and_symlink_copy_edges() {
                 .file_type()
                 .is_symlink()
         );
-        let pipe_err = fs::symlink_metadata(ws.work_dir().join("copied/pipe")).unwrap_err();
-        assert_eq!(pipe_err.kind(), ErrorKind::NotFound);
+        let pipe = dir.path().join("pipe");
+        let status = Command::new("mkfifo").arg(&pipe).status().unwrap();
+        assert!(status.success(), "mkfifo failed: {status}");
+        assert_err_contains(
+            ws.copy_to_work(&pipe, "bad_pipe"),
+            "expected fixture file, directory, or symlink",
+        );
     }
 
     // `export_evidence`: reject diagnostics dir nested inside the retained run.
