@@ -1,13 +1,13 @@
 # Reference corpus binding
 
-This binding selects `zerocopy/reference` and `reference-corpus/1` only when the caller
+This binding selects `anneal/reference` and `reference-corpus/1` only when the caller
 supplies this file's absolute path, operation and stopping boundary. The corpus
 root is its parent. Paths below resolve from that root; cwd and installation do
 not select it. The shared-resource record binds the verified public release pin.
 
 | Selection | Bound resource |
 | --- | --- |
-| Corpus identity and scope | `zerocopy/reference` |
+| Corpus identity and scope | `anneal/reference` |
 | Interpretation | `reference-corpus/1` |
 | Native project policy | `AGENTS.md` |
 | Complete adopted report contract | `FORMAT.md` |

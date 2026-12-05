@@ -106,7 +106,7 @@ Table 2 compares how LLVM's `PGOInstrumentation` (MD5 symbol name + 60-bit `CFGM
 
 ## Boundaries
 
-- **BOLT (`llvm-bolt`) and Hardware LBR Sample PGO (`-Z profile-sample-use`)**: Hardware Last Branch Record (`perf record -b` $\rightarrow$ `llvm-profgen` $\rightarrow$ `-Z profile-sample-use`) and post-link binary optimization (`llvm-bolt`) depend on physical CPU PMU LBR sampling registers (`perf_event_open` with `PERF_SAMPLE_BRANCH_STACK`), which are virtualized away inside containerized/cloudtop guest environments. Their static pipeline integration in `rustc` (`get_pgo_sample_use_path` in `write.rs:520-525` and `PassWrapper.cpp:741-754`) is fully audited in Section 1.
+- **BOLT (`llvm-bolt`) and Hardware LBR Sample PGO (`-Z profile-sample-use`)**: Hardware Last Branch Record (`perf record -b` $\rightarrow$ `llvm-profgen` $\rightarrow$ `-Z profile-sample-use`) and post-link binary optimization (`llvm-bolt`) depend on physical CPU PMU LBR sampling registers (`perf_event_open` with `PERF_SAMPLE_BRANCH_STACK`), which are virtualized away inside containerized/virtualized guest environments. Their static pipeline integration in `rustc` (`get_pgo_sample_use_path` in `write.rs:520-525` and `PassWrapper.cpp:741-754`) is fully audited in Section 1.
 
 ## Evidence
 

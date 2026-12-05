@@ -85,7 +85,7 @@ On AArch64 (`neoverse-v1`, `neoverse-n2`, `apple-m1`), instructions are fixed 4-
 
 ## Boundaries
 
-- **KVM virtualized PMU counters (`perf_event_paranoid = 2`):** Because hardware PMU counters (`idq.dsb_uops`, `idq.mite_uops`, `icache_16b.ifdata_stall`) are masked inside the Cloudtop KVM guest, front-end DSB vs. MITE attribution combines exact instruction virtual-address modulo analysis (`support/analyze_layout_moduli.py`), controlled 64-byte `.byte 0x90` phase-sweep wall-clock measurements (`support/sweep_nop_phase.py`), and cycle-accurate `llvm-mca` microarchitectural simulation (`support/llvm_mca_frontend_profiles.txt`).
+- **KVM virtualized PMU counters (`perf_event_paranoid = 2`):** Because hardware PMU counters (`idq.dsb_uops`, `idq.mite_uops`, `icache_16b.ifdata_stall`) are masked inside the KVM guest, front-end DSB vs. MITE attribution combines exact instruction virtual-address modulo analysis (`support/analyze_layout_moduli.py`), controlled 64-byte `.byte 0x90` phase-sweep wall-clock measurements (`support/sweep_nop_phase.py`), and cycle-accurate `llvm-mca` microarchitectural simulation (`support/llvm_mca_frontend_profiles.txt`).
 - **AArch64 execution timing:** AArch64 pipeline metrics are derived from `llvm-mca` (`neoverse-v1`, `neoverse-n2`, `apple-m1`) rather than bare-metal Arm silicon wall-clock timings.
 
 ## Evidence
