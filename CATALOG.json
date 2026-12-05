@@ -50163,6 +50163,491 @@
         "anneal/architecture"
       ]
     },
+    "fv-tool-development-histories-and-trajectories": {
+      "observed_at": "2026-11-24",
+      "subjects": [
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "release/rolling/0.2026.11.24.3ab3127",
+            "repository": "verus-lang/verus",
+            "revision": "3ab3127b32b25411299a2fc0e54c81d625cf5297"
+          },
+          "name": "Verus (verus-lang/verus)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "kani-0.68.0",
+            "repository": "model-checking/kani",
+            "revision": "bd74dd6fa59abb71282564009c3fac8e7d5caea3"
+          },
+          "name": "Kani Rust Verifier (model-checking/kani)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v0.15.0",
+            "repository": "creusot-rs/creusot",
+            "revision": "a81df78169365cd8829e8dda16cf479df58bfdc9"
+          },
+          "name": "Creusot (creusot-rs/creusot)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "nightly-2026.11.24-fb44cb4",
+            "repository": "AeneasVerif/aeneas",
+            "revision": "fb44cb400eb6bfe7dce97422ebe8fa748b7e4f9b"
+          },
+          "name": "Aeneas (AeneasVerif/aeneas)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "nightly-2026.11.24",
+            "repository": "AeneasVerif/charon",
+            "revision": "1477e69fb27e4e483075088ba97d47b6e5997403"
+          },
+          "name": "Charon (AeneasVerif/charon)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "v-2026-11-24-1914",
+            "repository": "prusti/prusti",
+            "revision": "17473dcc5ca721eaecf0f2d4fe352c46a13cd527"
+          },
+          "name": "Prusti (prusti/prusti)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "repository": "prusti/pcg",
+            "revision": "071783bf25820bf04e7c8fa69c10c05362250d1e"
+          },
+          "name": "Prusti Place Capability Graph (prusti/pcg)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "repository": "flux-rs/flux",
+            "revision": "587a7bef58812817086e8b0a5cdbe2576ed45cda"
+          },
+          "name": "Flux (flux-rs/flux)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "crux-v0.12",
+            "repository": "GaloisInc/crucible",
+            "revision": "8dd860f6ab3c1dc26b5e97f25afa0a29a93f0367"
+          },
+          "name": "Crux-MIR / Crucible (GaloisInc/crucible)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "v1.1.9",
+            "repository": "facebookexperimental/MIRAI",
+            "revision": "8c258d28652c2bf5fbf7b92b7a6d4298d4ae18bc",
+            "status": "archived"
+          },
+          "name": "MIRAI (facebookexperimental/MIRAI)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "repository": "rust-lang/miri",
+            "revision": "b526f1b236e152b978bdc6b348087b3f98974366"
+          },
+          "name": "Miri (rust-lang/miri)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "nightly",
+            "repository": "dafny-lang/dafny",
+            "revision": "10ab7865ac127b9e9fc95c251a76033044ea648d"
+          },
+          "name": "Dafny (dafny-lang/dafny)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v3.5.8",
+            "repository": "boogie-org/boogie",
+            "revision": "576fb5b13016890fdc62e833a847d545c29e33ca"
+          },
+          "name": "Boogie (boogie-org/boogie)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v2026.11.22",
+            "repository": "FStarLang/FStar",
+            "revision": "56a931bcf1f9504e80811c68ea3450a2a5529ce8"
+          },
+          "name": "F* (FStarLang/FStar)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v0.9.6.0",
+            "repository": "FStarLang/karamel",
+            "revision": "6bd5918c7c518adbb973f75f23cdd0900acb7526"
+          },
+          "name": "KaRaMeL (FStarLang/karamel)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "v2024.06.02",
+            "repository": "FStarLang/pulse",
+            "revision": "c35460e00483be17a38397b1594c29a9bf29df15"
+          },
+          "name": "Pulse (FStarLang/pulse)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "repository": "Frama-C/Frama-C-snapshot",
+            "revision": "639a3647736bf8ac127d00ebe4c4c259f75f9b87"
+          },
+          "name": "Frama-C public GitHub snapshot (Frama-C/Frama-C-snapshot)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "nightly",
+            "repository": "verifast/verifast",
+            "revision": "0a83dba42db7ce0b445034ece5298afe980e57dc"
+          },
+          "name": "VeriFast (verifast/verifast)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v.21.07-release",
+            "repository": "viperproject/silver",
+            "revision": "cf655326eb0e85f232dc2e3a1b372c14b929e0e4"
+          },
+          "name": "Viper Silver (viperproject/silver)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "repository": "viperproject/silicon",
+            "revision": "58475c09b57b313cf281a9b7cb99138562e1be42"
+          },
+          "name": "Viper Silicon (viperproject/silicon)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "repository": "viperproject/carbon",
+            "revision": "376a85846e95214936def28f5e970ae0d6fbe1be"
+          },
+          "name": "Viper Carbon (viperproject/carbon)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "gitlab_host": "https://gitlab.inria.fr",
+            "repository": "why3/why3",
+            "revision": "5c30f6091172b75c4f610feb0ff0b4e16ca4db58"
+          },
+          "name": "Why3 (gitlab.inria.fr/why3/why3)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "repository": "AdaCore/spark2014",
+            "revision": "e060dca755a22b129ed0ee99b1596b1869874e99"
+          },
+          "name": "SPARK / GNATprove (AdaCore/spark2014)"
+        },
+        {
+          "identity": {
+            "branch": "develop",
+            "latest_release": "cbmc-6.11.0",
+            "repository": "diffblue/cbmc",
+            "revision": "6c5f75f0128d24c8e09b030b6dde3785bbf54863"
+          },
+          "name": "CBMC (diffblue/cbmc)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v1.6",
+            "repository": "GaloisInc/saw-script",
+            "revision": "00e03b6050a9c7f3867bdf27ddc60c81c298fe96"
+          },
+          "name": "SAW (GaloisInc/saw-script)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "3.6.0",
+            "repository": "GaloisInc/cryptol",
+            "revision": "13adfaad9287c4af98ee43c5c2b70d168c530872"
+          },
+          "name": "Cryptol (GaloisInc/cryptol)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v4.37.0-rc1",
+            "repository": "leanprover/lean4",
+            "revision": "b8d19876fd6ac4219123dced4eaa29f43b87e2b9"
+          },
+          "name": "Lean 4 (leanprover/lean4)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v3.4.2",
+            "repository": "leanprover/lean",
+            "revision": "f8ed407d073e172eb9131e836b416f29628375fd",
+            "status": "archived"
+          },
+          "name": "Lean 3 (leanprover/lean, archived)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v4.37.0-rc1",
+            "repository": "leanprover-community/mathlib4",
+            "revision": "aad247f928b1eb7c58478742119fdd15a37f0ffd"
+          },
+          "name": "Mathlib4 (leanprover-community/mathlib4)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "V9.3.0",
+            "repository": "rocq-prover/rocq",
+            "revision": "9245ce6769b24335ee033c9ae2c5942fbe9ca3a7"
+          },
+          "name": "Rocq Prover / Coq (rocq-prover/rocq)"
+        },
+        {
+          "identity": {
+            "branch": "develop",
+            "latest_release": "trindemossen-2",
+            "repository": "HOL-Theorem-Prover/HOL",
+            "revision": "e66f6faa9730ef5517948a4136a32ce8a9ee7786"
+          },
+          "name": "HOL4 (HOL-Theorem-Prover/HOL)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "Release-3.2.0",
+            "repository": "jrh13/hol-light",
+            "revision": "096417cac706ff0818f739bbc19f2ed499e43283"
+          },
+          "name": "HOL Light (jrh13/hol-light)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "repository": "awslabs/s2n-bignum",
+            "revision": "f922dfbe05bc685e31b511fe4e577ef0f82b33ca"
+          },
+          "name": "AWS s2n-bignum (awslabs/s2n-bignum)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "nightly",
+            "repository": "agda/agda",
+            "revision": "3b013e40b213bff7c82e3046a18c78f185ad1eac"
+          },
+          "name": "Agda (agda/agda)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "repository": "acl2/acl2",
+            "revision": "0130a2e6ebc22483657143e015600c74ebce05c3"
+          },
+          "name": "ACL2 (acl2/acl2)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "pvs8.1-dev",
+            "repository": "SRI-CSL/PVS",
+            "revision": "d9ff4311fa1933c86aad6a5edf9686423a2e7f4c"
+          },
+          "name": "PVS (SRI-CSL/PVS)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v3.18",
+            "repository": "AbsInt/CompCert",
+            "revision": "71262a2fb1b7e6c586cdb8cb084467d48ebced1d"
+          },
+          "name": "CompCert (AbsInt/CompCert)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v3671",
+            "repository": "CakeML/cakeml",
+            "revision": "8c0c769dfc9d993ab2f8b63b40868cb3b328716a"
+          },
+          "name": "CakeML (CakeML/cakeml)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "17.0.0",
+            "repository": "seL4/seL4",
+            "revision": "78b0c34efe12ddfe6e7dd616e8538ce49ebf2890"
+          },
+          "name": "seL4 Microkernel (seL4/seL4)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "seL4-17.0.0",
+            "repository": "seL4/l4v",
+            "revision": "4d03282a5f0b95d464250379366576ca4dd8ebc2"
+          },
+          "name": "seL4 Verification Proofs (seL4/l4v)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "repository": "mit-pdos/fscq",
+            "revision": "2c7ef9c268fd79a81b26b44ef720f8e6a1e938a0"
+          },
+          "name": "FSCQ (mit-pdos/fscq)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "repository": "microsoft/Ironclad",
+            "revision": "2fe4dcdc323b92e93f759cc3e373521366b7f691"
+          },
+          "name": "Ironclad / IronFleet (microsoft/Ironclad)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "ocaml-v0.4.5",
+            "repository": "hacl-star/hacl-star",
+            "revision": "f557259007db9933442dde10aa995c1b00bd3446"
+          },
+          "name": "HACL* / EverCrypt (hacl-star/hacl-star)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "repository": "cedar-policy/cedar-spec",
+            "revision": "0e8c45ca4e920ebe78b6bc705263a0b56467bb66"
+          },
+          "name": "AWS Cedar Formal Specification (cedar-policy/cedar-spec)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "repository": "model-checking/verify-rust-std",
+            "revision": "1feeadd937956b8067ec2fb147ef55469361dab4"
+          },
+          "name": "Rust Standard Library Verification (model-checking/verify-rust-std)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "Nightly",
+            "repository": "Z3Prover/z3",
+            "revision": "eb99351ffe281760f908bfa717ab0e0a4f6f8d42"
+          },
+          "name": "Z3 SMT Solver (Z3Prover/z3)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "latest",
+            "repository": "cvc5/cvc5",
+            "revision": "71e46557a06ca9053b31a2f802007c0d4bf00d09"
+          },
+          "name": "cvc5 SMT Solver (cvc5/cvc5)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v1.8.0",
+            "repository": "tlaplus/tlaplus",
+            "revision": "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c"
+          },
+          "name": "TLA+ Tools (tlaplus/tlaplus)"
+        },
+        {
+          "identity": {
+            "branch": "main",
+            "latest_release": "v0.63.0",
+            "repository": "apalache-mc/apalache",
+            "revision": "78b8e72c982bca06507d7c1d9fc404cffc7cbb8e"
+          },
+          "name": "Apalache Symbolic Model Checker (apalache-mc/apalache)"
+        },
+        {
+          "identity": {
+            "branch": "master",
+            "latest_release": "v6.2.0",
+            "repository": "AlloyTools/org.alloytools.alloy",
+            "revision": "ed89fdb16c58aea17a55e312c44f99e31aa63ee1"
+          },
+          "name": "Alloy Analyzer (AlloyTools/org.alloytools.alloy)"
+        },
+        {
+          "identity": {
+            "archive_url": "https://www.isa-afp.org/",
+            "release": "Isabelle2026 (October 2026)",
+            "repository_url": "https://isabelle.in.tum.de/repos/isabelle"
+          },
+          "name": "Isabelle/HOL and Archive of Formal Proofs (AFP)"
+        },
+        {
+          "identity": {
+            "github_org": "CertiKOS",
+            "portal_url": "https://flint.cs.yale.edu/certikos/",
+            "publications": "APSys 2011, OSDI 2016 (mC2), PLDI 2018, POPL 2020"
+          },
+          "name": "CertiKOS (Yale FLINT Group)"
+        },
+        {
+          "identity": {
+            "gitlab_url": "https://git.frama-c.com/pub/frama-c",
+            "note": "API returned HTTP 429 on 2026-11-24; supplemented by Frama-C/Frama-C-snapshot and official release history through v32-33"
+          },
+          "name": "Frama-C Canonical GitLab Repository"
+        }
+      ],
+      "topics": [
+        "aeneas",
+        "charon",
+        "compilers",
+        "lean",
+        "pl",
+        "rust/miri",
+        "rustc/mir",
+        "smt",
+        "systems",
+        "tooling",
+        "verification/c",
+        "verification/history",
+        "verification/itp",
+        "verification/rust",
+        "verification/tcb",
+        "verification/trajectories"
+      ]
+    },
     "fv-tool-dx-comparative-audit": {
       "observed_at": "2026-11-25",
       "subjects": [
@@ -66451,6 +66936,44 @@
         "lean/olean",
         "lean/elaboration",
         "anneal/trusted-boundary"
+      ]
+    },
+    "lean4-side-effect-isolation-comparative-pl-prior-art": {
+      "observed_at": "2026-11-23",
+      "subjects": [
+        {
+          "identity": {
+            "issues": "#9160, #9148, #13940, #13948, #14947, #14990, #15005, #15145, #15282, #16149, #16290, #16564",
+            "repository": "leanprover/lean4"
+          },
+          "name": "leanprover/lean4"
+        },
+        {
+          "identity": {
+            "issue": "#27",
+            "repository": "leanprover/vscode-lean4"
+          },
+          "name": "Lean 4 IDE (vscode-lean4)"
+        },
+        {
+          "identity": {
+            "repositories": "lenianiva/Pantograph, GasStationManager/SafeVerify, project-numina/kimina-lean-server, lean-dojo/LeanDojo, leanprover/comparator, leanprover-community/lean4web, NethermindEth/LeanCIL, leanprover/lean-action"
+          },
+          "name": "Downstream Lean 4 checkers & servers"
+        },
+        {
+          "identity": {
+            "systems": "agda/agda (--safe, TC), rocq-prover/rocq (Ltac2, rocqchk), Isabelle/PolyML, dtolnay/watt (wasm32), Bazel/Nix"
+          },
+          "name": "Comparative PL/build prior art"
+        }
+      ],
+      "topics": [
+        "lean/security",
+        "lean/sandboxing",
+        "pl/effects",
+        "pl/metaprogramming",
+        "verification/comparator"
       ]
     },
     "lean4-std-do-spred-conjunctive-wp-and-pass1-distillation": {

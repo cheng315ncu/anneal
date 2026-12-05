@@ -1,0 +1,2460 @@
+{
+  "_kernel_loc_measurements": {
+    "hol-light/fusion.ml": {
+      "files": 1,
+      "lines": 680,
+      "nonempty": 552,
+      "sha": "096417cac706ff0818f739bbc19f2ed499e43283"
+    },
+    "hol4/src/0": {
+      "files": 9,
+      "lines": 2278,
+      "nonempty": 1948,
+      "sha": "e66f6faa9730ef5517948a4136a32ce8a9ee7786"
+    },
+    "lean4/src/kernel": {
+      "files": 35,
+      "lines": 8112,
+      "nonempty": 7338,
+      "sha": "b8d19876fd6ac4219123dced4eaa29f43b87e2b9"
+    },
+    "rocq/kernel": {
+      "files": 141,
+      "lines": 44595,
+      "nonempty": 37458,
+      "sha": "9245ce6769b24335ee033c9ae2c5942fbe9ca3a7"
+    }
+  },
+  "acl2": {
+    "archived": false,
+    "commit_count": 60630,
+    "contributor_count": 68,
+    "created_at": "2014-09-01T21:51:04Z",
+    "default_branch": "master",
+    "first_commit_date": "2014-09-01T16:50:22Z",
+    "first_commit_sha": "f9996dfdf607914eecb41086b2ba22b20a5bf3df",
+    "forks": 137,
+    "full_name": "acl2/acl2",
+    "head_date": "2026-11-24T18:49:47Z",
+    "head_sha": "0130a2e6ebc22483657143e015600c74ebce05c3",
+    "language": "Common Lisp",
+    "languages": {
+      "Common Lisp": 97.8,
+      "Java": 0.8,
+      "Python": 0.2,
+      "Verilog": 0.2
+    },
+    "license": "NOASSERTION",
+    "open_issues": 134,
+    "platform": "github",
+    "pushed_at": "2026-11-24T20:06:13Z",
+    "release_count": 0,
+    "repo": "acl2/acl2",
+    "stars": 460,
+    "top5_contributors": [
+      {
+        "contributions": 22304,
+        "login": "acoglio"
+      },
+      {
+        "contributions": 17240,
+        "login": "ericwhitmansmith"
+      },
+      {
+        "contributions": 4788,
+        "login": "MattKaufmann"
+      },
+      {
+        "contributions": 3043,
+        "login": "solswords"
+      },
+      {
+        "contributions": 2208,
+        "login": "acl2buildserver"
+      }
+    ]
+  },
+  "aeneas": {
+    "archived": false,
+    "commit_count": 5677,
+    "contributor_count": 50,
+    "created_at": "2021-11-02T12:51:26Z",
+    "default_branch": "main",
+    "first_commit_date": "2021-11-02T12:51:27Z",
+    "first_commit_sha": "09bfbde5ebdc60cef109b570b6c6f567a5b516b0",
+    "forks": 162,
+    "full_name": "AeneasVerif/aeneas",
+    "head_date": "2026-11-23T12:28:02Z",
+    "head_sha": "fb44cb400eb6bfe7dce97422ebe8fa748b7e4f9b",
+    "language": "OCaml",
+    "languages": {
+      "Lean": 38.6,
+      "OCaml": 38.9,
+      "Rust": 3.4,
+      "Standard ML": 12.2
+    },
+    "latest_release_date": "2026-11-24T04:08:50Z",
+    "latest_release_tag": "nightly-2026.11.24-fb44cb4",
+    "license": "Apache-2.0",
+    "open_issues": 371,
+    "platform": "github",
+    "pushed_at": "2026-11-24T04:08:50Z",
+    "release_count": 314,
+    "repo": "AeneasVerif/aeneas",
+    "stars": 1261,
+    "top5_contributors": [
+      {
+        "contributions": 4382,
+        "login": "sonmarcho"
+      },
+      {
+        "contributions": 699,
+        "login": "Nadrieril"
+      },
+      {
+        "contributions": 123,
+        "login": "R1kM"
+      },
+      {
+        "contributions": 58,
+        "login": "ayhon"
+      },
+      {
+        "contributions": 57,
+        "login": "oliver-butterley"
+      }
+    ]
+  },
+  "agda": {
+    "archived": false,
+    "commit_count": 24442,
+    "contributor_count": 227,
+    "created_at": "2015-08-08T17:51:48Z",
+    "default_branch": "master",
+    "first_commit_date": "2005-09-09T09:26:49Z",
+    "first_commit_sha": "fe850770ea4b4d04a466e768de6a0b5a0cf969be",
+    "forks": 434,
+    "full_name": "agda/agda",
+    "head_date": "2026-11-23T16:18:34Z",
+    "head_sha": "3b013e40b213bff7c82e3046a18c78f185ad1eac",
+    "language": "Haskell",
+    "languages": {
+      "Agda": 28.2,
+      "Haskell": 55.1,
+      "PostScript": 3.7,
+      "TeX": 6.4
+    },
+    "latest_release_date": "2026-11-23T20:44:44Z",
+    "latest_release_tag": "nightly",
+    "license": "NOASSERTION",
+    "open_issues": 1054,
+    "platform": "github",
+    "pushed_at": "2026-11-24T20:44:01Z",
+    "release_count": 21,
+    "repo": "agda/agda",
+    "stars": 2981,
+    "top5_contributors": [
+      {
+        "contributions": 7574,
+        "login": "andreasabel"
+      },
+      {
+        "contributions": 4991,
+        "login": "UlfNorell"
+      },
+      {
+        "contributions": 3121,
+        "login": "asr"
+      },
+      {
+        "contributions": 2592,
+        "login": "nad"
+      },
+      {
+        "contributions": 620,
+        "login": "Saizan"
+      }
+    ]
+  },
+  "alloy": {
+    "archived": false,
+    "commit_count": 377,
+    "contributor_count": 29,
+    "created_at": "2017-07-19T16:33:02Z",
+    "default_branch": "master",
+    "first_commit_date": "2017-07-19T16:33:02Z",
+    "first_commit_sha": "65b311f560e811e6f0127e213d286398933feb35",
+    "forks": 152,
+    "full_name": "AlloyTools/org.alloytools.alloy",
+    "head_date": "2026-06-11T08:06:50Z",
+    "head_sha": "ed89fdb16c58aea17a55e312c44f99e31aa63ee1",
+    "language": "Java",
+    "languages": {
+      "Alloy": 3.1,
+      "C++": 5.0,
+      "HTML": 0.9,
+      "Java": 90.1
+    },
+    "latest_release_date": "2025-01-09T16:34:04Z",
+    "latest_release_tag": "v6.2.0",
+    "license": "NOASSERTION",
+    "open_issues": 53,
+    "platform": "github",
+    "pushed_at": "2026-06-11T08:06:50Z",
+    "release_count": 7,
+    "repo": "AlloyTools/org.alloytools.alloy",
+    "stars": 892,
+    "top5_contributors": [
+      {
+        "contributions": 254,
+        "login": "pkriens"
+      },
+      {
+        "contributions": 65,
+        "login": "nmacedo"
+      },
+      {
+        "contributions": 13,
+        "login": "aleksandarmilicevic"
+      },
+      {
+        "contributions": 5,
+        "login": "awwaiid"
+      },
+      {
+        "contributions": 3,
+        "login": "dkasak"
+      }
+    ]
+  },
+  "apalache": {
+    "archived": false,
+    "commit_count": 7480,
+    "contributor_count": 35,
+    "created_at": "2015-07-03T21:56:22Z",
+    "default_branch": "main",
+    "first_commit_date": "2015-07-03T21:56:22Z",
+    "first_commit_sha": "84fa573aa9bcb2b395e8f203b247212b98013232",
+    "forks": 55,
+    "full_name": "apalache-mc/apalache",
+    "head_date": "2026-11-18T20:18:20Z",
+    "head_sha": "78b8e72c982bca06507d7c1d9fc404cffc7cbb8e",
+    "language": "Scala",
+    "languages": {
+      "Python": 0.8,
+      "Scala": 80.8,
+      "Shell": 0.4,
+      "TLA": 17.8
+    },
+    "latest_release_date": "2026-11-10T07:00:43Z",
+    "latest_release_tag": "v0.63.0",
+    "license": "Apache-2.0",
+    "open_issues": 261,
+    "platform": "github",
+    "pushed_at": "2026-11-18T20:18:20Z",
+    "release_count": 154,
+    "repo": "apalache-mc/apalache",
+    "stars": 630,
+    "top5_contributors": [
+      {
+        "contributions": 3093,
+        "login": "konnov"
+      },
+      {
+        "contributions": 503,
+        "login": "thpani"
+      },
+      {
+        "contributions": 397,
+        "login": "rodrigo7491"
+      },
+      {
+        "contributions": 304,
+        "login": "scala-steward"
+      },
+      {
+        "contributions": 214,
+        "login": "bugarela"
+      }
+    ]
+  },
+  "boogie": {
+    "archived": false,
+    "commit_count": 5866,
+    "contributor_count": 60,
+    "created_at": "2015-04-01T16:46:31Z",
+    "default_branch": "master",
+    "first_commit_date": "2009-07-15T21:03:41Z",
+    "first_commit_sha": "ce1c2de044c91624370411e23acab13b0381949b",
+    "forks": 131,
+    "full_name": "boogie-org/boogie",
+    "head_date": "2026-11-24T18:08:57Z",
+    "head_sha": "576fb5b13016890fdc62e833a847d545c29e33ca",
+    "language": "Boogie",
+    "languages": {
+      "Boogie": 81.3,
+      "C#": 18.5,
+      "Python": 0.1,
+      "Vim Snippet": 0.0
+    },
+    "latest_release_date": "2026-10-03T19:05:00Z",
+    "latest_release_tag": "v3.5.8",
+    "license": "MIT",
+    "open_issues": 51,
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:02:09Z",
+    "release_count": 175,
+    "repo": "boogie-org/boogie",
+    "stars": 612,
+    "top5_contributors": [
+      {
+        "contributions": 453,
+        "login": "shazqadeer"
+      },
+      {
+        "contributions": 338,
+        "login": "bkragl"
+      },
+      {
+        "contributions": 117,
+        "login": "keyboardDrummer"
+      },
+      {
+        "contributions": 115,
+        "login": "mike-barnett"
+      },
+      {
+        "contributions": 92,
+        "login": "zvonimir"
+      }
+    ]
+  },
+  "cakeml": {
+    "archived": false,
+    "commit_count": 28969,
+    "contributor_count": 86,
+    "created_at": "2012-10-09T10:13:51Z",
+    "default_branch": "master",
+    "first_commit_date": "2012-10-09T10:13:51Z",
+    "first_commit_sha": "5ae13774a2df62a3fad50b83a32c270786cd03bb",
+    "forks": 115,
+    "full_name": "CakeML/cakeml",
+    "head_date": "2026-11-24T16:36:53Z",
+    "head_sha": "8c0c769dfc9d993ab2f8b63b40868cb3b328716a",
+    "language": "Standard ML",
+    "languages": {
+      "C": 0.1,
+      "Haskell": 0.4,
+      "OCaml": 0.9,
+      "Standard ML": 98.4
+    },
+    "latest_release_date": "2026-11-07T19:50:54Z",
+    "latest_release_tag": "v3671",
+    "license": "BSD-3-Clause",
+    "open_issues": 247,
+    "platform": "github",
+    "pushed_at": "2026-11-24T16:37:01Z",
+    "release_count": 64,
+    "repo": "CakeML/cakeml",
+    "stars": 1234,
+    "top5_contributors": [
+      {
+        "contributions": 7184,
+        "login": "xrchz"
+      },
+      {
+        "contributions": 5523,
+        "login": "myreen"
+      },
+      {
+        "contributions": 3272,
+        "login": "tanyongkiam"
+      },
+      {
+        "contributions": 1499,
+        "login": "SOwens"
+      },
+      {
+        "contributions": 1327,
+        "login": "oskarabrahamsson"
+      }
+    ]
+  },
+  "cbmc": {
+    "archived": false,
+    "commit_count": 29078,
+    "contributor_count": 108,
+    "created_at": "2016-02-16T23:03:52Z",
+    "default_branch": "develop",
+    "first_commit_date": "2011-05-08T12:26:13Z",
+    "first_commit_sha": "6fd0d77ad7f3d3dfb44216136d70f7614862c315",
+    "forks": 324,
+    "full_name": "diffblue/cbmc",
+    "head_date": "2026-11-24T21:33:45Z",
+    "head_sha": "6c5f75f0128d24c8e09b030b6dde3785bbf54863",
+    "language": "C++",
+    "languages": {
+      "C": 21.9,
+      "C++": 38.7,
+      "Java": 1.3,
+      "SWIG": 34.6
+    },
+    "latest_release_date": "2026-08-21T03:32:40Z",
+    "latest_release_tag": "cbmc-6.11.0",
+    "license": "NOASSERTION",
+    "open_issues": 1099,
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:40:23Z",
+    "release_count": 125,
+    "repo": "diffblue/cbmc",
+    "stars": 1181,
+    "top5_contributors": [
+      {
+        "contributions": 6306,
+        "login": "tautschnig"
+      },
+      {
+        "contributions": 4160,
+        "login": "kroening"
+      },
+      {
+        "contributions": 1512,
+        "login": "romainbrenguier"
+      },
+      {
+        "contributions": 1109,
+        "login": "peterschrammel"
+      },
+      {
+        "contributions": 1061,
+        "login": "smowton"
+      }
+    ]
+  },
+  "cedar-spec": {
+    "archived": false,
+    "commit_count": 813,
+    "contributor_count": 37,
+    "created_at": "2023-04-25T18:20:07Z",
+    "default_branch": "main",
+    "first_commit_date": "2023-05-09T20:38:12Z",
+    "forks": 55,
+    "full_name": "cedar-policy/cedar-spec",
+    "head_date": "2026-11-24T01:48:01Z",
+    "head_sha": "0e8c45ca4e920ebe78b6bc705263a0b56467bb66",
+    "license": "Apache-2.0",
+    "platform": "github",
+    "pushed_at": "2026-11-24T14:53:52Z",
+    "repo": "cedar-policy/cedar-spec",
+    "stars": 230,
+    "top5_contributors": [
+      {
+        "contributions": 204,
+        "login": "cdisselkoen"
+      },
+      {
+        "contributions": 185,
+        "login": "john-h-kastner-aws"
+      },
+      {
+        "contributions": 126,
+        "login": "shaobo-he-aws"
+      },
+      {
+        "contributions": 57,
+        "login": "khieta"
+      },
+      {
+        "contributions": 43,
+        "login": "victornicolet"
+      }
+    ]
+  },
+  "charon": {
+    "archived": false,
+    "commit_count": 5499,
+    "contributor_count": 38,
+    "created_at": "2021-10-21T13:15:47Z",
+    "default_branch": "main",
+    "first_commit_date": "2021-10-21T13:15:47Z",
+    "first_commit_sha": "76c99ad66ccae4c8daecf87da26d67ea3adaeb46",
+    "forks": 78,
+    "full_name": "AeneasVerif/charon",
+    "head_date": "2026-11-24T16:02:42Z",
+    "head_sha": "1477e69fb27e4e483075088ba97d47b6e5997403",
+    "language": "Rust",
+    "languages": {
+      "Nix": 1.0,
+      "OCaml": 19.4,
+      "Python": 0.6,
+      "Rust": 78.6
+    },
+    "latest_release_date": "2026-11-24T14:24:47Z",
+    "latest_release_tag": "nightly-2026.11.24",
+    "license": "Apache-2.0",
+    "open_issues": 79,
+    "platform": "github",
+    "pushed_at": "2026-11-24T16:41:35Z",
+    "release_count": 249,
+    "repo": "AeneasVerif/charon",
+    "stars": 495,
+    "top5_contributors": [
+      {
+        "contributions": 3415,
+        "login": "Nadrieril"
+      },
+      {
+        "contributions": 1104,
+        "login": "sonmarcho"
+      },
+      {
+        "contributions": 466,
+        "login": "N1ark"
+      },
+      {
+        "contributions": 93,
+        "login": "Sam-Ni"
+      },
+      {
+        "contributions": 44,
+        "login": "firefighterduck"
+      }
+    ]
+  },
+  "compcert": {
+    "archived": false,
+    "commit_count": 3409,
+    "contributor_count": 44,
+    "created_at": "2014-09-18T12:27:33Z",
+    "default_branch": "master",
+    "first_commit_date": "2006-02-09T14:55:48Z",
+    "first_commit_sha": "2ae43be7b9d4118335c9d2cef6e098f9b9f807fe",
+    "forks": 275,
+    "full_name": "AbsInt/CompCert",
+    "head_date": "2026-11-24T17:17:47Z",
+    "head_sha": "71262a2fb1b7e6c586cdb8cb084467d48ebced1d",
+    "language": "Rocq Prover",
+    "languages": {
+      "Assembly": 2.2,
+      "C": 1.0,
+      "OCaml": 16.6,
+      "Rocq Prover": 79.4
+    },
+    "latest_release_date": "2026-08-30T08:53:14Z",
+    "latest_release_tag": "v3.18",
+    "license": "NOASSERTION",
+    "open_issues": 44,
+    "platform": "github",
+    "pushed_at": "2026-11-24T17:18:55Z",
+    "release_count": 24,
+    "repo": "AbsInt/CompCert",
+    "stars": 2284,
+    "top5_contributors": [
+      {
+        "contributions": 1153,
+        "login": "xavierleroy"
+      },
+      {
+        "contributions": 1026,
+        "login": "bschommer"
+      },
+      {
+        "contributions": 150,
+        "login": "m-schmidt"
+      },
+      {
+        "contributions": 65,
+        "login": "fpottier"
+      },
+      {
+        "contributions": 21,
+        "login": "jhjourdan"
+      }
+    ]
+  },
+  "creusot": {
+    "archived": false,
+    "commit_count": 5447,
+    "contributor_count": 55,
+    "created_at": "2021-01-25T15:49:30Z",
+    "default_branch": "master",
+    "first_commit_date": "2020-10-22T20:01:10Z",
+    "first_commit_sha": "d214a2597e4937594a2be7c378c7618c11c55745",
+    "forks": 112,
+    "full_name": "creusot-rs/creusot",
+    "head_date": "2026-11-24T17:04:54Z",
+    "head_sha": "a81df78169365cd8829e8dda16cf479df58bfdc9",
+    "language": "Rust",
+    "languages": {
+      "JavaScript": 1.3,
+      "Nix": 0.9,
+      "Rust": 96.6,
+      "SMT": 0.8
+    },
+    "latest_release_date": "2026-11-20T12:48:29Z",
+    "latest_release_tag": "v0.15.0",
+    "license": "LGPL-2.1",
+    "open_issues": 103,
+    "platform": "github",
+    "pushed_at": "2026-11-24T17:04:56Z",
+    "release_count": 16,
+    "repo": "creusot-rs/creusot",
+    "stars": 1983,
+    "top5_contributors": [
+      {
+        "contributions": 1588,
+        "login": "xldenis"
+      },
+      {
+        "contributions": 1216,
+        "login": "jhjourdan"
+      },
+      {
+        "contributions": 955,
+        "login": "Lysxia"
+      },
+      {
+        "contributions": 740,
+        "login": "dianegolfouse"
+      },
+      {
+        "contributions": 210,
+        "login": "voidc"
+      }
+    ]
+  },
+  "crux-mir-crucible": {
+    "archived": false,
+    "commit_count": 6617,
+    "contributor_count": 52,
+    "created_at": "2016-10-31T20:43:08Z",
+    "default_branch": "master",
+    "first_commit_date": "2016-09-13T22:05:52Z",
+    "first_commit_sha": "7f9cfb0c703a45965fea092b8ff198fdd7f81fe4",
+    "forks": 55,
+    "full_name": "GaloisInc/crucible",
+    "head_date": "2026-11-23T17:40:11Z",
+    "head_sha": "8dd860f6ab3c1dc26b5e97f25afa0a29a93f0367",
+    "language": "Haskell",
+    "languages": {
+      "COBOL": 2.8,
+      "Haskell": 81.3,
+      "LLVM": 5.0,
+      "Rust": 8.3
+    },
+    "latest_release_date": "2026-01-29T20:19:13Z",
+    "latest_release_tag": "crux-v0.12",
+    "license": "BSD-3-Clause",
+    "open_issues": 233,
+    "platform": "github",
+    "pushed_at": "2026-11-23T22:42:21Z",
+    "release_count": 9,
+    "repo": "GaloisInc/crucible",
+    "stars": 788,
+    "top5_contributors": [
+      {
+        "contributions": 1175,
+        "login": "robdockins"
+      },
+      {
+        "contributions": 1050,
+        "login": "langston-barrett"
+      },
+      {
+        "contributions": 882,
+        "login": "RyanGlScott"
+      },
+      {
+        "contributions": 831,
+        "login": "spernsteiner"
+      },
+      {
+        "contributions": 424,
+        "login": "brianhuffman"
+      }
+    ]
+  },
+  "cryptol": {
+    "archived": false,
+    "commit_count": 5324,
+    "contributor_count": 63,
+    "created_at": "2014-04-17T22:29:10Z",
+    "default_branch": "master",
+    "first_commit_date": "2014-04-17T22:34:25Z",
+    "first_commit_sha": "ba0a0e8576748a1bac89ef54c66a99391328f268",
+    "forks": 130,
+    "full_name": "GaloisInc/cryptol",
+    "head_date": "2026-11-06T06:17:29Z",
+    "head_sha": "13adfaad9287c4af98ee43c5c2b70d168c530872",
+    "language": "Haskell",
+    "languages": {
+      "Haskell": 87.8,
+      "Python": 8.4,
+      "Rust": 1.1,
+      "Shell": 0.9
+    },
+    "latest_release_date": "2026-09-09T03:20:52Z",
+    "latest_release_tag": "3.6.0",
+    "license": "BSD-3-Clause",
+    "open_issues": 254,
+    "platform": "github",
+    "pushed_at": "2026-11-06T06:31:50Z",
+    "release_count": 29,
+    "repo": "GaloisInc/cryptol",
+    "stars": 1230,
+    "top5_contributors": [
+      {
+        "contributions": 1449,
+        "login": "yav"
+      },
+      {
+        "contributions": 707,
+        "login": "robdockins"
+      },
+      {
+        "contributions": 621,
+        "login": "brianhuffman"
+      },
+      {
+        "contributions": 440,
+        "login": "RyanGlScott"
+      },
+      {
+        "contributions": 250,
+        "login": "elliottt"
+      }
+    ]
+  },
+  "cvc5": {
+    "archived": false,
+    "commit_count": 14295,
+    "contributor_count": 106,
+    "created_at": "2012-12-06T18:45:04Z",
+    "default_branch": "main",
+    "first_commit_date": "2009-09-26T20:35:51Z",
+    "first_commit_sha": "6b9eec8b8b03e6c67c73aa931001949f06fea5fb",
+    "forks": 316,
+    "full_name": "cvc5/cvc5",
+    "head_date": "2026-11-24T15:34:00Z",
+    "head_sha": "71e46557a06ca9053b31a2f802007c0d4bf00d09",
+    "language": "SMT",
+    "languages": {
+      "C++": 29.2,
+      "CMake": 0.8,
+      "Java": 1.0,
+      "SMT": 67.0
+    },
+    "latest_release_date": "2022-03-23T04:19:39Z",
+    "latest_release_tag": "latest",
+    "license": "NOASSERTION",
+    "open_issues": 153,
+    "platform": "github",
+    "pushed_at": "2026-11-24T16:08:05Z",
+    "release_count": 35,
+    "repo": "cvc5/cvc5",
+    "stars": 1404,
+    "top5_contributors": [
+      {
+        "contributions": 5156,
+        "login": "ajreynol"
+      },
+      {
+        "contributions": 1730,
+        "login": "mdeters"
+      },
+      {
+        "contributions": 1065,
+        "login": "aniemetz"
+      },
+      {
+        "contributions": 740,
+        "login": "4tXJ7f"
+      },
+      {
+        "contributions": 718,
+        "login": "timothy-king"
+      }
+    ]
+  },
+  "dafny": {
+    "archived": false,
+    "commit_count": 6961,
+    "contributor_count": 115,
+    "created_at": "2016-04-16T20:05:38Z",
+    "default_branch": "master",
+    "first_commit_date": "2009-07-15T21:03:41Z",
+    "first_commit_sha": "b70a417a8cb3040aea90e5c85a0119a178f1de98",
+    "forks": 339,
+    "full_name": "dafny-lang/dafny",
+    "head_date": "2026-11-24T20:46:20Z",
+    "head_sha": "10ab7865ac127b9e9fc95c251a76033044ea648d",
+    "language": "C#",
+    "languages": {
+      "C#": 56.8,
+      "Dafny": 33.0,
+      "Java": 1.8,
+      "Rust": 2.1
+    },
+    "latest_release_date": "2022-07-07T07:22:46Z",
+    "latest_release_tag": "nightly",
+    "license": "NOASSERTION",
+    "open_issues": 1492,
+    "platform": "github",
+    "pushed_at": "2026-11-24T20:46:23Z",
+    "release_count": 52,
+    "repo": "dafny-lang/dafny",
+    "stars": 3648,
+    "top5_contributors": [
+      {
+        "contributions": 933,
+        "login": "RustanLeino"
+      },
+      {
+        "contributions": 586,
+        "login": "keyboardDrummer"
+      },
+      {
+        "contributions": 441,
+        "login": "davidcok"
+      },
+      {
+        "contributions": 359,
+        "login": "MikaelMayer"
+      },
+      {
+        "contributions": 295,
+        "login": "robin-aws"
+      }
+    ]
+  },
+  "flux": {
+    "archived": false,
+    "commit_count": 2097,
+    "contributor_count": 34,
+    "created_at": "2021-02-18T12:51:06Z",
+    "default_branch": "main",
+    "first_commit_date": "2021-02-18T12:53:04Z",
+    "first_commit_sha": "3c276d6191f006c85f236419e392b1787e41a635",
+    "forks": 50,
+    "full_name": "flux-rs/flux",
+    "head_date": "2026-11-23T20:40:23Z",
+    "head_sha": "587a7bef58812817086e8b0a5cdbe2576ed45cda",
+    "language": "Rust",
+    "languages": {
+      "CSS": 1.9,
+      "JavaScript": 1.1,
+      "Rust": 91.1,
+      "TypeScript": 5.1
+    },
+    "license": "MIT",
+    "open_issues": 168,
+    "platform": "github",
+    "pushed_at": "2026-11-23T20:41:31Z",
+    "release_count": 0,
+    "repo": "flux-rs/flux",
+    "stars": 946,
+    "top5_contributors": [
+      {
+        "contributions": 1393,
+        "login": "nilehmann"
+      },
+      {
+        "contributions": 375,
+        "login": "ranjitjhala"
+      },
+      {
+        "contributions": 46,
+        "login": "petros-marko"
+      },
+      {
+        "contributions": 45,
+        "login": "pvdrz"
+      },
+      {
+        "contributions": 24,
+        "login": "sweiglbosker"
+      }
+    ]
+  },
+  "frama-c": {
+    "error": "HTTP Error 429: Too Many Requests",
+    "platform": "gitlab",
+    "repo": "https://git.frama-c.com|pub/frama-c"
+  },
+  "frama-c-snapshot": {
+    "archived": false,
+    "commit_count": 32,
+    "contributor_count": 5,
+    "created_at": "2016-04-15T13:39:48Z",
+    "default_branch": "master",
+    "first_commit_date": "2016-04-15T14:05:33Z",
+    "forks": 40,
+    "full_name": "Frama-C/Frama-C-snapshot",
+    "head_date": "2020-10-21T09:13:32Z",
+    "head_sha": "639a3647736bf8ac127d00ebe4c4c259f75f9b87",
+    "license": null,
+    "platform": "github",
+    "pushed_at": "2020-10-21T09:14:17Z",
+    "repo": "Frama-C/Frama-C-snapshot",
+    "stars": 190,
+    "top5_contributors": [
+      {
+        "contributions": 13,
+        "login": "bobot"
+      },
+      {
+        "contributions": 5,
+        "login": "maroneze"
+      },
+      {
+        "contributions": 3,
+        "login": "vprevosto"
+      },
+      {
+        "contributions": 1,
+        "login": "dbuhle"
+      },
+      {
+        "contributions": 1,
+        "login": "tantignac"
+      }
+    ]
+  },
+  "fscq": {
+    "archived": false,
+    "commit_count": 5026,
+    "contributor_count": 13,
+    "created_at": "2015-08-04T20:53:52Z",
+    "default_branch": "master",
+    "first_commit_date": "2014-05-12T21:38:38Z",
+    "first_commit_sha": "9fd0939cf015f5e1acc9351701eaa00c78b54268",
+    "forks": 24,
+    "full_name": "mit-pdos/fscq",
+    "head_date": "2022-10-21T14:37:45Z",
+    "head_sha": "2c7ef9c268fd79a81b26b44ef720f8e6a1e938a0",
+    "language": "Coq",
+    "languages": {
+      "C": 4.2,
+      "Coq": 89.4,
+      "Haskell": 3.4,
+      "OCaml": 1.5
+    },
+    "license": "NOASSERTION",
+    "open_issues": 5,
+    "platform": "github",
+    "pushed_at": "2022-10-21T14:37:45Z",
+    "release_count": 0,
+    "repo": "mit-pdos/fscq",
+    "stars": 254,
+    "top5_contributors": [
+      {
+        "contributions": 2181,
+        "login": "zeldovich"
+      },
+      {
+        "contributions": 884,
+        "login": "kaashoek"
+      },
+      {
+        "contributions": 781,
+        "login": "haogang"
+      },
+      {
+        "contributions": 494,
+        "login": "tchajed"
+      },
+      {
+        "contributions": 224,
+        "login": "akonradi"
+      }
+    ]
+  },
+  "fstar": {
+    "archived": false,
+    "commit_count": 50383,
+    "contributor_count": 142,
+    "created_at": "2014-04-03T17:32:49Z",
+    "default_branch": "master",
+    "first_commit_date": "2014-04-03T17:32:49Z",
+    "first_commit_sha": "05758a0e58a1ecb2414638568cb589e6f39e0106",
+    "forks": 270,
+    "full_name": "FStarLang/FStar",
+    "head_date": "2026-11-24T19:49:14Z",
+    "head_sha": "56a931bcf1f9504e80811c68ea3450a2a5529ce8",
+    "language": "F*",
+    "languages": {
+      "C": 1.4,
+      "F*": 92.8,
+      "Makefile": 2.7,
+      "OCaml": 1.1
+    },
+    "latest_release_date": "2026-11-22T21:03:32Z",
+    "latest_release_tag": "v2026.11.22",
+    "license": "Apache-2.0",
+    "open_issues": 363,
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:43:28Z",
+    "release_count": 108,
+    "repo": "FStarLang/FStar",
+    "stars": 3150,
+    "top5_contributors": [
+      {
+        "contributions": 11081,
+        "login": "nikswamy"
+      },
+      {
+        "contributions": 10588,
+        "login": "mtzguido"
+      },
+      {
+        "contributions": 8092,
+        "login": "aseemr"
+      },
+      {
+        "contributions": 3206,
+        "login": "tahina-pro"
+      },
+      {
+        "contributions": 1837,
+        "login": "gebner"
+      }
+    ]
+  },
+  "hacl-star": {
+    "archived": false,
+    "commit_count": 19035,
+    "contributor_count": 58,
+    "created_at": "2016-06-23T12:37:16Z",
+    "default_branch": "main",
+    "first_commit_date": "2016-06-23T14:12:49Z",
+    "first_commit_sha": "1c554f922351288c968f583148de1848fedcf4ee",
+    "forks": 194,
+    "full_name": "hacl-star/hacl-star",
+    "head_date": "2026-10-29T16:54:24Z",
+    "head_sha": "f557259007db9933442dde10aa995c1b00bd3446",
+    "language": "F*",
+    "languages": {
+      "C": 18.7,
+      "F*": 78.5,
+      "Makefile": 0.7,
+      "Python": 0.8
+    },
+    "latest_release_date": "2022-01-28T13:40:49Z",
+    "latest_release_tag": "ocaml-v0.4.5",
+    "license": "Apache-2.0",
+    "open_issues": 49,
+    "platform": "github",
+    "pushed_at": "2026-11-08T05:04:51Z",
+    "release_count": 17,
+    "repo": "hacl-star/hacl-star",
+    "stars": 1847,
+    "top5_contributors": [
+      {
+        "contributions": 2015,
+        "login": "protz"
+      },
+      {
+        "contributions": 1643,
+        "login": "polubelova"
+      },
+      {
+        "contributions": 1532,
+        "login": "R1kM"
+      },
+      {
+        "contributions": 1204,
+        "login": "jkzinzindohoue"
+      },
+      {
+        "contributions": 1091,
+        "login": "msprotz"
+      }
+    ]
+  },
+  "hol-light": {
+    "archived": false,
+    "commit_count": 786,
+    "contributor_count": 22,
+    "created_at": "2015-10-19T03:27:43Z",
+    "default_branch": "master",
+    "first_commit_date": "2010-02-13T03:47:11Z",
+    "first_commit_sha": "e736197400af93326c411dcc19d821f37a4f50cf",
+    "forks": 103,
+    "full_name": "jrh13/hol-light",
+    "head_date": "2026-11-24T17:33:09Z",
+    "head_sha": "096417cac706ff0818f739bbc19f2ed499e43283",
+    "language": "OCaml",
+    "languages": {
+      "Makefile": 0.1,
+      "OCaml": 99.6,
+      "Python": 0.0,
+      "Sage": 0.2
+    },
+    "latest_release_date": "2026-11-14T07:20:57Z",
+    "latest_release_tag": "Release-3.2.0",
+    "license": "NOASSERTION",
+    "open_issues": 44,
+    "platform": "github",
+    "pushed_at": "2026-11-24T17:33:09Z",
+    "release_count": 3,
+    "repo": "jrh13/hol-light",
+    "stars": 578,
+    "top5_contributors": [
+      {
+        "contributions": 383,
+        "login": "jrh13"
+      },
+      {
+        "contributions": 51,
+        "login": "aqjune-aws"
+      },
+      {
+        "contributions": 24,
+        "login": "aqjune"
+      },
+      {
+        "contributions": 17,
+        "login": "jargh"
+      },
+      {
+        "contributions": 12,
+        "login": "monadius"
+      }
+    ]
+  },
+  "hol4": {
+    "archived": false,
+    "commit_count": 24067,
+    "contributor_count": 95,
+    "created_at": "2009-10-29T02:47:31Z",
+    "default_branch": "develop",
+    "first_commit_date": "1999-04-29T16:49:15Z",
+    "first_commit_sha": "f936934a383c4aa81936a6de68b72dae550123da",
+    "forks": 182,
+    "full_name": "HOL-Theorem-Prover/HOL",
+    "head_date": "2026-11-24T18:20:41Z",
+    "head_sha": "e66f6faa9730ef5517948a4136a32ce8a9ee7786",
+    "language": "Standard ML",
+    "languages": {
+      "Emacs Lisp": 1.2,
+      "Python": 2.2,
+      "Standard ML": 86.9,
+      "TeX": 6.4
+    },
+    "latest_release_date": "2025-08-12T04:08:38Z",
+    "latest_release_tag": "trindemossen-2",
+    "license": "NOASSERTION",
+    "open_issues": 275,
+    "platform": "github",
+    "pushed_at": "2026-11-24T18:20:41Z",
+    "release_count": 8,
+    "repo": "HOL-Theorem-Prover/HOL",
+    "stars": 774,
+    "top5_contributors": [
+      {
+        "contributions": 11406,
+        "login": "mn200"
+      },
+      {
+        "contributions": 1760,
+        "login": "konrad-slind"
+      },
+      {
+        "contributions": 1670,
+        "login": "xrchz"
+      },
+      {
+        "contributions": 1332,
+        "login": "acjf3"
+      },
+      {
+        "contributions": 658,
+        "login": "lukaszcz"
+      }
+    ]
+  },
+  "ironfleet": {
+    "archived": false,
+    "commit_count": 175,
+    "contributor_count": 9,
+    "created_at": "2015-09-23T20:44:40Z",
+    "default_branch": "main",
+    "first_commit_date": "2015-10-04T22:20:34Z",
+    "first_commit_sha": "0e5c1207a53c1455236d5726844cf56fd362ad77",
+    "forks": 63,
+    "full_name": "microsoft/Ironclad",
+    "head_date": "2023-06-03T02:12:27Z",
+    "head_sha": "2fe4dcdc323b92e93f759cc3e373521366b7f691",
+    "language": "Dafny",
+    "languages": {
+      "C#": 28.8,
+      "C++": 4.1,
+      "Dafny": 60.5,
+      "F#": 2.3
+    },
+    "license": "NOASSERTION",
+    "open_issues": 1,
+    "platform": "github",
+    "pushed_at": "2023-06-03T02:12:27Z",
+    "release_count": 0,
+    "repo": "microsoft/Ironclad",
+    "stars": 275,
+    "top5_contributors": [
+      {
+        "contributions": 110,
+        "login": "jaylorch"
+      },
+      {
+        "contributions": 16,
+        "login": "srinathsetty"
+      },
+      {
+        "contributions": 4,
+        "login": "pfons"
+      },
+      {
+        "contributions": 3,
+        "login": "parno"
+      },
+      {
+        "contributions": 3,
+        "login": "Chris-Hawblitzel"
+      }
+    ]
+  },
+  "kani": {
+    "archived": false,
+    "commit_count": 2737,
+    "contributor_count": 93,
+    "created_at": "2021-03-26T18:49:50Z",
+    "default_branch": "main",
+    "first_commit_date": "2022-04-27T15:37:44Z",
+    "first_commit_sha": "ec08e43ba23ff9bf300760976e93aad258e21ccf",
+    "forks": 200,
+    "full_name": "model-checking/kani",
+    "head_date": "2026-11-23T18:32:44Z",
+    "head_sha": "bd74dd6fa59abb71282564009c3fac8e7d5caea3",
+    "language": "Rust",
+    "languages": {
+      "C": 0.1,
+      "Python": 2.8,
+      "Rust": 93.5,
+      "Shell": 3.5
+    },
+    "latest_release_date": "2026-09-16T03:43:14Z",
+    "latest_release_tag": "kani-0.68.0",
+    "license": "Apache-2.0",
+    "open_issues": 513,
+    "platform": "github",
+    "pushed_at": "2026-11-24T03:09:18Z",
+    "release_count": 69,
+    "repo": "model-checking/kani",
+    "stars": 3753,
+    "top5_contributors": [
+      {
+        "contributions": 424,
+        "login": "github-actions[bot]"
+      },
+      {
+        "contributions": 400,
+        "login": "celinval"
+      },
+      {
+        "contributions": 287,
+        "login": "zhassan-aws"
+      },
+      {
+        "contributions": 271,
+        "login": "tautschnig"
+      },
+      {
+        "contributions": 243,
+        "login": "adpaco"
+      }
+    ]
+  },
+  "karamel": {
+    "archived": false,
+    "commit_count": 4729,
+    "contributor_count": 56,
+    "created_at": "2016-05-27T23:29:05Z",
+    "default_branch": "master",
+    "first_commit_date": "2016-05-26T22:29:38Z",
+    "first_commit_sha": "e699de907a2aad4b079e316bba148411cc09633f",
+    "forks": 76,
+    "full_name": "FStarLang/karamel",
+    "head_date": "2026-11-17T19:12:24Z",
+    "head_sha": "6bd5918c7c518adbb973f75f23cdd0900acb7526",
+    "language": "OCaml",
+    "languages": {
+      "C": 7.7,
+      "F*": 24.9,
+      "Makefile": 4.3,
+      "OCaml": 60.1
+    },
+    "latest_release_date": "2018-05-17T20:46:58Z",
+    "latest_release_tag": "v0.9.6.0",
+    "license": "Apache-2.0",
+    "open_issues": 58,
+    "platform": "github",
+    "pushed_at": "2026-11-17T19:26:45Z",
+    "release_count": 1,
+    "repo": "FStarLang/karamel",
+    "stars": 527,
+    "top5_contributors": [
+      {
+        "contributions": 2331,
+        "login": "msprotz"
+      },
+      {
+        "contributions": 988,
+        "login": "protz"
+      },
+      {
+        "contributions": 348,
+        "login": "tahina-pro"
+      },
+      {
+        "contributions": 292,
+        "login": "R1kM"
+      },
+      {
+        "contributions": 263,
+        "login": "mtzguido"
+      }
+    ]
+  },
+  "lean3": {
+    "archived": true,
+    "commit_count": 13725,
+    "contributor_count": 37,
+    "created_at": "2013-07-17T00:42:34Z",
+    "default_branch": "master",
+    "first_commit_date": "2013-07-16T01:43:32Z",
+    "first_commit_sha": "4f5cafdebfa02c041f4dcd8c2ebe3e463bf32343",
+    "forks": 226,
+    "full_name": "leanprover/lean3",
+    "head_date": "2023-10-14T22:39:54Z",
+    "head_sha": "f8ed407d073e172eb9131e836b416f29628375fd",
+    "language": "C++",
+    "languages": {
+      "C": 1.1,
+      "C++": 74.9,
+      "CMake": 1.0,
+      "Lean": 22.2
+    },
+    "latest_release_date": "2019-01-18T14:46:14Z",
+    "latest_release_tag": "v3.4.2",
+    "license": "Apache-2.0",
+    "open_issues": 58,
+    "platform": "github",
+    "pushed_at": "2023-10-14T22:40:02Z",
+    "release_count": 8,
+    "repo": "leanprover/lean",
+    "stars": 2152,
+    "top5_contributors": [
+      {
+        "contributions": 10048,
+        "login": "leodemoura"
+      },
+      {
+        "contributions": 826,
+        "login": "soonhokong"
+      },
+      {
+        "contributions": 650,
+        "login": "gebner"
+      },
+      {
+        "contributions": 639,
+        "login": "Kha"
+      },
+      {
+        "contributions": 419,
+        "login": "avigad"
+      }
+    ]
+  },
+  "lean4": {
+    "archived": false,
+    "commit_count": 42206,
+    "contributor_count": 296,
+    "created_at": "2018-04-15T02:49:20Z",
+    "default_branch": "master",
+    "first_commit_date": "2013-07-16T01:43:32Z",
+    "first_commit_sha": "4f5cafdebfa02c041f4dcd8c2ebe3e463bf32343",
+    "forks": 1135,
+    "full_name": "leanprover/lean4",
+    "head_date": "2026-11-24T19:49:12Z",
+    "head_sha": "b8d19876fd6ac4219123dced4eaa29f43b87e2b9",
+    "language": "Lean",
+    "languages": {
+      "C++": 3.1,
+      "Lean": 95.3,
+      "Python": 0.5,
+      "Shell": 0.7
+    },
+    "latest_release_date": "2026-11-18T13:48:41Z",
+    "latest_release_tag": "v4.37.0-rc1",
+    "license": "Apache-2.0",
+    "open_issues": 1946,
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:12:32Z",
+    "release_count": 143,
+    "repo": "leanprover/lean4",
+    "stars": 10345,
+    "top5_contributors": [
+      {
+        "contributions": 24071,
+        "login": "leodemoura"
+      },
+      {
+        "contributions": 5129,
+        "login": "Kha"
+      },
+      {
+        "contributions": 1562,
+        "login": "kim-em"
+      },
+      {
+        "contributions": 1176,
+        "login": "tydeu"
+      },
+      {
+        "contributions": 1013,
+        "login": "gebner"
+      }
+    ]
+  },
+  "mathlib4": {
+    "archived": false,
+    "commit_count": 36484,
+    "contributor_count": 337,
+    "created_at": "2021-05-09T07:52:01Z",
+    "default_branch": "master",
+    "first_commit_date": "2021-05-09T07:51:43Z",
+    "first_commit_sha": "1dc6dddd96e44ecc86e0a5e51dd44baeba6f6741",
+    "forks": 1907,
+    "full_name": "leanprover-community/mathlib4",
+    "head_date": "2026-11-24T19:35:56Z",
+    "head_sha": "aad247f928b1eb7c58478742119fdd15a37f0ffd",
+    "language": "Lean",
+    "languages": {
+      "Lean": 99.6,
+      "Python": 0.3,
+      "Shell": 0.0,
+      "TeX": 0.0
+    },
+    "latest_release_date": "2026-11-19T17:34:33Z",
+    "latest_release_tag": "v4.37.0-rc1",
+    "license": "Apache-2.0",
+    "open_issues": 3160,
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:00:18Z",
+    "release_count": 35,
+    "repo": "leanprover-community/mathlib4",
+    "stars": 4634,
+    "top5_contributors": [
+      {
+        "contributions": 1892,
+        "login": "YaelDillies"
+      },
+      {
+        "contributions": 1876,
+        "login": "kim-em"
+      },
+      {
+        "contributions": 1862,
+        "login": "urkud"
+      },
+      {
+        "contributions": 1331,
+        "login": "joelriou"
+      },
+      {
+        "contributions": 1249,
+        "login": "grunweg"
+      }
+    ]
+  },
+  "mirai": {
+    "archived": true,
+    "commit_count": 1205,
+    "contributor_count": 22,
+    "created_at": "2018-11-06T20:56:35Z",
+    "default_branch": "main",
+    "first_commit_date": "2018-11-06T21:07:17Z",
+    "first_commit_sha": "8afab5db34fb7330789e3765c3adf460ed72ed05",
+    "forks": 81,
+    "full_name": "facebookexperimental/MIRAI",
+    "head_date": "2024-08-22T01:00:21Z",
+    "head_sha": "8c258d28652c2bf5fbf7b92b7a6d4298d4ae18bc",
+    "language": "Rust",
+    "languages": {
+      "Rust": 99.8,
+      "Shell": 0.2
+    },
+    "latest_release_date": "2024-08-13T18:48:57Z",
+    "latest_release_tag": "v1.1.9",
+    "license": "MIT",
+    "open_issues": 21,
+    "platform": "github",
+    "pushed_at": "2024-08-22T01:00:21Z",
+    "release_count": 15,
+    "repo": "facebookexperimental/MIRAI",
+    "stars": 1010,
+    "top5_contributors": [
+      {
+        "contributions": 95,
+        "login": "hermanventer"
+      },
+      {
+        "contributions": 38,
+        "login": "darioncassel"
+      },
+      {
+        "contributions": 23,
+        "login": "stonebuddha"
+      },
+      {
+        "contributions": 8,
+        "login": "wrwg"
+      },
+      {
+        "contributions": 5,
+        "login": "t-rasmud"
+      }
+    ]
+  },
+  "miri": {
+    "archived": false,
+    "commit_count": 26181,
+    "contributor_count": 376,
+    "created_at": "2015-11-12T21:51:25Z",
+    "default_branch": "master",
+    "first_commit_date": "2015-11-12T21:50:58Z",
+    "first_commit_sha": "cf49d6b080bb685304c63379a3e101dc7df4ab14",
+    "forks": 549,
+    "full_name": "rust-lang/miri",
+    "head_date": "2026-11-24T14:56:27Z",
+    "head_sha": "b526f1b236e152b978bdc6b348087b3f98974366",
+    "language": "Rust",
+    "languages": {
+      "C++": 1.0,
+      "Python": 0.2,
+      "Rust": 98.5,
+      "Shell": 0.2
+    },
+    "license": "Apache-2.0",
+    "open_issues": 189,
+    "platform": "github",
+    "pushed_at": "2026-11-24T15:22:24Z",
+    "release_count": 0,
+    "repo": "rust-lang/miri",
+    "stars": 6768,
+    "top5_contributors": [
+      {
+        "contributions": 7206,
+        "login": "bors"
+      },
+      {
+        "contributions": 6321,
+        "login": "RalfJung"
+      },
+      {
+        "contributions": 1936,
+        "login": "matthiaskrgr"
+      },
+      {
+        "contributions": 1368,
+        "login": "JonathanBrouwer"
+      },
+      {
+        "contributions": 1214,
+        "login": "oli-obk"
+      }
+    ]
+  },
+  "prusti": {
+    "archived": false,
+    "commit_count": 7591,
+    "contributor_count": 63,
+    "created_at": "2019-05-22T14:46:23Z",
+    "default_branch": "main",
+    "first_commit_date": "2017-12-11T17:11:25Z",
+    "first_commit_sha": "94b474f9672a1dfe416e50417b1df24bba55f878",
+    "forks": 132,
+    "full_name": "prusti/prusti",
+    "head_date": "2026-11-24T17:50:12Z",
+    "head_sha": "17473dcc5ca721eaecf0f2d4fe352c46a13cd527",
+    "language": "Rust",
+    "languages": {
+      "Dockerfile": 0.1,
+      "Nix": 0.1,
+      "Python": 0.9,
+      "Rust": 98.9
+    },
+    "latest_release_date": "2026-11-24T19:14:03Z",
+    "latest_release_tag": "v-2026-11-24-1914",
+    "license": "NOASSERTION",
+    "open_issues": 286,
+    "platform": "github",
+    "pushed_at": "2026-11-24T20:12:11Z",
+    "release_count": 14,
+    "repo": "prusti/prusti",
+    "stars": 1840,
+    "top5_contributors": [
+      {
+        "contributions": 3221,
+        "login": "fpoli"
+      },
+      {
+        "contributions": 1612,
+        "login": "vakaras"
+      },
+      {
+        "contributions": 388,
+        "login": "JonasAlaif"
+      },
+      {
+        "contributions": 214,
+        "login": "AureaNoire"
+      },
+      {
+        "contributions": 196,
+        "login": "dario23"
+      }
+    ]
+  },
+  "prusti-pcg": {
+    "archived": false,
+    "commit_count": 845,
+    "contributor_count": 8,
+    "created_at": "2024-06-20T21:09:15Z",
+    "default_branch": "main",
+    "first_commit_date": "2024-06-20T21:08:57Z",
+    "forks": 12,
+    "full_name": "prusti/pcg",
+    "head_date": "2026-11-24T17:45:41Z",
+    "head_sha": "071783bf25820bf04e7c8fa69c10c05362250d1e",
+    "license": null,
+    "platform": "github",
+    "pushed_at": "2026-11-24T17:45:41Z",
+    "repo": "prusti/pcg",
+    "stars": 14,
+    "top5_contributors": [
+      {
+        "contributions": 761,
+        "login": "zgrannan"
+      },
+      {
+        "contributions": 49,
+        "login": "JonasAlaif"
+      },
+      {
+        "contributions": 10,
+        "login": "dependabot[bot]"
+      },
+      {
+        "contributions": 8,
+        "login": "jaspergeer"
+      },
+      {
+        "contributions": 6,
+        "login": "ThomasMayerl"
+      }
+    ]
+  },
+  "pulse": {
+    "archived": false,
+    "commit_count": 8413,
+    "contributor_count": 17,
+    "created_at": "2024-02-07T23:02:59Z",
+    "default_branch": "main",
+    "first_commit_date": "2018-09-06T02:03:56Z",
+    "first_commit_sha": "a8a754c61692072ba478f97b542fa8a14b211fc9",
+    "forks": 11,
+    "full_name": "FStarLang/pulse",
+    "head_date": "2026-04-04T19:52:48Z",
+    "head_sha": "c35460e00483be17a38397b1594c29a9bf29df15",
+    "language": null,
+    "languages": {},
+    "latest_release_date": "2024-06-02T18:53:09Z",
+    "latest_release_tag": "v2024.06.02",
+    "license": null,
+    "open_issues": 70,
+    "platform": "github",
+    "pushed_at": "2026-09-21T14:55:02Z",
+    "release_count": 1,
+    "repo": "FStarLang/pulse",
+    "stars": 36,
+    "top5_contributors": [
+      {
+        "contributions": 1925,
+        "login": "aseemr"
+      },
+      {
+        "contributions": 1823,
+        "login": "nikswamy"
+      },
+      {
+        "contributions": 1311,
+        "login": "mtzguido"
+      },
+      {
+        "contributions": 1126,
+        "login": "tahina-pro"
+      },
+      {
+        "contributions": 740,
+        "login": "R1kM"
+      }
+    ]
+  },
+  "pvs": {
+    "archived": false,
+    "commit_count": 8938,
+    "contributor_count": 15,
+    "created_at": "2011-06-02T00:58:50Z",
+    "default_branch": "master",
+    "first_commit_date": "1994-06-16T21:19:17Z",
+    "first_commit_sha": "743fd4a9dd2a73938a0aa80bf1a2f4781aa0564e",
+    "forks": 40,
+    "full_name": "SRI-CSL/PVS",
+    "head_date": "2026-10-28T16:37:06Z",
+    "head_sha": "d9ff4311fa1933c86aad6a5edf9686423a2e7f4c",
+    "language": "Common Lisp",
+    "languages": {
+      "C": 9.4,
+      "C++": 3.0,
+      "Common Lisp": 72.1,
+      "Emacs Lisp": 7.7
+    },
+    "latest_release_date": "2026-08-07T01:08:19Z",
+    "latest_release_tag": "pvs8.1-dev",
+    "license": "BSD-3-Clause",
+    "open_issues": 18,
+    "platform": "github",
+    "pushed_at": "2026-11-24T20:06:11Z",
+    "release_count": 4,
+    "repo": "SRI-CSL/PVS",
+    "stars": 193,
+    "top5_contributors": [
+      {
+        "contributions": 3077,
+        "login": "samowre"
+      },
+      {
+        "contributions": 249,
+        "login": "enshankar"
+      },
+      {
+        "contributions": 137,
+        "login": "karthiknukala"
+      },
+      {
+        "contributions": 58,
+        "login": "marianomoscato"
+      },
+      {
+        "contributions": 37,
+        "login": "cesaramh"
+      }
+    ]
+  },
+  "rocq": {
+    "archived": false,
+    "commit_count": 49661,
+    "contributor_count": 313,
+    "created_at": "2011-02-17T05:49:37Z",
+    "default_branch": "master",
+    "first_commit_date": "1999-08-16T13:17:30Z",
+    "first_commit_sha": "9380f25b735834a3c9017eeeb0f8795cc474325b",
+    "forks": 774,
+    "full_name": "rocq-prover/rocq",
+    "head_date": "2026-11-24T21:36:47Z",
+    "head_sha": "9245ce6769b24335ee033c9ae2c5942fbe9ca3a7",
+    "language": "OCaml",
+    "languages": {
+      "OCaml": 72.8,
+      "Rocq Prover": 23.2,
+      "Shell": 1.4,
+      "TeX": 1.2
+    },
+    "latest_release_date": "2026-09-19T13:32:36Z",
+    "latest_release_tag": "V9.3.0",
+    "license": "LGPL-2.1",
+    "open_issues": 2053,
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:36:48Z",
+    "release_count": 71,
+    "repo": "rocq-prover/rocq",
+    "stars": 5678,
+    "top5_contributors": [
+      {
+        "contributions": 8904,
+        "login": "herbelin"
+      },
+      {
+        "contributions": 6593,
+        "login": "ppedrot"
+      },
+      {
+        "contributions": 5345,
+        "login": "coqbot"
+      },
+      {
+        "contributions": 4788,
+        "login": "SkySkimmer"
+      },
+      {
+        "contributions": 2434,
+        "login": "maximedenes"
+      }
+    ]
+  },
+  "s2n-bignum": {
+    "archived": false,
+    "commit_count": 1063,
+    "contributor_count": 25,
+    "created_at": "2021-02-12T01:34:06Z",
+    "default_branch": "main",
+    "first_commit_date": "2021-02-12T01:34:07Z",
+    "forks": 57,
+    "full_name": "awslabs/s2n-bignum",
+    "head_date": "2026-11-24T20:05:25Z",
+    "head_sha": "f922dfbe05bc685e31b511fe4e577ef0f82b33ca",
+    "license": "NOASSERTION",
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:28:02Z",
+    "repo": "awslabs/s2n-bignum",
+    "stars": 249,
+    "top5_contributors": [
+      {
+        "contributions": 630,
+        "login": "jargh"
+      },
+      {
+        "contributions": 176,
+        "login": "aqjune-aws"
+      },
+      {
+        "contributions": 47,
+        "login": "jakemas"
+      },
+      {
+        "contributions": 32,
+        "login": "hanno-becker"
+      },
+      {
+        "contributions": 24,
+        "login": "dkostic"
+      }
+    ]
+  },
+  "saw-script": {
+    "archived": false,
+    "commit_count": 13939,
+    "contributor_count": 72,
+    "created_at": "2015-04-16T21:39:32Z",
+    "default_branch": "master",
+    "first_commit_date": "2011-01-24T20:23:42Z",
+    "first_commit_sha": "80723a6f99e89a16444a7b23606f598b45af134e",
+    "forks": 86,
+    "full_name": "GaloisInc/saw-script",
+    "head_date": "2026-11-20T17:50:15Z",
+    "head_sha": "00e03b6050a9c7f3867bdf27ddc60c81c298fe96",
+    "language": "Haskell",
+    "languages": {
+      "Haskell": 71.1,
+      "Isabelle": 12.1,
+      "LLVM": 2.7,
+      "Python": 4.5
+    },
+    "latest_release_date": "2026-09-17T21:42:00Z",
+    "latest_release_tag": "v1.6",
+    "license": "BSD-3-Clause",
+    "open_issues": 527,
+    "platform": "github",
+    "pushed_at": "2026-11-20T18:41:29Z",
+    "release_count": 18,
+    "repo": "GaloisInc/saw-script",
+    "stars": 530,
+    "top5_contributors": [
+      {
+        "contributions": 3806,
+        "login": "brianhuffman"
+      },
+      {
+        "contributions": 1634,
+        "login": "sauclovian-g"
+      },
+      {
+        "contributions": 770,
+        "login": "robdockins"
+      },
+      {
+        "contributions": 585,
+        "login": "RyanGlScott"
+      },
+      {
+        "contributions": 388,
+        "login": "mtullsen"
+      }
+    ]
+  },
+  "sel4": {
+    "archived": false,
+    "commit_count": 5078,
+    "contributor_count": 130,
+    "created_at": "2014-07-18T11:08:06Z",
+    "default_branch": "master",
+    "first_commit_date": "2014-07-17T19:03:59Z",
+    "first_commit_sha": "91b7da8625d28ad533d5bd801be5f89ad1b50d80",
+    "forks": 838,
+    "full_name": "seL4/seL4",
+    "head_date": "2026-11-23T11:36:08Z",
+    "head_sha": "78b0c34efe12ddfe6e7dd616e8538ce49ebf2890",
+    "language": "C",
+    "languages": {
+      "C": 72.6,
+      "CMake": 5.8,
+      "Python": 9.5,
+      "TeX": 5.7
+    },
+    "latest_release_date": "2026-10-30T08:38:19Z",
+    "latest_release_tag": "17.0.0",
+    "license": "NOASSERTION",
+    "open_issues": 232,
+    "platform": "github",
+    "pushed_at": "2026-11-23T11:36:08Z",
+    "release_count": 32,
+    "repo": "seL4/seL4",
+    "stars": 5922,
+    "top5_contributors": [
+      {
+        "contributions": 493,
+        "login": "pingerino"
+      },
+      {
+        "contributions": 357,
+        "login": "lsf37"
+      },
+      {
+        "contributions": 356,
+        "login": "kent-mcleod"
+      },
+      {
+        "contributions": 300,
+        "login": "AdrianDanis"
+      },
+      {
+        "contributions": 279,
+        "login": "yyshen"
+      }
+    ]
+  },
+  "sel4-l4v": {
+    "archived": false,
+    "commit_count": 6412,
+    "contributor_count": 39,
+    "created_at": "2014-07-17T17:08:39Z",
+    "default_branch": "master",
+    "first_commit_date": "2014-07-14T19:32:44Z",
+    "first_commit_sha": "2a03e81df42b6f8b25848a40ff4b5f7104378cc8",
+    "forks": 134,
+    "full_name": "seL4/l4v",
+    "head_date": "2026-11-24T10:09:11Z",
+    "head_sha": "4d03282a5f0b95d464250379366576ca4dd8ebc2",
+    "language": "Isabelle",
+    "languages": {
+      "C": 0.8,
+      "Haskell": 1.8,
+      "Isabelle": 92.8,
+      "Standard ML": 3.1
+    },
+    "latest_release_date": "2026-10-30T06:55:19Z",
+    "latest_release_tag": "seL4-17.0.0",
+    "license": "NOASSERTION",
+    "open_issues": 84,
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:37:37Z",
+    "release_count": 24,
+    "repo": "seL4/l4v",
+    "stars": 662,
+    "top5_contributors": [
+      {
+        "contributions": 1147,
+        "login": "lsf37"
+      },
+      {
+        "contributions": 838,
+        "login": "Xaphiosis"
+      },
+      {
+        "contributions": 422,
+        "login": "whalefur"
+      },
+      {
+        "contributions": 406,
+        "login": "mbrcknl"
+      },
+      {
+        "contributions": 256,
+        "login": "corlewis"
+      }
+    ]
+  },
+  "spark2014": {
+    "archived": false,
+    "commit_count": 30705,
+    "contributor_count": 77,
+    "created_at": "2016-08-29T18:04:04Z",
+    "default_branch": "master",
+    "first_commit_date": "2010-02-25T11:00:29Z",
+    "first_commit_sha": "865c17370c0283b54768c3e377131837fd56250a",
+    "forks": 49,
+    "full_name": "AdaCore/spark2014",
+    "head_date": "2026-11-24T10:13:49Z",
+    "head_sha": "e060dca755a22b129ed0ee99b1596b1869874e99",
+    "language": "Ada",
+    "languages": {
+      "Ada": 97.9,
+      "C": 0.2,
+      "Python": 1.5,
+      "Rocq Prover": 0.3
+    },
+    "license": "GPL-3.0",
+    "open_issues": 11,
+    "platform": "github",
+    "pushed_at": "2026-11-24T10:14:56Z",
+    "release_count": 0,
+    "repo": "AdaCore/spark2014",
+    "stars": 333,
+    "top5_contributors": [
+      {
+        "contributions": 7396,
+        "login": "kanigsson"
+      },
+      {
+        "contributions": 5373,
+        "login": "yannickmoy"
+      },
+      {
+        "contributions": 3563,
+        "login": "clairedross"
+      },
+      {
+        "contributions": 2143,
+        "login": "ptroja"
+      },
+      {
+        "contributions": 575,
+        "login": "JeromeGuittonAdaCore"
+      }
+    ]
+  },
+  "tlaplus": {
+    "archived": false,
+    "commit_count": 9089,
+    "contributor_count": 57,
+    "created_at": "2016-02-02T08:48:27Z",
+    "default_branch": "master",
+    "first_commit_date": "2009-01-08T19:32:40Z",
+    "first_commit_sha": "19d9b330e07d99d600d8186711ab4071784122ff",
+    "forks": 282,
+    "full_name": "tlaplus/tlaplus",
+    "head_date": "2026-11-15T00:05:18Z",
+    "head_sha": "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c",
+    "language": "Java",
+    "languages": {
+      "HTML": 22.0,
+      "Java": 51.1,
+      "TLA": 26.3,
+      "TeX": 0.5
+    },
+    "latest_release_date": "2026-11-19T18:06:51Z",
+    "latest_release_tag": "v1.8.0",
+    "license": "MIT",
+    "open_issues": 243,
+    "platform": "github",
+    "pushed_at": "2026-11-19T18:12:28Z",
+    "release_count": 17,
+    "repo": "tlaplus/tlaplus",
+    "stars": 3286,
+    "top5_contributors": [
+      {
+        "contributions": 4768,
+        "login": "lemmy"
+      },
+      {
+        "contributions": 292,
+        "login": "quaeler"
+      },
+      {
+        "contributions": 142,
+        "login": "ahelwer"
+      },
+      {
+        "contributions": 123,
+        "login": "pron"
+      },
+      {
+        "contributions": 55,
+        "login": "Calvin-L"
+      }
+    ]
+  },
+  "verifast": {
+    "archived": false,
+    "commit_count": 3198,
+    "contributor_count": 35,
+    "created_at": "2013-11-19T08:57:02Z",
+    "default_branch": "master",
+    "first_commit_date": "2008-06-15T05:35:18Z",
+    "first_commit_sha": "3f73bdd8a473f78c77d919170d34a937e33c272e",
+    "forks": 80,
+    "full_name": "verifast/verifast",
+    "head_date": "2026-10-09T18:28:32Z",
+    "head_sha": "0a83dba42db7ce0b445034ece5298afe980e57dc",
+    "language": "Rust",
+    "languages": {
+      "C": 3.6,
+      "C++": 1.7,
+      "OCaml": 21.0,
+      "Rust": 70.0
+    },
+    "latest_release_date": "2022-01-06T13:58:34Z",
+    "latest_release_tag": "nightly",
+    "license": "NOASSERTION",
+    "open_issues": 142,
+    "platform": "github",
+    "pushed_at": "2026-10-09T18:46:08Z",
+    "release_count": 19,
+    "repo": "verifast/verifast",
+    "stars": 535,
+    "top5_contributors": [
+      {
+        "contributions": 2089,
+        "login": "btj"
+      },
+      {
+        "contributions": 200,
+        "login": "willempx"
+      },
+      {
+        "contributions": 192,
+        "login": "gijsvanspauwen"
+      },
+      {
+        "contributions": 63,
+        "login": "NielsMommen"
+      },
+      {
+        "contributions": 53,
+        "login": "muehlber"
+      }
+    ]
+  },
+  "verify-rust-std": {
+    "archived": false,
+    "commit_count": 415,
+    "contributor_count": 54,
+    "created_at": "2024-05-24T22:47:04Z",
+    "default_branch": "main",
+    "first_commit_date": "2024-05-24T23:25:48Z",
+    "forks": 96,
+    "full_name": "model-checking/verify-rust-std",
+    "head_date": "2026-11-22T07:23:54Z",
+    "head_sha": "1feeadd937956b8067ec2fb147ef55469361dab4",
+    "license": "NOASSERTION",
+    "platform": "github",
+    "pushed_at": "2026-11-22T18:20:26Z",
+    "repo": "model-checking/verify-rust-std",
+    "stars": 375,
+    "top5_contributors": [
+      {
+        "contributions": 111,
+        "login": "github-actions[bot]"
+      },
+      {
+        "contributions": 49,
+        "login": "tautschnig"
+      },
+      {
+        "contributions": 29,
+        "login": "celinval"
+      },
+      {
+        "contributions": 26,
+        "login": "jaisnan"
+      },
+      {
+        "contributions": 14,
+        "login": "btj"
+      }
+    ]
+  },
+  "verus": {
+    "archived": false,
+    "commit_count": 5000,
+    "contributor_count": 122,
+    "created_at": "2021-10-19T17:34:14Z",
+    "default_branch": "main",
+    "first_commit_date": "2021-04-05T15:19:04Z",
+    "first_commit_sha": "eaa340bced222cb79ed55b5b7150ad6ded64bba0",
+    "forks": 269,
+    "full_name": "verus-lang/verus",
+    "head_date": "2026-11-24T21:05:40Z",
+    "head_sha": "3ab3127b32b25411299a2fc0e54c81d625cf5297",
+    "language": "Rust",
+    "languages": {
+      "CSS": 0.0,
+      "Python": 0.3,
+      "Rust": 99.6,
+      "Shell": 0.1
+    },
+    "latest_release_date": "2026-11-24T21:46:27Z",
+    "latest_release_tag": "release/rolling/0.2026.11.24.3ab3127",
+    "license": "MIT",
+    "open_issues": 391,
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:46:26Z",
+    "release_count": 92,
+    "repo": "verus-lang/verus",
+    "stars": 3915,
+    "top5_contributors": [
+      {
+        "contributions": 1296,
+        "login": "tjhance"
+      },
+      {
+        "contributions": 1038,
+        "login": "utaal"
+      },
+      {
+        "contributions": 888,
+        "login": "Chris-Hawblitzel"
+      },
+      {
+        "contributions": 408,
+        "login": "parno"
+      },
+      {
+        "contributions": 112,
+        "login": "jaylorch"
+      }
+    ]
+  },
+  "viper-carbon": {
+    "archived": false,
+    "commit_count": 1913,
+    "contributor_count": 34,
+    "created_at": "2020-02-20T10:50:49Z",
+    "default_branch": "master",
+    "first_commit_date": "2013-02-21T17:53:57Z",
+    "first_commit_sha": "e8c551040c6337bb486b20f99f2c380aa668c3b2",
+    "forks": 25,
+    "full_name": "viperproject/carbon",
+    "head_date": "2026-11-23T18:24:30Z",
+    "head_sha": "376a85846e95214936def28f5e970ae0d6fbe1be",
+    "language": "Scala",
+    "languages": {
+      "Batchfile": 0.1,
+      "Boogie": 20.2,
+      "Scala": 79.6,
+      "Shell": 0.1
+    },
+    "license": "MPL-2.0",
+    "open_issues": 169,
+    "platform": "github",
+    "pushed_at": "2026-11-24T17:36:18Z",
+    "release_count": 0,
+    "repo": "viperproject/carbon",
+    "stars": 40,
+    "top5_contributors": [
+      {
+        "contributions": 476,
+        "login": "stefanheule"
+      },
+      {
+        "contributions": 387,
+        "login": "alexanderjsummers"
+      },
+      {
+        "contributions": 226,
+        "login": "gauravpartha"
+      },
+      {
+        "contributions": 128,
+        "login": "marcoeilers"
+      },
+      {
+        "contributions": 100,
+        "login": "Dspil"
+      }
+    ]
+  },
+  "viper-silicon": {
+    "archived": false,
+    "commit_count": 4159,
+    "contributor_count": 47,
+    "created_at": "2020-02-20T10:50:48Z",
+    "default_branch": "master",
+    "first_commit_date": "2012-02-06T10:04:12Z",
+    "first_commit_sha": "871509d3fc17896166bbf7fc3d137d4adc126453",
+    "forks": 46,
+    "full_name": "viperproject/silicon",
+    "head_date": "2026-11-23T18:24:30Z",
+    "head_sha": "58475c09b57b313cf281a9b7cb99138562e1be42",
+    "language": "Scala",
+    "languages": {
+      "Boogie": 1.7,
+      "Python": 0.7,
+      "SMT": 1.1,
+      "Scala": 96.0
+    },
+    "license": "MPL-2.0",
+    "open_issues": 141,
+    "platform": "github",
+    "pushed_at": "2026-11-24T16:37:52Z",
+    "release_count": 0,
+    "repo": "viperproject/silicon",
+    "stars": 152,
+    "top5_contributors": [
+      {
+        "contributions": 1838,
+        "login": "mschwerhoff"
+      },
+      {
+        "contributions": 671,
+        "login": "marcoeilers"
+      },
+      {
+        "contributions": 81,
+        "login": "ArquintL"
+      },
+      {
+        "contributions": 80,
+        "login": "fabiopakk"
+      },
+      {
+        "contributions": 74,
+        "login": "Aimenel"
+      }
+    ]
+  },
+  "viper-silver": {
+    "archived": false,
+    "commit_count": 5029,
+    "contributor_count": 55,
+    "created_at": "2020-02-20T10:50:46Z",
+    "default_branch": "master",
+    "first_commit_date": "2011-11-16T11:19:42Z",
+    "first_commit_sha": "9c57af934c820388179169182acd7debebfc386f",
+    "forks": 54,
+    "full_name": "viperproject/silver",
+    "head_date": "2026-11-23T18:24:17Z",
+    "head_sha": "cf655326eb0e85f232dc2e3a1b372c14b929e0e4",
+    "language": "Scala",
+    "languages": {
+      "Python": 0.5,
+      "Scala": 99.4,
+      "TeX": 0.1
+    },
+    "latest_release_date": "2021-07-29T12:16:56Z",
+    "latest_release_tag": "v.21.07-release",
+    "license": "MPL-2.0",
+    "open_issues": 134,
+    "platform": "github",
+    "pushed_at": "2026-11-24T16:37:50Z",
+    "release_count": 1,
+    "repo": "viperproject/silver",
+    "stars": 101,
+    "top5_contributors": [
+      {
+        "contributions": 1044,
+        "login": "mschwerhoff"
+      },
+      {
+        "contributions": 670,
+        "login": "marcoeilers"
+      },
+      {
+        "contributions": 501,
+        "login": "alexanderjsummers"
+      },
+      {
+        "contributions": 446,
+        "login": "stefanheule"
+      },
+      {
+        "contributions": 372,
+        "login": "fabiopakk"
+      }
+    ]
+  },
+  "why3": {
+    "created_at": "2017-10-19T10:20:26.708+02:00",
+    "default_branch": "master",
+    "forks": 14,
+    "head_date": "2026-11-23T23:45:35.000+01:00",
+    "head_sha": "5c30f6091172b75c4f610feb0ff0b4e16ca4db58",
+    "host": "https://gitlab.inria.fr",
+    "last_activity_at": "2026-11-24T17:44:09.718+01:00",
+    "platform": "gitlab",
+    "repo": "why3/why3",
+    "stars": 7
+  },
+  "z3": {
+    "archived": false,
+    "commit_count": 23562,
+    "contributor_count": 353,
+    "created_at": "2015-03-26T18:16:07Z",
+    "default_branch": "master",
+    "first_commit_date": "2012-10-02T15:00:13Z",
+    "first_commit_sha": "e9ff9ba9fcfc8546e32b4f1e2ae1686769416579",
+    "forks": 1738,
+    "full_name": "Z3Prover/z3",
+    "head_date": "2026-11-24T21:18:59Z",
+    "head_sha": "eb99351ffe281760f908bfa717ab0e0a4f6f8d42",
+    "language": "C++",
+    "languages": {
+      "C++": 47.5,
+      "F*": 8.9,
+      "Python": 2.7,
+      "SMT": 34.3
+    },
+    "latest_release_date": "2026-11-24T02:43:26Z",
+    "latest_release_tag": "Nightly",
+    "license": "NOASSERTION",
+    "open_issues": 53,
+    "platform": "github",
+    "pushed_at": "2026-11-24T21:18:59Z",
+    "release_count": 64,
+    "repo": "Z3Prover/z3",
+    "stars": 12989,
+    "top5_contributors": [
+      {
+        "contributions": 13206,
+        "login": "NikolajBjorner"
+      },
+      {
+        "contributions": 2081,
+        "login": "wintersteiger"
+      },
+      {
+        "contributions": 2055,
+        "login": "levnach"
+      },
+      {
+        "contributions": 1171,
+        "login": "Copilot"
+      },
+      {
+        "contributions": 761,
+        "login": "leodemoura"
+      }
+    ]
+  }
+}

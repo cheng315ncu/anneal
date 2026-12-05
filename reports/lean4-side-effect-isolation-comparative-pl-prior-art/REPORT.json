@@ -1,0 +1,38 @@
+{
+  "topics": [
+    "lean/security",
+    "lean/sandboxing",
+    "pl/effects",
+    "pl/metaprogramming",
+    "verification/comparator"
+  ],
+  "subjects": [
+    {
+      "name": "leanprover/lean4",
+      "identity": {
+        "repository": "leanprover/lean4",
+        "issues": "#9160, #9148, #13940, #13948, #14947, #14990, #15005, #15145, #15282, #16149, #16290, #16564"
+      }
+    },
+    {
+      "name": "Lean 4 IDE (vscode-lean4)",
+      "identity": {
+        "repository": "leanprover/vscode-lean4",
+        "issue": "#27"
+      }
+    },
+    {
+      "name": "Downstream Lean 4 checkers & servers",
+      "identity": {
+        "repositories": "lenianiva/Pantograph, GasStationManager/SafeVerify, project-numina/kimina-lean-server, lean-dojo/LeanDojo, leanprover/comparator, leanprover-community/lean4web, NethermindEth/LeanCIL, leanprover/lean-action"
+      }
+    },
+    {
+      "name": "Comparative PL/build prior art",
+      "identity": {
+        "systems": "agda/agda (--safe, TC), rocq-prover/rocq (Ltac2, rocqchk), Isabelle/PolyML, dtolnay/watt (wasm32), Bazel/Nix"
+      }
+    }
+  ],
+  "observed_at": "2026-11-23"
+}
