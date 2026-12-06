@@ -34,7 +34,7 @@
     "clear-writing": {
       "upstream_repo": "https://github.com/joshlf/skills",
       "upstream_path": "clear-writing",
-      "upstream_commit": "12c20182ac57213eebb3f6ade950911e7b563c2a",
+      "upstream_commit": "769afe9ea25180b7bdd6ea463467ebdf0b33ea62",
       "omitted_upstream_paths": [
         "references/SOURCES.md"
       ],
@@ -45,8 +45,8 @@
         {
           "path": "SKILL.md",
           "mode": "100644",
-          "bytes": 10354,
-          "sha256": "1ef9bfeff119d3f26dd151b2ea3fc55e5405c0eae11717f4d8afa4335053420b"
+          "bytes": 10105,
+          "sha256": "0d68773d19ed88c18b97b2d8e488c7943beb7b36e2a8e2eb7817bf9a2d813704"
         }
       ]
     },
