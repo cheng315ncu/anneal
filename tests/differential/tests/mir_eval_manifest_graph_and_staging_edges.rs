@@ -242,9 +242,12 @@ if grep -q 'name = "fail-pkg"' "$manifest"; then
   echo "intentional cargo failure" >&2
   exit 1
 fi
-if [ -f "$ws_dir/helper.sh" ]; then
+if grep -q 'path = "does_not_exist"' "$manifest"; then
   [ ! -x "$ws_dir/Cargo.toml" ] || { echo "Cargo.toml unexpectedly executable" >&2; exit 3; }
-  [ -x "$ws_dir/helper.sh" ] || { echo "helper.sh missing exec bit" >&2; exit 4; }
+  [ -f "$ws_dir/helper.sh" ] && [ -x "$ws_dir/helper.sh" ] || {
+    echo "helper.sh missing or non-exec" >&2
+    exit 4
+  }
 fi
 if grep -q 'path = "../shared.rs"' "$manifest"; then
   [ -f "$ws_dir/extra_dir/data.txt" ] || { echo "missing extra_dir/data.txt" >&2; exit 5; }
@@ -260,10 +263,10 @@ emit_art() {
   printf '"target":{"name":"anneal-mir-eval","kind":["bin"]},'
   printf '"profile":{"test":false},"executable":"%s"}\n' "$2"
 }
-if [ -f "$pkg_dir/ex/Cargo.toml" ]; then
+if grep -q '"../ex_out"' "$manifest"; then
+  [ -f "$pkg_dir/ex/Cargo.toml" ] || { echo "missing ex/Cargo.toml" >&2; exit 6; }
+  [ -f "$ws_dir/ex_out/Cargo.toml" ] || { echo "missing ex_out/Cargo.toml" >&2; exit 7; }
   emit_art "$pkg_dir/ex/Cargo.toml" "$target_dir/debug/evil_ex"
-fi
-if [ -f "$ws_dir/ex_out/Cargo.toml" ]; then
   emit_art "$ws_dir/ex_out/Cargo.toml" "$target_dir/debug/evil_out"
 fi
 if [ -f "$pkg_dir/pkg/Cargo.toml" ]; then
