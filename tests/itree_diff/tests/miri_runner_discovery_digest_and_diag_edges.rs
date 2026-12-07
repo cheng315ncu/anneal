@@ -319,27 +319,28 @@ mod unix_tests {
         assert!(matches!(tc_err, MiriProbeError::InvalidConfig(_)));
         assert!(tc_err.reason().contains("rustup"), "{}", tc_err.reason());
 
-        if let Ok(out) = Command::new("rustup").args(["toolchain", "list"]).output()
-            && out.status.success()
-        {
-            let list = String::from_utf8_lossy(&out.stdout);
-            if list.contains("stable-") {
-                coord_err(None, &[("ANNEAL_ITREE_MIRI_TOOLCHAIN", "stable")], "lacks `bin/miri`");
-            }
-            if let Ok(sr_out) = Command::new("rustup")
-                .args(["run", "nightly-2026-05-31", "rustc", "--print", "sysroot"])
+        let probe_rustup_sysroot = |tc: &str| -> Option<std::path::PathBuf> {
+            let out = Command::new("rustup")
+                .args(["run", tc, "rustc", "--print", "sysroot"])
                 .output()
-                && sr_out.status.success()
-            {
-                let sr_txt = String::from_utf8_lossy(&sr_out.stdout);
-                if Path::new(sr_txt.trim()).join("bin/miri").is_file() {
-                    coord_err(
-                        Some(&sr_b),
-                        &[("ANNEAL_ITREE_MIRI_TOOLCHAIN", "nightly-2026-05-31")],
-                        "differs from active sysroot",
-                    );
-                }
-            }
+                .ok()?;
+            out.status
+                .success()
+                .then(|| std::path::PathBuf::from(String::from_utf8_lossy(&out.stdout).trim()))
+        };
+        if let Some(stable_sr) = probe_rustup_sysroot("stable")
+            && !stable_sr.join("bin/miri").is_file()
+        {
+            coord_err(None, &[("ANNEAL_ITREE_MIRI_TOOLCHAIN", "stable")], "lacks `bin/miri`");
+        }
+        if let Some(nightly_sr) = probe_rustup_sysroot("nightly-2026-05-31")
+            && nightly_sr.join("bin/miri").is_file()
+        {
+            coord_err(
+                Some(&sr_b),
+                &[("ANNEAL_ITREE_MIRI_TOOLCHAIN", "nightly-2026-05-31")],
+                "differs from active sysroot",
+            );
         }
     }
 
