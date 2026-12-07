@@ -323,6 +323,13 @@ fn supp_process_handle_drop_kills_child_and_retains_stderr_tail() {
     assert_eq!(stats.out_decls, 3);
     let merged = fs::read_to_string(&out_ok).unwrap();
     assert!(!merged.contains("UnusedPrefix"), "unexpected unreachable decl: {merged}");
+    let opaque_pos = merged.find("\"opaque\":").expect("missing SysLeaf opaque decl");
+    let def_pos = merged.find("\"def\":").expect("missing CacheNeedsSys def decl");
+    let thm_pos = merged.find("\"thm\":").expect("missing RootThm thm decl");
+    assert!(
+        opaque_pos < def_pos && def_pos < thm_pos,
+        "expected SysLeaf -> CacheNeedsSys -> RootThm declaration order: {merged}"
+    );
 }
 
 #[test]
