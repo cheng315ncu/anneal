@@ -73,7 +73,25 @@ fn terminal_outcome_unwound_aborted_and_slot_validation() {
         validate_boundary_slots_for_outcome("miri", "unwound", None, Some(1), &unwound_slots)
             .is_ok()
     );
-    assert!(validate_boundary_slots_for_outcome("miri", "unwound", None, Some(1), &[]).is_err());
+    let unwound_count_mismatch =
+        validate_boundary_slots_for_outcome("miri", "unwound", None, Some(1), &[vec![Some(0x20)]]);
+    assert!(
+        unwound_count_mismatch.as_ref().is_err_and(|e| e.contains("boundary_slots count mismatch")),
+        "expected boundary_slots count mismatch error, got {unwound_count_mismatch:?}"
+    );
+    let unwound_missing_tag = validate_boundary_slots_for_outcome(
+        "miri",
+        "unwound",
+        None,
+        Some(1),
+        &[vec![Some(1)], vec![Some(0x99)]],
+    );
+    assert!(
+        unwound_missing_tag
+            .as_ref()
+            .is_err_and(|e| e.contains("missing post-unwind boundary slot")),
+        "expected missing 0x20 tag error, got {unwound_missing_tag:?}"
+    );
 
     let mut merged = CallerFrameLaw::all_satisfied();
     let failed_locals = CallerFrameLaw {
