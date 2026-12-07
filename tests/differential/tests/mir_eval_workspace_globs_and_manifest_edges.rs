@@ -31,7 +31,8 @@ fn workspace_selects_candidate(
     candidate_rel: &str,
 ) -> bool {
     let tmp = tempfile::tempdir().expect("create tempdir");
-    let ws = tmp.path().join("ws");
+    let tmp_root = fs::canonicalize(tmp.path()).expect("canonicalize tempdir");
+    let ws = tmp_root.join("ws");
     fs::create_dir_all(&ws).unwrap();
     write_pkg_manifest(&ws.join(candidate_rel), "cand", "/probe_matched_member");
     write_pkg_manifest(&ws.join("sentinel_no_match"), "sentinel", "/probe_no_match");
@@ -151,7 +152,15 @@ fn workspace_exclude_ancestor_glob_and_external_member_edges() {
     );
     assert!(
         !workspace_selects_candidate(&["crates/**"], &["crates/ignored"], "crates/ignored/sub/pkg"),
-        "literal exclude must match ancestor of nested member"
+        "literal exclude must match ancestor of nested glob-matched member"
+    );
+    assert!(
+        !workspace_selects_candidate(
+            &["crates/ignored/sub/pkg"],
+            &["crates/ignored"],
+            "crates/ignored/sub/pkg"
+        ),
+        "literal exclude must match ancestor of literal nested member"
     );
     assert!(
         !workspace_selects_candidate(&["../outside_pkg"], &["../outside_pkg"], "../outside_pkg"),
