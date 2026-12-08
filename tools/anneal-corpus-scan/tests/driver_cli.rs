@@ -908,7 +908,18 @@ pub fn bad_panic_fmt(x: u8) -> ! { panic!("x={x}") } pub fn bad_size_of_opt_ptr(
 pub fn bad_size_of_range() -> usize { size_of::<Range<usize>>() } pub fn bad_non_triv_resize() -> usize { let mut v = Vec::new(); v.resize(1, NonTriv(0)); v.len() }
 pub fn ok_int_ord_cmp(a: &i16, b: &i16) -> core::cmp::Ordering { core::cmp::Ord::cmp(a, b) }
 pub fn ok_num_rotate(a: u8, b: i16, c: u128, d: usize, e: isize, s: u32) -> (u8, i16, u128, usize, isize) { (a.rotate_left(s), b.rotate_right(s), c.rotate_left(5), d.rotate_right(s), e.rotate_left(s)) }
+pub fn ok_int_ord_min_max_clamp(a: i32, b: i32, lo: i32, hi: i32) -> (i32, i32, i32) {
+    (a.min(b), a.max(b), a.clamp(lo, hi))
+}
+pub fn ok_mem_swap_owned(x: &mut u32, y: &mut u32, v1: &mut Vec<u8>, v2: &mut Vec<u8>, b1: &mut Box<u8>, b2: &mut Box<u8>) {
+    core::mem::swap(x, y);
+    core::mem::swap(v1, v2);
+    core::mem::swap(b1, b2);
+}
 pub fn bad_char_ord_cmp(a: &char, b: &char) -> core::cmp::Ordering { core::cmp::Ord::cmp(a, b) }
+pub fn bad_char_ord_min(a: char, b: char) -> char { a.min(b) }
+pub fn bad_bool_ord_clamp(a: bool, lo: bool, hi: bool) -> bool { a.clamp(lo, hi) }
+pub fn bad_swap_ref(x: &mut &'static u8, y: &mut &'static u8) { core::mem::swap(x, y); }
 pub fn bad_empty_ne(a: Empty, b: Empty) -> bool { a != b } pub fn bad_empty_ref_eq(a: &Empty, b: &Empty) -> bool { a == b }
 pub fn bad_empty_ref_ne(a: &Empty, b: &Empty) -> bool { a != b } pub fn bad_empty_lt(a: Empty, b: Empty) -> bool { a < b }
 pub fn bad_empty_opt_is_none(o: &Option<Empty>) -> bool { o.is_none() }
@@ -919,7 +930,7 @@ pub fn bad_replace_uninhabited_enum(a: &mut Option<OnlyEmpty>, b: Option<OnlyEmp
     let x = Ctx::new("calls");
     let rep = x.lib(src, &["-Cpanic=abort"]);
     let get = |n: &str| rep.functions.iter().find(|f| f.def_path.ends_with(n)).unwrap();
-    for n in "ok_intra_and_trait ok_partial_ord_and_ref_eq ok_replace_owned ok_core_and_alloc ok_ptr_add ok_panic_abort ok_lt_late_call ok_unwrap_and_get_idx ok_box_non_triv_clone ok_rec_manual_partial_eq_ne ok_rec_ref_partial_eq_ne ok_be_ne_bytes_and_str_as_bytes ok_size_of_val_refs ok_ptr_cast ok_zeroed_and_usize_unchecked_sub ok_usize_unchecked_sub_only ok_zeroed_only ok_int_ord_cmp ok_num_rotate".split_whitespace() {
+    for n in "ok_intra_and_trait ok_partial_ord_and_ref_eq ok_replace_owned ok_core_and_alloc ok_ptr_add ok_panic_abort ok_lt_late_call ok_unwrap_and_get_idx ok_box_non_triv_clone ok_rec_manual_partial_eq_ne ok_rec_ref_partial_eq_ne ok_be_ne_bytes_and_str_as_bytes ok_size_of_val_refs ok_ptr_cast ok_zeroed_and_usize_unchecked_sub ok_usize_unchecked_sub_only ok_zeroed_only ok_int_ord_cmp ok_num_rotate ok_int_ord_min_max_clamp ok_mem_swap_owned".split_whitespace() {
         assert!(get(n).direct_blockers.is_empty(), "{n}: {:?}", get(n).direct_blockers);
     }
     let derived_ord = rep
@@ -1000,7 +1011,10 @@ pub fn bad_replace_uninhabited_enum(a: &mut Option<OnlyEmpty>, b: Option<OnlyEmp
         (sb, "bad_from_raw bad_from_raw_mut bad_slice_as_ptr bad_slice_as_mut_ptr"),
         ("core_ptr_ops_unmodeled", "bad_ptr_null bad_nonnull_as_ptr bad_ptr_cast_str"),
         ("std_atomics_and_threads", "bad_atomic bad_atomic_as_ptr"),
-        (eb, "bad_size_of_opt_ptr bad_size_of_range bad_non_triv_resize bad_char_ord_cmp"),
+        (
+            eb,
+            "bad_size_of_opt_ptr bad_size_of_range bad_non_triv_resize bad_char_ord_cmp bad_char_ord_min bad_bool_ord_clamp bad_swap_ref",
+        ),
         (
             eb,
             "bad_zeroed_vec bad_zeroed_opt_box bad_zeroed_tuple bad_size_of_val_range bad_size_of_val_ptr",

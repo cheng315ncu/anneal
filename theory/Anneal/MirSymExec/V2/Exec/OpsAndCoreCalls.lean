@@ -385,7 +385,8 @@ matching `projectValFieldV2`. -/
   | .numLeadingZeros _ _ | .numCountOnes _ _
   | .numTrailingZeros _ _ | .numNextPowerOfTwo _ _ | .numOverflowingAdd _ _
   | .numOverflowingSub _ _ | .numOverflowingMul _ _ | .cmpMin _ _ | .cmpMax _ _
-  | .memReplace _ | .memZeroed _ | .memSizeOfVal _ | .strAsBytes | .ptrCast _
+  | .cmpClamp _ _ | .memReplace _ | .memSwap _ | .memZeroed _ | .memSizeOfVal _
+  | .strAsBytes | .ptrCast _
   | .optionIsSome _ | .optionIsNone _
   | .optionTake _ | .optionUnwrap _ | .tryBranchResult _ _
   | .tryBranchOption _ | .fromResidualResult _ _ | .fromResidualOption _
