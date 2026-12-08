@@ -101,6 +101,17 @@ open Anneal.LoopInvV2 Anneal.SccSharding
   | .unitPartialEq _ => false
   | .scalarClone _ => false
   | .ptrAdd _ _ => true
+  | .ptrOffset _ _ => false
+  | .ptrSub _ _ => false
+  | .ptrWrappingOffset _ _ => false
+  | .ptrWrappingAdd _ _ => false
+  | .ptrWrappingSub _ _ => false
+  | .ptrByteOffset _ _ => false
+  | .ptrByteAdd _ _ => false
+  | .ptrByteSub _ _ => false
+  | .ptrWrappingByteOffset _ _ => false
+  | .ptrWrappingByteAdd _ _ => false
+  | .ptrWrappingByteSub _ _ => false
   | .ptrIsNull _ _ => false
   | .ptrIsAligned _ _ => false
   | .ptrReadUnaligned _ _ => false

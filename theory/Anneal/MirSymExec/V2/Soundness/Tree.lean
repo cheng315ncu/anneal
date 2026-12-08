@@ -73,6 +73,10 @@ private theorem execCoreCallOpWithMemOutcome_of_pure {m : MemoryState}
   | memReplace _ | memZeroed _ | memSizeOfVal _ | strAsBytes | ptrCast _
   | optionIsSome _ | optionIsNone _ | optionTake _ | optionUnwrap _
   | ptrIsNull _ _ | ptrIsAligned _ _ | ptrReadUnaligned _ _
+  | ptrOffset _ _ | ptrSub _ _ | ptrWrappingOffset _ _ | ptrWrappingAdd _ _
+  | ptrWrappingSub _ _ | ptrByteOffset _ _ | ptrByteAdd _ _
+  | ptrByteSub _ _ | ptrWrappingByteOffset _ _ | ptrWrappingByteAdd _ _
+  | ptrWrappingByteSub _ _
   | ptrWriteUnaligned _ | ptrCopyNonoverlapping _ _
   | ptrCopyFromNonoverlapping _ | nonNullNewUnchecked _
   | tryBranchResult _ _ | tryBranchOption _ | fromResidualResult _ _
@@ -106,6 +110,10 @@ private theorem coreCallOperandsAdmittedV2_of_symSupported
   | memReplace _ | memZeroed _ | memSizeOfVal _ | strAsBytes | ptrCast _
   | optionIsSome _ | optionIsNone _ | optionTake _ | optionUnwrap _
   | ptrIsNull _ _ | ptrIsAligned _ _ | ptrReadUnaligned _ _
+  | ptrOffset _ _ | ptrSub _ _ | ptrWrappingOffset _ _ | ptrWrappingAdd _ _
+  | ptrWrappingSub _ _ | ptrByteOffset _ _ | ptrByteAdd _ _
+  | ptrByteSub _ _ | ptrWrappingByteOffset _ _ | ptrWrappingByteAdd _ _
+  | ptrWrappingByteSub _ _
   | ptrWriteUnaligned _ | ptrCopyNonoverlapping _ _
   | ptrCopyFromNonoverlapping _ | nonNullNewUnchecked _
   | tryBranchResult _ _ | tryBranchOption _ | fromResidualResult _ _
