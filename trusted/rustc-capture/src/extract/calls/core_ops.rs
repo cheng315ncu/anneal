@@ -104,13 +104,14 @@ fn verify_pointee_v2_layout<'tcx>(
 ///   slices `[Int]`), or `usize` (over sized ref-free elements,
 ///   `SliceIndex<[T]>` in `library/core/src/slice/index.rs`);
 ///   `get_unchecked_mut` is not captured;
-/// - `<*const T>::{add, cast, is_null, is_aligned, read_unaligned,
-///   copy_to_nonoverlapping}`, `<*mut T>::{add, cast, is_null, is_aligned,
-///   read_unaligned, write_unaligned, copy_to_nonoverlapping,
-///   copy_from_nonoverlapping}`, and
-///   `core::ptr::{read_unaligned, write_unaligned, copy_nonoverlapping}` (`add`
-///   requires `T: Sized`; `cast::<U>` preserves address and provenance for
-///   thin-to-thin and wide-to-thin slice casts to a sized pointee `U`);
+/// - `<*const T>::{add, cast, is_null, is_aligned, read, read_unaligned,
+///   copy_to, copy_to_nonoverlapping}`, `<*mut T>::{add, cast, is_null,
+///   is_aligned, read, read_unaligned, write, write_unaligned, copy_to,
+///   copy_to_nonoverlapping, copy_from, copy_from_nonoverlapping, swap}`, and
+///   `core::ptr::{read, read_unaligned, write, write_unaligned, copy,
+///   copy_nonoverlapping, swap}` (`add` requires `T: Sized`; `cast::<U>`
+///   preserves address and provenance for thin-to-thin and wide-to-thin slice
+///   casts to a sized pointee `U`);
 /// - `core::num` inherent integer methods `unchecked_sub` (`usize` only),
 ///   `is_multiple_of` / `next_multiple_of` / `div_ceil` / `next_power_of_two`
 ///   (unsigned), `checked_{add, mul, sub, shl}`, `saturating_add`,
@@ -663,6 +664,67 @@ pub(in crate::extract) fn core_call_op<'tcx>(
                 .ok_or_else(|| format!("missing element type in {path}"))?;
             Ok(ir::CoreCallOp::PtrCopyFromNonoverlapping {
                 elem: verify_pointee_v2_layout(tcx, typing_env, elem_ty, &path)?,
+            })
+        }
+        "core::ptr::read"
+        | "core::ptr::const_ptr::<impl *const T>::read"
+        | "core::ptr::mut_ptr::<impl *mut T>::read" => {
+            let mutability = if path.contains("mut_ptr") {
+                ir::Mutability::Mut
+            } else {
+                ir::Mutability::Shared
+            };
+            let pt = fn_args
+                .first()
+                .and_then(|a| a.as_type())
+                .ok_or_else(|| format!("missing pointee type in {path}"))?;
+            Ok(ir::CoreCallOp::PtrRead {
+                mutability,
+                ty: verify_pointee_v2_layout(tcx, typing_env, pt, &path)?,
+            })
+        }
+        "core::ptr::write" | "core::ptr::mut_ptr::<impl *mut T>::write" => {
+            let pt = fn_args
+                .first()
+                .and_then(|a| a.as_type())
+                .ok_or_else(|| format!("missing pointee type in {path}"))?;
+            Ok(ir::CoreCallOp::PtrWrite {
+                ty: verify_pointee_v2_layout(tcx, typing_env, pt, &path)?,
+            })
+        }
+        "core::ptr::copy"
+        | "core::ptr::const_ptr::<impl *const T>::copy_to"
+        | "core::ptr::mut_ptr::<impl *mut T>::copy_to" => {
+            let src_mutability = if path.contains("mut_ptr") {
+                ir::Mutability::Mut
+            } else {
+                ir::Mutability::Shared
+            };
+            let elem_ty = fn_args
+                .first()
+                .and_then(|a| a.as_type())
+                .ok_or_else(|| format!("missing element type in {path}"))?;
+            Ok(ir::CoreCallOp::PtrCopy {
+                src_mutability,
+                elem: verify_pointee_v2_layout(tcx, typing_env, elem_ty, &path)?,
+            })
+        }
+        "core::ptr::mut_ptr::<impl *mut T>::copy_from" => {
+            let elem_ty = fn_args
+                .first()
+                .and_then(|a| a.as_type())
+                .ok_or_else(|| format!("missing element type in {path}"))?;
+            Ok(ir::CoreCallOp::PtrCopyFrom {
+                elem: verify_pointee_v2_layout(tcx, typing_env, elem_ty, &path)?,
+            })
+        }
+        "core::ptr::swap" | "core::ptr::mut_ptr::<impl *mut T>::swap" => {
+            let pt = fn_args
+                .first()
+                .and_then(|a| a.as_type())
+                .ok_or_else(|| format!("missing pointee type in {path}"))?;
+            Ok(ir::CoreCallOp::PtrSwap {
+                ty: verify_pointee_v2_layout(tcx, typing_env, pt, &path)?,
             })
         }
         "core::cmp::PartialEq::eq" => {

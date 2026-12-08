@@ -257,6 +257,23 @@ pub enum CoreCallOp {
     PtrCopyFromNonoverlapping {
         elem: Ty,
     },
+    PtrRead {
+        mutability: Mutability,
+        ty: Ty,
+    },
+    PtrWrite {
+        ty: Ty,
+    },
+    PtrCopy {
+        src_mutability: Mutability,
+        elem: Ty,
+    },
+    PtrCopyFrom {
+        elem: Ty,
+    },
+    PtrSwap {
+        ty: Ty,
+    },
     /// `core::ptr::NonNull::<T>::new_unchecked(ptr: *mut T)`, on the `*mut T`
     /// model of `NonNull<T>` (`extract::non_null_core_call_op`).
     NonNullNewUnchecked {
@@ -552,6 +569,8 @@ impl Terminator {
                     | CoreCallOp::SliceSplitAt { elem, .. }
                     | CoreCallOp::PtrCopyNonoverlapping { elem, .. }
                     | CoreCallOp::PtrCopyFromNonoverlapping { elem }
+                    | CoreCallOp::PtrCopy { elem, .. }
+                    | CoreCallOp::PtrCopyFrom { elem }
                     | CoreCallOp::ArrayEq { elem, .. }
                     | CoreCallOp::VecNew { elem }
                     | CoreCallOp::VecWithCapacity { elem } => 1 + elem.ast_nodes(),
@@ -560,6 +579,9 @@ impl Terminator {
                     | CoreCallOp::MemZeroed { ty }
                     | CoreCallOp::PtrReadUnaligned { ty, .. }
                     | CoreCallOp::PtrWriteUnaligned { ty }
+                    | CoreCallOp::PtrRead { ty, .. }
+                    | CoreCallOp::PtrWrite { ty }
+                    | CoreCallOp::PtrSwap { ty }
                     | CoreCallOp::PartialEqNe { ty }
                     | CoreCallOp::DefaultVal { ty }
                     | CoreCallOp::ScalarClone { ty } => 1 + ty.ast_nodes(),

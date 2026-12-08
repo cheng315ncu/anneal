@@ -497,6 +497,8 @@ mod panic_fmt_abort_probes;
 mod prov_scalar_and_ptr_splice_probes;
 #[path = "differential_oracle/ptr_read_unaligned_ctfe_litmus.rs"]
 mod ptr_read_unaligned_ctfe_litmus;
+#[path = "differential_oracle/ptr_rw_copy_swap_probes.rs"]
+mod ptr_rw_copy_swap_probes;
 #[path = "differential_oracle/raw_str_ptr_probes.rs"]
 mod raw_str_ptr_probes;
 #[path = "differential_oracle/ref_int_ord_cmp_probes.rs"]
