@@ -136,6 +136,18 @@ open Anneal.LoopInvV2 Anneal.SccSharding
   | .boxClone => false
   | .boxNew _ => false
   | .partialEqNe _ => false
+  | .unsafeCellNew _ => false
+  | .unsafeCellGet _ => false
+  | .unsafeCellRawGet _ => false
+  | .unsafeCellGetMut _ => false
+  | .unsafeCellIntoInner _ => false
+  | .cellNew _ => false
+  | .cellAsPtr _ => false
+  | .cellGet _ => false
+  | .cellSet _ => false
+  | .cellReplace _ => false
+  | .cellGetMut _ => false
+  | .cellIntoInner _ => false
 
 private theorem symEvalIntToBytesArg?_sound (args : List Val)
     (base : MemoryState) {endian : TargetEndian} {w : IntWidth} {s : Bool}
@@ -608,7 +620,11 @@ theorem symEvalCoreCallV2_sound {args : List Val} {base : MemoryState}
   | vecDerefMut | vecReserve | boxFromVec | boxDeref | boxDerefMut
   | boxClone | boxNew _ | partialEqNe _
   | numIsPowerOfTwo _ | nonZeroGet _ _ | nonZeroNew _ _
-  | nonZeroNewUnchecked _ _ => cases hCore
+  | nonZeroNewUnchecked _ _
+  | unsafeCellNew _ | unsafeCellGet _ | unsafeCellRawGet _
+  | unsafeCellGetMut _ | unsafeCellIntoInner _
+  | cellNew _ | cellAsPtr _ | cellGet _ | cellSet _
+  | cellReplace _ | cellGetMut _ | cellIntoInner _ => cases hCore
 
 end Anneal.MirSymExec.V2
 

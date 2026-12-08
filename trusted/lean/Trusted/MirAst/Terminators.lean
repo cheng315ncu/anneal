@@ -246,6 +246,16 @@ Every other external `Call` remains `.unsupported`.
 
   > "pub const fn panic(expr: &'static str) -> !"
   > "pub const fn panic_nounwind(expr: &'static str) -> !"
+- `.unsafeCellNew`, `.unsafeCellGet`, `.unsafeCellRawGet`, `.unsafeCellGetMut`,
+  and `.unsafeCellIntoInner` model `core::cell::UnsafeCell::<T>::{new, get,
+  raw_get, get_mut, into_inner}` (`library/core/src/cell.rs`, same pin) under
+  Profile v3 Tree Borrows (`MirProfileV3Tb`), failing closed with
+  `.fault .unsupported` in Profile v2.
+- `.cellNew`, `.cellAsPtr`, `.cellGet`, `.cellSet`, `.cellReplace`,
+  `.cellGetMut`, and `.cellIntoInner` model `core::cell::Cell::<T>::{new,
+  as_ptr, get, set, replace, get_mut, into_inner}` (`library/core/src/cell.rs`,
+  same pin) under Profile v3 Tree Borrows (`MirProfileV3Tb`), failing closed
+  with `.fault .unsupported` in Profile v2.
 
 Each semantic definition cited above quotes the corresponding `core` safety
 contract at `rust-lang/rust` `f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1`. -/
@@ -337,6 +347,18 @@ inductive CoreCallOp where
   | boxNew (pointee : MirTy)
   | partialEqNe (ty : MirTy)
   | scalarClone (ty : MirTy)
+  | unsafeCellNew (inner : MirTy)
+  | unsafeCellGet (inner : MirTy)
+  | unsafeCellRawGet (inner : MirTy)
+  | unsafeCellGetMut (inner : MirTy)
+  | unsafeCellIntoInner (inner : MirTy)
+  | cellNew (inner : MirTy)
+  | cellAsPtr (inner : MirTy)
+  | cellGet (inner : MirTy)
+  | cellSet (inner : MirTy)
+  | cellReplace (inner : MirTy)
+  | cellGetMut (inner : MirTy)
+  | cellIntoInner (inner : MirTy)
 
 /-- Closed set of `core::num` primitive arithmetic operations supported via
 pinned sysroot-body lowering (verified at capture time against `core`'s

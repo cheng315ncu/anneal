@@ -1428,14 +1428,14 @@ noncomputable def evalReturnToCallerTb (progMeta : TbProgramMeta) (p : Program)
             | _, _, _ => .fault .unsupported
 
 /-- Resolve receiver `MiriTypeFacts` for a `CoreCallOp` (failing closed when a
-slice/`&str` receiver is projected and `tmeta.localFacts` is non-empty). -/
+reference receiver is projected and `tmeta.localFacts` is non-empty). -/
 noncomputable def tbCoreRecvFacts (tmeta : TbTypeMeta) (args : List Operand)
     (typedArgs : List (MirTy × Val)) : Except FaultKind MiriTypeFacts :=
   match args with
   | .copy ⟨lid, []⟩ :: _ | .move ⟨lid, []⟩ :: _ => .ok (lookupLocalFacts lid tmeta.localFacts)
   | _ =>
     match typedArgs with
-    | (.ref _ (.slice _), _) :: _ | (.ref _ .str, _) :: _ =>
+    | (.ref _ _, _) :: _ =>
       if tmeta.localFacts.isEmpty then .ok { isFreeze := true } else .error .unsupported
     | _ => .ok { isFreeze := true }
 

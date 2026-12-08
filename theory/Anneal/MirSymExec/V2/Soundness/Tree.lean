@@ -84,7 +84,11 @@ private theorem execCoreCallOpWithMemOutcome_of_pure {m : MemoryState}
   | vecDerefMut | vecReserve | boxFromVec | boxDeref | boxDerefMut
   | boxClone | boxNew _ | partialEqNe _
   | numIsPowerOfTwo _ | nonZeroGet _ _ | nonZeroNew _ _
-  | nonZeroNewUnchecked _ _ => cases hOpKind
+  | nonZeroNewUnchecked _ _
+  | unsafeCellNew _ | unsafeCellGet _ | unsafeCellRawGet _
+  | unsafeCellGetMut _ | unsafeCellIntoInner _
+  | cellNew _ | cellAsPtr _ | cellGet _ | cellSet _
+  | cellReplace _ | cellGetMut _ | cellIntoInner _ => cases hOpKind
 
 private theorem coreCallOperandsAdmittedV2_of_symSupported
     {locals : List LocalSlot} {op : CoreCallOp} {args : List Operand}
@@ -118,7 +122,11 @@ private theorem coreCallOperandsAdmittedV2_of_symSupported
   | vecDerefMut | vecReserve | boxFromVec | boxDeref | boxDerefMut
   | boxClone | boxNew _ | partialEqNe _
   | numIsPowerOfTwo _ | nonZeroGet _ _ | nonZeroNew _ _
-  | nonZeroNewUnchecked _ _ => cases hOpKind
+  | nonZeroNewUnchecked _ _
+  | unsafeCellNew _ | unsafeCellGet _ | unsafeCellRawGet _
+  | unsafeCellGetMut _ | unsafeCellIntoInner _
+  | cellNew _ | cellAsPtr _ | cellGet _ | cellSet _
+  | cellReplace _ | cellGetMut _ | cellIntoInner _ => cases hOpKind
 
 /-- One `.coreCall` step for `.int{To,From}{Le,Be,Ne}Bytes`, `.sliceLen`,
 `.ptrAdd`, or `.memSizeOf` on a single-frame state. -/

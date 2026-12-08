@@ -400,7 +400,11 @@ matching `projectValFieldV2`. -/
   | .vecDerefMut | .vecReserve | .boxFromVec | .boxDeref | .boxDerefMut
   | .boxClone | .boxNew _ | .partialEqNe _
   | .numIsPowerOfTwo _ | .nonZeroGet _ _ | .nonZeroNew _ _
-  | .nonZeroNewUnchecked _ _ => none
+  | .nonZeroNewUnchecked _ _
+  | .unsafeCellNew _ | .unsafeCellGet _ | .unsafeCellRawGet _
+  | .unsafeCellGetMut _ | .unsafeCellIntoInner _
+  | .cellNew _ | .cellAsPtr _ | .cellGet _ | .cellSet _
+  | .cellReplace _ | .cellGetMut _ | .cellIntoInner _ => none
 
 /-- Check whether `evalConstLit` / empty-decode evaluates `.constant c` cleanly
 (`0` `_sparseCasesOn`). -/

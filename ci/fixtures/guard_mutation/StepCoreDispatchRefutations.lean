@@ -399,4 +399,27 @@ theorem refute_step_v2_non_null_new_unchecked_guards :
       .error .unsupported :=
   ⟨rfl, rfl, rfl, rfl⟩
 
+/-- Guard `tb_cell_call_requires_unfrozen_recv`: `tbBeginTransientCellCall`
+fails closed `.error .unsupported` when `recvFacts` leaves `isFreeze = true`
+(missing `TbProgramMeta` for `&UnsafeCell<u32>`). -/
+theorem refute_tb_cell_call_requires_unfrozen_recv :
+    let ucTy : MirTy :=
+      .struct_ { id := 9901, size := 4, alignLog2 := 2, fieldOffsets := [0] }
+        [.int .i32 false]
+    let a : Allocation :=
+      { allocId := 1, alignLog2 := 2, mutability := .mut,
+        bytes := [.init 7 none, .init 0 none, .init 0 none, .init 0 none],
+        live := true }
+    let mem : MemoryState := { allocations := [a], nextAllocId := 2 }
+    let tb0 : MiriTbState := miriInitAllocTree { frames := [], allocTrees := [] } 1 1 4
+    let st : StateTb :=
+      { frames := [], nextFrameId := 2, nextTag := 2, tbState := tb0,
+        memTags := [], allocRootTags := [(1, 1)], callerMem := ⟨[a]⟩, mem := mem }
+    (match tbBeginTransientCellCall { localFacts := [] } { isFreeze := true }
+        st .shared ucTy (.int .i32 false)
+        ⟨some 1, 0, .isize⟩ (.ptrTag (some 1)) with
+     | .error .unsupported => true
+     | _ => false) = true :=
+  rfl
+
 end GuardMutation

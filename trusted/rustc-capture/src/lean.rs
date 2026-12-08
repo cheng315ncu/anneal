@@ -34,6 +34,14 @@ const HEADER: &str = "-- Copyright 2026 The Fuchsia Authors\n--\n\
 -- those terms.\n\n\
 module\nprelude\npublic import Trusted.MirAst\n\n@[expose] public section\n\nnamespace Captured\n\n";
 
+const HEADER_V3: &str = "-- Copyright 2026 The Fuchsia Authors\n--\n\
+-- Licensed under a BSD-style license <LICENSE-BSD>, Apache License, Version 2.0\n\
+-- <LICENSE-APACHE or https://www.apache.org/licenses/LICENSE-2.0>, or the MIT\n\
+-- license <LICENSE-MIT or https://opensource.org/licenses/MIT>, at your option.\n\
+-- This file may not be copied, modified, or distributed except according to\n\
+-- those terms.\n\n\
+module\nprelude\npublic import Trusted.MirAst\npublic import Trusted.MirSemantics.State\n\n@[expose] public section\n\nnamespace Captured\n\n";
+
 const MAX_LIST_CHUNK_LEN: usize = 16;
 
 fn join_balanced_with<T>(
@@ -937,6 +945,45 @@ fn core_call_op(tys: &TyDefs, op: &CoreCallOp, indent: usize) -> String {
         CoreCallOp::ScalarClone { ty } => {
             format!("(Trusted.MirAst.CoreCallOp.scalarClone {})", ty_at(tys, ty, indent))
         }
+        CoreCallOp::UnsafeCellNew { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.unsafeCellNew {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::UnsafeCellGet { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.unsafeCellGet {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::UnsafeCellRawGet { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.unsafeCellRawGet {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::UnsafeCellGetMut { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.unsafeCellGetMut {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::UnsafeCellIntoInner { inner } => {
+            format!(
+                "(Trusted.MirAst.CoreCallOp.unsafeCellIntoInner {})",
+                ty_at(tys, inner, indent)
+            )
+        }
+        CoreCallOp::CellNew { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.cellNew {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::CellAsPtr { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.cellAsPtr {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::CellGet { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.cellGet {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::CellSet { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.cellSet {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::CellReplace { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.cellReplace {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::CellGetMut { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.cellGetMut {})", ty_at(tys, inner, indent))
+        }
+        CoreCallOp::CellIntoInner { inner } => {
+            format!("(Trusted.MirAst.CoreCallOp.cellIntoInner {})", ty_at(tys, inner, indent))
+        }
         CoreCallOp::UsizeUncheckedSub => "Trusted.MirAst.CoreCallOp.usizeUncheckedSub".into(),
         CoreCallOp::IntToLeBytes { int_ty } => format!(
             "(Trusted.MirAst.CoreCallOp.intToLeBytes Trusted.MirAst.IntWidth.{} {})",
@@ -1332,12 +1379,42 @@ const ENTRY_DEF_ID: u32 = 0;
 /// `Captured.bodies_chunk_<k>` slices combined with a balanced
 /// `_root_.List.append` tree so elaboration recursion depth stays bounded on
 /// multi-hundred- and multi-thousand-function crates.
+fn render_tb_program_meta_def(bodies: &[ir::Body]) -> String {
+    let entries: Vec<String> = bodies
+        .iter()
+        .enumerate()
+        .filter(|(_, b)| !b.tb_local_facts().is_empty())
+        .map(|(def_id, b)| {
+            let facts_list = list(b.tb_local_facts(), |(lid, f)| {
+                let spans_lit = list(&f.freeze_spans, |sp| {
+                    format!(
+                        "{{ offset := {}, size := {}, frozen := {} }}",
+                        sp.offset, sp.size, sp.frozen
+                    )
+                });
+                format!(
+                    "({lid}, {{ isFreeze := {}, isUnpin := {}, isUnsafeUnpin := {}, \
+                     freezeSpans := {spans_lit}, isDynTrait := {} }})",
+                    f.is_freeze, f.is_unpin, f.is_unsafe_unpin, f.is_dyn_trait
+                )
+            });
+            format!("({def_id}, {{ localFacts := {facts_list} }})")
+        })
+        .collect();
+    let body_meta_expr = list(&entries, Clone::clone);
+    format!(
+        "\ndef tbProgramMeta : Trusted.MirSemantics.TbProgramMeta :=\n  \
+         {{ bodyMeta := {body_meta_expr} }}\n"
+    )
+}
+
 pub fn render(program: &ir::Program) -> String {
     let scope = match program.scope() {
         ir::Scope::SelectedUnit { .. } => "unit",
         ir::Scope::Crate { .. } => "crate",
     };
-    let mut out = String::from(HEADER);
+    let profile_version = program.mir_profile_version();
+    let mut out = String::from(if profile_version == 3 { HEADER_V3 } else { HEADER });
     let (defs, body_names) = body_defs(program.bodies());
     out.push_str(&defs);
     let bodies_expr = match body_names.as_slice() {
@@ -1360,10 +1437,14 @@ pub fn render(program: &ir::Program) -> String {
             join_balanced_slice(&chunk_names, Some(4), &|name, _| name.clone())
         }
     };
-    let profile_version = program.mir_profile_version();
     let overflow_checks = program.overflow_checks();
     let panic_strategy = program.panic().as_str();
     let has_local_panic_handler = program.has_local_panic_handler();
+    let tb_meta_def = if profile_version == 3 {
+        render_tb_program_meta_def(program.bodies())
+    } else {
+        String::new()
+    };
     let _ = write!(
         out,
         "def program : Trusted.MirAst.Program :=\n\
@@ -1376,7 +1457,7 @@ pub fn render(program: &ir::Program) -> String {
          \x20   overflowChecks := {overflow_checks},\n\
          \x20   panicStrategy := Trusted.MirAst.PanicStrategy.{panic_strategy},\n\
          \x20   hasLocalPanicHandler := {has_local_panic_handler}\n\
-         \x20 }}\n\nend Captured\n\nend\n"
+         \x20 }}\n{tb_meta_def}\nend Captured\n\nend\n"
     );
     out
 }
@@ -1422,6 +1503,7 @@ pub(crate) fn render_sharded_root(
     panic: ir::PanicStrategy,
     has_local_panic_handler: bool,
     shards: &[crate::shard::CaptureShardEntry],
+    bodies: &[ir::Body],
 ) -> String {
     let scope_name = match scope {
         ir::Scope::SelectedUnit { .. } => "unit",
@@ -1430,6 +1512,9 @@ pub(crate) fn render_sharded_root(
     let panic_strategy = panic.as_str();
     let mut out = String::from(LICENSE_PREAMBLE);
     out.push_str("module\nprelude\npublic import Trusted.MirAst\n");
+    if profile_version == 3 {
+        out.push_str("public import Trusted.MirSemantics.State\n");
+    }
     let mut shard_refs = Vec::with_capacity(shards.len());
     for shard in shards {
         let _ = writeln!(out, "public import {}", shard.capture_module);
@@ -1449,6 +1534,11 @@ pub(crate) fn render_sharded_root(
         }
     }
     let bodies_expr = join_balanced_slice(&shard_refs, Some(4), &|s, _| s.clone());
+    let tb_meta_def = if profile_version == 3 {
+        render_tb_program_meta_def(bodies)
+    } else {
+        String::new()
+    };
     let _ = write!(
         out,
         "def program : Trusted.MirAst.Program :=\n\
@@ -1461,7 +1551,7 @@ pub(crate) fn render_sharded_root(
          \x20   overflowChecks := {overflow_checks},\n\
          \x20   panicStrategy := Trusted.MirAst.PanicStrategy.{panic_strategy},\n\
          \x20   hasLocalPanicHandler := {has_local_panic_handler}\n\
-         \x20 }}\n\nend Captured\n\nend\n"
+         \x20 }}\n{tb_meta_def}\nend Captured\n\nend\n"
     );
     out
 }

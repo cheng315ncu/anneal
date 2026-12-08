@@ -511,3 +511,5 @@ mod stage2_shrinker;
 mod static_closure_probes;
 #[path = "differential_oracle/transmute_probes.rs"]
 mod transmute_probes;
+#[path = "differential_oracle/unsafe_cell_probes.rs"]
+mod unsafe_cell_probes;

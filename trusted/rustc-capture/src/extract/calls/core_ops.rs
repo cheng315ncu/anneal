@@ -13,7 +13,7 @@ use rustc_middle::ty::{self, TyCtxt, TypingEnv};
 use rustc_span::def_id::DefId;
 
 use crate::extract::Result;
-use crate::extract::types::ty;
+use crate::extract::types::{current_aliasing_mode, ty};
 use crate::ir::{self, IntTy, IntWidth};
 
 use super::{
@@ -883,6 +883,88 @@ pub(in crate::extract) fn core_call_op<'tcx>(
                 Ok(ir::CoreCallOp::ScalarClone { ty: self_ty })
             } else {
                 Err(format!("unsupported core::clone::Clone::clone type {self_ty:?}"))
+            }
+        }
+        "core::cell::UnsafeCell::<T>::new"
+        | "core::cell::UnsafeCell::<T>::get"
+        | "core::cell::UnsafeCell::<T>::raw_get"
+        | "core::cell::UnsafeCell::<T>::get_mut"
+        | "core::cell::UnsafeCell::<T>::into_inner"
+        | "core::cell::Cell::<T>::new"
+        | "core::cell::Cell::<T>::as_ptr"
+        | "core::cell::Cell::<T>::get"
+        | "core::cell::Cell::<T>::set"
+        | "core::cell::Cell::<T>::replace"
+        | "core::cell::Cell::<T>::get_mut"
+        | "core::cell::Cell::<T>::into_inner" => {
+            if current_aliasing_mode() != ir::AliasingMode::TreeBorrowsV3 {
+                return Err(format!(
+                    "`{path}` requires experimental Profile v3 Tree Borrows \
+                     (--experimental-tree-borrows)"
+                ));
+            }
+            let inner_raw = fn_args
+                .first()
+                .and_then(|a| a.as_type())
+                .ok_or_else(|| format!("missing inner type argument in {path}"))?;
+            let inner = ty(tcx, inner_raw)?;
+            if !inner.is_sized() {
+                return Err(format!("unsized inner type in `{path}` is unsupported: {inner_raw:?}"));
+            }
+            verify_v2_layout_matches(tcx, typing_env, &path, inner_raw, &inner, "inner")?;
+            match path.as_str() {
+                "core::cell::UnsafeCell::<T>::new" => Ok(ir::CoreCallOp::UnsafeCellNew { inner }),
+                "core::cell::UnsafeCell::<T>::get" => Ok(ir::CoreCallOp::UnsafeCellGet { inner }),
+                "core::cell::UnsafeCell::<T>::raw_get" => {
+                    Ok(ir::CoreCallOp::UnsafeCellRawGet { inner })
+                }
+                "core::cell::UnsafeCell::<T>::get_mut" => {
+                    Ok(ir::CoreCallOp::UnsafeCellGetMut { inner })
+                }
+                "core::cell::UnsafeCell::<T>::into_inner" => {
+                    Ok(ir::CoreCallOp::UnsafeCellIntoInner { inner })
+                }
+                "core::cell::Cell::<T>::new" => Ok(ir::CoreCallOp::CellNew { inner }),
+                "core::cell::Cell::<T>::as_ptr" => Ok(ir::CoreCallOp::CellAsPtr { inner }),
+                "core::cell::Cell::<T>::get_mut" => Ok(ir::CoreCallOp::CellGetMut { inner }),
+                "core::cell::Cell::<T>::into_inner" => Ok(ir::CoreCallOp::CellIntoInner { inner }),
+                "core::cell::Cell::<T>::get" => {
+                    if inner_raw.needs_drop(tcx, typing_env)
+                        || inner.has_ref_v2()
+                        || inner.has_heap_handle_v2()
+                    {
+                        return Err(format!(
+                            "unsupported `{path}` inner type {inner_raw:?} (must be ref-free, \
+                             heap-handle-free, and drop-free)"
+                        ));
+                    }
+                    Ok(ir::CoreCallOp::CellGet { inner })
+                }
+                "core::cell::Cell::<T>::set" => {
+                    if inner_raw.needs_drop(tcx, typing_env)
+                        || inner.has_ref_v2()
+                        || inner.has_heap_handle_v2()
+                    {
+                        return Err(format!(
+                            "unsupported `{path}` inner type {inner_raw:?} (must be ref-free, \
+                             heap-handle-free, and drop-free)"
+                        ));
+                    }
+                    Ok(ir::CoreCallOp::CellSet { inner })
+                }
+                "core::cell::Cell::<T>::replace" => {
+                    if inner_raw.needs_drop(tcx, typing_env)
+                        || inner.has_ref_v2()
+                        || inner.has_heap_handle_v2()
+                    {
+                        return Err(format!(
+                            "unsupported `{path}` inner type {inner_raw:?} (must be ref-free, \
+                             heap-handle-free, and drop-free)"
+                        ));
+                    }
+                    Ok(ir::CoreCallOp::CellReplace { inner })
+                }
+                _ => unreachable!(),
             }
         }
         _ => Err(format!("unsupported core/alloc call `{path}`")),

@@ -1800,7 +1800,11 @@ theorem termE {tg : LocalId → TagV2} {W : PtrVal → Prop}
     | memReplace _ | optionTake _
     | ptrIsNull _ _ | ptrIsAligned _ _ | ptrReadUnaligned _ _
     | ptrWriteUnaligned _ | ptrCopyNonoverlapping _ _
-    | ptrCopyFromNonoverlapping _ | nonNullNewUnchecked _ | ptrCast _ =>
+    | ptrCopyFromNonoverlapping _ | nonNullNewUnchecked _ | ptrCast _
+    | unsafeCellNew _ | unsafeCellGet _ | unsafeCellRawGet _
+    | unsafeCellGetMut _ | unsafeCellIntoInner _
+    | cellNew _ | cellAsPtr _ | cellGet _ | cellSet _
+    | cellReplace _ | cellGetMut _ | cellIntoInner _ =>
       cases dst with
       | mk k projs => cases projs <;> cases tgt <;> (intro hOk; cases hOk)
     | _ =>

@@ -6,6 +6,7 @@
 // This file may not be copied, modified, or distributed except according to
 // those terms.
 
+use std::cell::Cell;
 use std::collections::HashSet;
 
 use rustc_abi::{
@@ -31,6 +32,35 @@ use super::generics::{
     canonical_def_path_with_args, check_shadowed_def_id, find_shadowed_local_def_in_args_visited,
 };
 use super::rvalues::operand;
+use super::tb_meta::{is_sysroot_cell, is_sysroot_unsafe_cell};
+
+thread_local! {
+    static EXTRACT_ALIASING_MODE: Cell<ir::AliasingMode> =
+        const { Cell::new(ir::AliasingMode::NoAliasingV2) };
+}
+
+/// Active [`ir::AliasingMode`] during MIR body extraction (defaults to
+/// [`ir::AliasingMode::NoAliasingV2`] outside [`with_aliasing_mode`]).
+pub(in crate::extract) fn current_aliasing_mode() -> ir::AliasingMode {
+    EXTRACT_ALIASING_MODE.with(Cell::get)
+}
+
+/// Run `f` with [`current_aliasing_mode`] set to `mode`, restoring the
+/// previous mode on normal return or unwind.
+pub(in crate::extract) fn with_aliasing_mode<R>(
+    mode: ir::AliasingMode,
+    f: impl FnOnce() -> R,
+) -> R {
+    struct ResetGuard(ir::AliasingMode);
+    impl Drop for ResetGuard {
+        fn drop(&mut self) {
+            EXTRACT_ALIASING_MODE.with(|cell| cell.set(self.0));
+        }
+    }
+    let prev = EXTRACT_ALIASING_MODE.with(|cell| cell.replace(mode));
+    let _guard = ResetGuard(prev);
+    f()
+}
 
 /// Decode a `TyKind::Int` or `TyKind::Uint` into [`IntTy`], preserving pointer-
 /// sized `isize`/`usize` (`bit_width() == None`) as [`IntWidth::Isize`] on the
@@ -580,6 +610,30 @@ pub(super) fn ty_in<'tcx>(
                 && tcx.is_lang_item(adt.did(), rustc_hir::LangItem::OrderingEnum) =>
         {
             Ok(ir::Ty::Ordering)
+        }
+        // `core::cell::UnsafeCell<T>` (`#[lang = "unsafe_cell"]`,
+        // `#[repr(transparent)]`) and `core::cell::Cell<T>`
+        // (`#[repr(transparent)]` over `UnsafeCell<T>`) are admitted ONLY under
+        // `AliasingMode::TreeBorrowsV3` (`mirProfileVersion = 3`), lowered as
+        // layout-verified synthetic 1-field structs at offset `0` while
+        // `extract::tb_meta` emits exact per-byte freeze maps into
+        // `TbProgramMeta`. Under `NoAliasingV2` they remain refused
+        // fail-closed.
+        ty::Adt(adt, args)
+            if current_aliasing_mode() == ir::AliasingMode::TreeBorrowsV3
+                && (is_sysroot_unsafe_cell(tcx, t) || is_sysroot_cell(tcx, t)) =>
+        {
+            if !adt.repr().transparent() {
+                return Err(format!("cell wrapper is not #[repr(transparent)]: {t:?}"));
+            }
+            struct_ty_with_args(
+                tcx,
+                t,
+                adt,
+                args,
+                StructIdentity::Synthetic(std_adt_key(t)),
+                visiting,
+            )
         }
         // `core::ops::range::RangeTo<Idx>` (`#[lang = "RangeTo"]`, one field
         // `pub end: Idx`), `RangeFrom<Idx>` (`#[lang = "RangeFrom"]`, one
@@ -1146,7 +1200,10 @@ pub(super) fn adt_enum_ty<'tcx>(
     if adt.has_dtor(tcx) {
         return Err(format!("enums with a Drop impl are unsupported: {t:?}"));
     }
-    if t.has_unsafe_fields() || !t.is_freeze(tcx, typing_env) {
+    if t.has_unsafe_fields()
+        || (current_aliasing_mode() != ir::AliasingMode::TreeBorrowsV3
+            && !t.is_freeze(tcx, typing_env))
+    {
         return Err(format!("interior-mutable or unsafe-field enums are unsupported: {t:?}"));
     }
     if !t.is_unpin(tcx, typing_env) {
@@ -1521,7 +1578,10 @@ pub(super) fn struct_ty_with_args<'tcx>(
     if adt.has_dtor(tcx) {
         return Err(format!("structs with a Drop impl are unsupported: {t:?}"));
     }
-    if t.has_unsafe_fields() || !t.is_freeze(tcx, typing_env) {
+    if t.has_unsafe_fields()
+        || (current_aliasing_mode() != ir::AliasingMode::TreeBorrowsV3
+            && !t.is_freeze(tcx, typing_env))
+    {
         return Err(format!("interior-mutable or unsafe-field structs are unsupported: {t:?}"));
     }
     if !t.is_unpin(tcx, typing_env) {
@@ -1563,8 +1623,14 @@ pub(super) fn struct_ty_with_args<'tcx>(
         // `is_supported_v2_local`.
         if is_synthetic
             && field_raw.walk().any(|arg| {
-                arg.as_type()
-                    .is_some_and(|inner| matches!(inner.kind(), ty::Ref(..) | ty::RawPtr(..)))
+                arg.as_type().is_some_and(|inner| match inner.kind() {
+                    ty::Ref(..) => true,
+                    ty::RawPtr(..) => {
+                        current_aliasing_mode() != ir::AliasingMode::TreeBorrowsV3
+                            || !(is_sysroot_unsafe_cell(tcx, t) || is_sysroot_cell(tcx, t))
+                    }
+                    _ => false,
+                })
             })
         {
             return Err(format!(
@@ -1607,7 +1673,13 @@ pub(super) fn struct_ty_with_args<'tcx>(
             ir::StructTy::try_new_ptr_or_ref(id, size, align_log2, field_offsets, fields)
         }
         StructIdentity::Synthetic(key) => {
-            ir::StructTy::try_new_synthetic(key, size, align_log2, field_offsets, fields)
+            if current_aliasing_mode() == ir::AliasingMode::TreeBorrowsV3
+                && !fields.iter().all(ir::Ty::is_owned_data)
+            {
+                ir::StructTy::try_new_synthetic_tb(key, size, align_log2, field_offsets, fields)
+            } else {
+                ir::StructTy::try_new_synthetic(key, size, align_log2, field_offsets, fields)
+            }
         }
     }
     .map_err(|reason| format!("{reason}: {t:?}"))?;

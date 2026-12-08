@@ -744,7 +744,11 @@ noncomputable def execCoreCallWithMemOutcome (m : MemoryState)
   | .vecIndex | .vecIndexMut | .vecDeref | .vecDerefMut | .vecReserve
   | .boxFromVec | .boxDeref | .boxDerefMut | .boxClone | .boxNew _ =>
     execCoreContractOpOutcome m op args dstTy
-  | .panicAbort => .fault .unsupported
+  | .panicAbort
+  | .unsafeCellNew _ | .unsafeCellGet _ | .unsafeCellRawGet _
+  | .unsafeCellGetMut _ | .unsafeCellIntoInner _
+  | .cellNew _ | .cellAsPtr _ | .cellGet _ | .cellSet _ | .cellReplace _
+  | .cellGetMut _ | .cellIntoInner _ => .fault .unsupported
 
 /-- Validate the evaluated `&str` argument of `CoreCallOp.panicAbort`
 (`core::panicking::{panic, panic_nounwind}`) against `m`, requiring a single
@@ -893,6 +897,137 @@ noncomputable def isPureValueCoreCallOpTb : CoreCallOp → Bool
   | .fromResidualResult _ _ | .fromResidualOption _ | .panicAbort => true
   | _ => false
 
+/-- Whether `wrapperTy` is a single-field `#[repr(transparent)]` struct
+wrapping `inner` at offset `0` with identical size and alignment (matching
+`core::cell::UnsafeCell<T>`). -/
+noncomputable def tbTransparent1WrapperOk (wrapperTy inner : MirTy) : Bool :=
+  match wrapperTy, layoutOfTyV2 inner with
+  | .struct_ lay [fieldTy], Option.some innerLay =>
+    MirTy.beq fieldTy inner &&
+      (match lay.fieldOffsets with | [0] => true | _ => false) &&
+      Nat.beq lay.size innerLay.size &&
+      Nat.beq lay.alignLog2 innerLay.alignLog2
+  | _, _ => false
+
+/-- Whether `wrapperTy` is a two-layer `#[repr(transparent)]` struct wrapping
+`UnsafeCell<inner>` at offset `0` with identical size and alignment (matching
+`core::cell::Cell<T>`). -/
+noncomputable def tbTransparent2WrapperOk (wrapperTy inner : MirTy) : Bool :=
+  match wrapperTy, layoutOfTyV2 inner with
+  | .struct_ lay [ucTy], Option.some innerLay =>
+    tbTransparent1WrapperOk ucTy inner &&
+      (match lay.fieldOffsets with | [0] => true | _ => false) &&
+      Nat.beq lay.size innerLay.size &&
+      Nat.beq lay.alignLog2 innerLay.alignLog2
+  | _, _ => false
+
+/-- Verify that `facts` marks the entire `[0, sz)` byte range of an
+`UnsafeCell<T>` / `Cell<T>` receiver as interior-mutable (`frozen = false`).
+Fails closed when `TbProgramMeta` is missing or marks any byte frozen. -/
+noncomputable def tbRecvIsUnfrozenCell (facts : MiriTypeFacts) (sz : Nat) : Bool :=
+  !facts.isFreeze &&
+    match miriNormalizeFreezeSpans sz facts with
+    | Option.none => false
+    | Option.some spans => spans.all (fun sp => !sp.frozen)
+
+/-- Begin a transient `FnEntry` protector frame for an `UnsafeCell<T>` or
+`Cell<T>` reference-taking `CoreCallOp`, checking reference validity and
+requiring `tbRecvIsUnfrozenCell` before retagging `self`. -/
+noncomputable def tbBeginTransientCellCall (tmeta : TbTypeMeta)
+    (recvFacts : MiriTypeFacts) (st : StateTb) (reqMut : Mutability)
+    (wrapperTy inner : MirTy) (p : PtrVal) (t0 : TbTagVal) :
+    Except FaultKind (Nat × StateTb × TbTagVal × StructLayout) :=
+  match layoutOfTyV2 inner with
+  | Option.none => .error .unsupported
+  | Option.some innerLay =>
+    if !tbRecvIsUnfrozenCell recvFacts innerLay.size then .error .unsupported
+    else
+      match refValidInMemTb st.mem reqMut wrapperTy (.ptr p) recvFacts Option.none with
+      | .error k => .error k
+      | .ok () =>
+        let fid := st.nextFrameId
+        match miriBeginFrame st.tbState fid with
+        | .err _ _ => .error .undefined
+        | .ok tbBegin =>
+          let stFrame : StateTb :=
+            { st with nextFrameId := fid + 1, tbState := tbBegin }
+          match tbReborrowVal stFrame (Option.some fid) .fnEntry tmeta.implicitWrites
+              (.ref reqMut wrapperTy) (.ptr p) t0 recvFacts Option.none with
+          | .error fk => .error fk
+          | .ok (stRetagged, selfTag) =>
+            .ok (fid, stRetagged, selfTag,
+              { id := 0, size := innerLay.size, alignLog2 := innerLay.alignLog2, fieldOffsets := [] })
+
+/-- Read `inner` from `p` under Tree Borrows tag `selfTag` (used by
+`Cell::{get, set, replace}`). -/
+noncomputable def tbCellReadVal (st : StateTb) (inner : MirTy) (p : PtrVal)
+    (selfTag : TbTagVal) (lay : StructLayout) :
+    Except FaultKind (Val × TbTagVal × StateTb) :=
+  match p.allocId with
+  | Option.none =>
+    if !Nat.beq lay.size 0 then .error .undefined
+    else match decodeValV2 profileV2TargetEndian inner [] with
+      | .error k => .error k
+      | .ok Option.none => .error .undefined
+      | .ok (Option.some v) => .ok (v, .none, st)
+  | Option.some aid =>
+    let off := p.offsetBytes.toNat
+    match tbAccessMem st (Option.some aid) (tbExtractPtrTag? selfTag) off lay.size .read with
+    | .error k => .error k
+    | .ok st1 =>
+      match readBytes st1.mem ⟨aid, off⟩ lay.size lay.alignLog2 with
+      | .error k => .error k
+      | .ok bs =>
+        match decodeValV2 profileV2TargetEndian inner bs with
+        | .error k => .error k
+        | .ok Option.none => .error .undefined
+        | .ok (Option.some v) =>
+          if !tbValBytesProvOk bs v inner then .error .unsupported
+          else
+            let tv := tbReadValTags aid off inner v st1.memTags
+            .ok (v, tv, st1)
+
+/-- Write `newVal` of type `inner` at `p` under Tree Borrows tag `selfTag`
+(used by `Cell::{set, replace}`). -/
+noncomputable def tbCellWriteVal (st : StateTb) (inner : MirTy) (p : PtrVal)
+    (selfTag : TbTagVal) (lay : StructLayout) (newVal : Val) (newTag : TbTagVal) :
+    Except FaultKind StateTb :=
+  match encodeValV2 profileV2TargetEndian inner newVal with
+  | .error k => .error k
+  | .ok bs =>
+    match p.allocId with
+    | Option.none =>
+      if !Nat.beq lay.size 0 then .error .undefined else .ok st
+    | Option.some aid =>
+      let off := p.offsetBytes.toNat
+      match tbAccessMem st (Option.some aid) (tbExtractPtrTag? selfTag) off lay.size .write with
+      | .error k => .error k
+      | .ok st1 =>
+        match writeBytes st1.mem ⟨aid, off⟩ lay.alignLog2 bs with
+        | .error k => .error k
+        | .ok mem2 =>
+          let cleared := tbClearMemTagsRange aid off lay.size st1.memTags
+          let tags2 := tbRecordValTags aid off inner newVal newTag cleared
+          .ok { st1 with mem := mem2, memTags := tags2 }
+
+/-- Extract inner provenance tag from a 1-layer transparent wrapper tag
+(`.seq [tv]`), failing closed if `inner` carries references or raw pointers
+and the wrapper tag is malformed. -/
+noncomputable def tbUnwrap1Tag (inner : MirTy) (t0 : TbTagVal) :
+    Except FaultKind TbTagVal :=
+  match t0 with
+  | .seq [tv] => .ok tv
+  | _ => if tyHasRefV2 inner || tyHasRawPtrTb inner then .error .unsupported else .ok .none
+
+/-- Extract inner provenance tag from a 2-layer transparent wrapper tag
+(`.seq [.seq [tv]]`), failing closed if `inner` carries references or raw
+pointers and the wrapper tag is malformed. -/
+noncomputable def tbUnwrap2Tag (inner : MirTy) (t0 : TbTagVal) :
+    Except FaultKind TbTagVal :=
+  match t0 with
+  | .seq [.seq [tv]] => .ok tv
+  | _ => if tyHasRefV2 inner || tyHasRawPtrTb inner then .error .unsupported else .ok .none
+
 /-- Execute `CoreCallOp` with Tree Borrows tag propagation and reborrowing,
 running a transient `FnEntry` retag over the full input slice for slice core
 calls, delegating core value/memory semantics to `execCoreCallOpWithMemOutcome`,
@@ -914,6 +1049,12 @@ noncomputable def execCoreCallTb (tmeta : TbTypeMeta) (dstId : LocalId)
     else match tbBeginTransientSliceCall tmeta recvFacts st (.ref reqMut pt) inVal t0 with
       | .error k => (.fault k, .none, st)
       | .ok (fid, st1, selfTag) => tbEndTransientSliceCall fid (f st1 selfTag)
+  let runCell (reqMut : Mutability) (wrapperTy inner : MirTy) (p : PtrVal) (t0 : TbTagVal)
+      (f : StateTb → TbTagVal → StructLayout → CoreCallOutcome × TbTagVal × StateTb) :
+      CoreCallOutcome × TbTagVal × StateTb :=
+    match tbBeginTransientCellCall tmeta recvFacts st reqMut wrapperTy inner p t0 with
+    | .error k => (.fault k, .none, st)
+    | .ok (fid, st1, selfTag, lay) => tbEndTransientSliceCall fid (f st1 selfTag lay)
   let reborrowRes (st1 : StateTb) (resV : Val) (mem2 : MemoryState) (selfTag : TbTagVal) :=
     match tbReborrowVal { st1 with mem := mem2 } Option.none .default_ false
         dstTy resV selfTag dstFacts Option.none with
@@ -986,7 +1127,90 @@ noncomputable def execCoreCallTb (tmeta : TbTypeMeta) (dstId : LocalId)
               let cleared := tbClearMemTagsRange aid p.offsetBytes.toNat lay.size st1.memTags
               let tags2 := tbRecordValTags aid p.offsetBytes.toNat ty srcVal tSrc cleared
               (.ok oldVal mem2, oldTv, { st1 with mem := mem2, memTags := tags2 })
-  | .ptrAdd _ _, _, t0 :: _ => execPure t0
+  | .unsafeCellNew inner, [(argTy, argVal)], t0 :: _ =>
+    if !MirTy.beq argTy inner || !tbTransparent1WrapperOk dstTy inner ||
+        !checkValV2 argVal inner then
+      (.fault .unsupported, .none, st)
+    else (.ok (.tuple [argVal]) st.mem, .seq [t0], st)
+  | .unsafeCellGet inner, [(.ref .shared wrapperTy, .ptr p)], t0 :: _ =>
+    if !tbTransparent1WrapperOk wrapperTy inner ||
+        !MirTy.beq dstTy (.rawPtr .mut inner) then
+      (.fault .unsupported, .none, st)
+    else runCell .shared wrapperTy inner p t0 fun st1 selfTag _ =>
+      (.ok (.ptr p) st1.mem, selfTag, st1)
+  | .unsafeCellRawGet inner, [(.rawPtr .shared wrapperTy, .ptr p)], t0 :: _ =>
+    if !tbTransparent1WrapperOk wrapperTy inner ||
+        !MirTy.beq dstTy (.rawPtr .mut inner) then
+      (.fault .unsupported, .none, st)
+    else (.ok (.ptr p) st.mem, t0, st)
+  | .unsafeCellGetMut inner, [(.ref .mut wrapperTy, .ptr p)], t0 :: _ =>
+    if !tbTransparent1WrapperOk wrapperTy inner ||
+        !MirTy.beq dstTy (.ref .mut inner) then
+      (.fault .unsupported, .none, st)
+    else runCell .mut wrapperTy inner p t0 fun st1 selfTag _ =>
+      reborrowRes st1 (.ptr p) st1.mem selfTag
+  | .unsafeCellIntoInner inner, [(wrapperTy, .tuple [v])], t0 :: _ =>
+    if !tbTransparent1WrapperOk wrapperTy inner || !MirTy.beq dstTy inner ||
+        !checkValV2 v inner then
+      (.fault .unsupported, .none, st)
+    else match tbUnwrap1Tag inner t0 with
+      | .error k => (.fault k, .none, st)
+      | .ok tv => (.ok v st.mem, tv, st)
+  | .cellNew inner, [(argTy, argVal)], t0 :: _ =>
+    if !MirTy.beq argTy inner || !tbTransparent2WrapperOk dstTy inner ||
+        !checkValV2 argVal inner then
+      (.fault .unsupported, .none, st)
+    else (.ok (.tuple [.tuple [argVal]]) st.mem, .seq [.seq [t0]], st)
+  | .cellAsPtr inner, [(.ref .shared wrapperTy, .ptr p)], t0 :: _ =>
+    if !tbTransparent2WrapperOk wrapperTy inner ||
+        !MirTy.beq dstTy (.rawPtr .mut inner) then
+      (.fault .unsupported, .none, st)
+    else runCell .shared wrapperTy inner p t0 fun st1 selfTag _ =>
+      (.ok (.ptr p) st1.mem, selfTag, st1)
+  | .cellGetMut inner, [(.ref .mut wrapperTy, .ptr p)], t0 :: _ =>
+    if !tbTransparent2WrapperOk wrapperTy inner ||
+        !MirTy.beq dstTy (.ref .mut inner) then
+      (.fault .unsupported, .none, st)
+    else runCell .mut wrapperTy inner p t0 fun st1 selfTag _ =>
+      reborrowRes st1 (.ptr p) st1.mem selfTag
+  | .cellIntoInner inner, [(wrapperTy, .tuple [.tuple [v]])], t0 :: _ =>
+    if !tbTransparent2WrapperOk wrapperTy inner || !MirTy.beq dstTy inner ||
+        !checkValV2 v inner then
+      (.fault .unsupported, .none, st)
+    else match tbUnwrap2Tag inner t0 with
+      | .error k => (.fault k, .none, st)
+      | .ok tv => (.ok v st.mem, tv, st)
+  | .cellGet inner, [(.ref .shared wrapperTy, .ptr p)], t0 :: _ =>
+    if !tbTransparent2WrapperOk wrapperTy inner || !MirTy.beq dstTy inner ||
+        tyHasRefV2 inner || tyHasHeapHandleV2 inner then
+      (.fault .unsupported, .none, st)
+    else runCell .shared wrapperTy inner p t0 fun st1 selfTag lay =>
+      match tbCellReadVal st1 inner p selfTag lay with
+      | .error k => (.fault k, .none, st1)
+      | .ok (v, tv, st2) => (.ok v st2.mem, tv, st2)
+  | .cellSet inner, [(.ref .shared wrapperTy, .ptr p), (valTy, newVal)], t0 :: tVal :: _ =>
+    if !tbTransparent2WrapperOk wrapperTy inner || !MirTy.beq valTy inner ||
+        !MirTy.beq dstTy .unit || tyHasRefV2 inner || tyHasHeapHandleV2 inner then
+      (.fault .unsupported, .none, st)
+    else runCell .shared wrapperTy inner p t0 fun st1 selfTag lay =>
+      match tbCellReadVal st1 inner p selfTag lay with
+      | .error k => (.fault k, .none, st1)
+      | .ok (_, _, st2) =>
+        match tbCellWriteVal st2 inner p selfTag lay newVal tVal with
+        | .error k => (.fault k, .none, st2)
+        | .ok st3 => (.ok .unit st3.mem, .none, st3)
+  | .cellReplace inner, [(.ref .shared wrapperTy, .ptr p), (valTy, newVal)], t0 :: tVal :: _ =>
+    if !tbTransparent2WrapperOk wrapperTy inner || !MirTy.beq valTy inner ||
+        !MirTy.beq dstTy inner || tyHasRefV2 inner || tyHasHeapHandleV2 inner then
+      (.fault .unsupported, .none, st)
+    else runCell .shared wrapperTy inner p t0 fun st1 selfTag lay =>
+      match tbCellReadVal st1 inner p selfTag lay with
+      | .error k => (.fault k, .none, st1)
+      | .ok (oldVal, oldTv, st2) =>
+        match tbCellWriteVal st2 inner p selfTag lay newVal tVal with
+        | .error k => (.fault k, .none, st2)
+        | .ok st3 => (.ok oldVal st3.mem, oldTv, st3)
+  | .ptrAdd _ _, _, t0 :: _ | .ptrCast _, _, t0 :: _ => execPure t0
   | .defaultVal _, _, _ =>
     if !tyHasRefV2 dstTy && !tyHasRawPtrTb dstTy then execPure .none
     else (.fault .unsupported, .none, st)

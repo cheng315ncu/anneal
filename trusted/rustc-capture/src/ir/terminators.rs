@@ -292,6 +292,57 @@ pub enum CoreCallOp {
     PartialEqNe {
         ty: Ty,
     },
+    /// `core::cell::UnsafeCell::<T>::new(value: T) -> UnsafeCell<T>`
+    /// (Profile v3 TB).
+    UnsafeCellNew {
+        inner: Ty,
+    },
+    /// `core::cell::UnsafeCell::<T>::get(&self) -> *mut T` (Profile v3 TB).
+    UnsafeCellGet {
+        inner: Ty,
+    },
+    /// `core::cell::UnsafeCell::<T>::raw_get(this: *const Self) -> *mut T`
+    /// (Profile v3 TB).
+    UnsafeCellRawGet {
+        inner: Ty,
+    },
+    /// `core::cell::UnsafeCell::<T>::get_mut(&mut self) -> &mut T`
+    /// (Profile v3 TB).
+    UnsafeCellGetMut {
+        inner: Ty,
+    },
+    /// `core::cell::UnsafeCell::<T>::into_inner(self) -> T` (Profile v3 TB).
+    UnsafeCellIntoInner {
+        inner: Ty,
+    },
+    /// `core::cell::Cell::<T>::new(value: T) -> Cell<T>` (Profile v3 TB).
+    CellNew {
+        inner: Ty,
+    },
+    /// `core::cell::Cell::<T>::as_ptr(&self) -> *mut T` (Profile v3 TB).
+    CellAsPtr {
+        inner: Ty,
+    },
+    /// `core::cell::Cell::<T>::get(&self) -> T` (Profile v3 TB).
+    CellGet {
+        inner: Ty,
+    },
+    /// `core::cell::Cell::<T>::set(&self, val: T)` (Profile v3 TB).
+    CellSet {
+        inner: Ty,
+    },
+    /// `core::cell::Cell::<T>::replace(&self, val: T) -> T` (Profile v3 TB).
+    CellReplace {
+        inner: Ty,
+    },
+    /// `core::cell::Cell::<T>::get_mut(&mut self) -> &mut T` (Profile v3 TB).
+    CellGetMut {
+        inner: Ty,
+    },
+    /// `core::cell::Cell::<T>::into_inner(self) -> T` (Profile v3 TB).
+    CellIntoInner {
+        inner: Ty,
+    },
 }
 
 /// A `core::num` arithmetic method that Profile v1 calls through its pinned
@@ -568,7 +619,19 @@ impl Terminator {
                     | CoreCallOp::OptionTake { inner }
                     | CoreCallOp::OptionUnwrap { inner }
                     | CoreCallOp::TryBranchOption { inner }
-                    | CoreCallOp::FromResidualOption { inner } => 1 + inner.ast_nodes(),
+                    | CoreCallOp::FromResidualOption { inner }
+                    | CoreCallOp::UnsafeCellNew { inner }
+                    | CoreCallOp::UnsafeCellGet { inner }
+                    | CoreCallOp::UnsafeCellRawGet { inner }
+                    | CoreCallOp::UnsafeCellGetMut { inner }
+                    | CoreCallOp::UnsafeCellIntoInner { inner }
+                    | CoreCallOp::CellNew { inner }
+                    | CoreCallOp::CellAsPtr { inner }
+                    | CoreCallOp::CellGet { inner }
+                    | CoreCallOp::CellSet { inner }
+                    | CoreCallOp::CellReplace { inner }
+                    | CoreCallOp::CellGetMut { inner }
+                    | CoreCallOp::CellIntoInner { inner } => 1 + inner.ast_nodes(),
                     CoreCallOp::TryBranchResult { ok, err }
                     | CoreCallOp::FromResidualResult { ok, err } => {
                         1 + ok.ast_nodes() + err.ast_nodes()

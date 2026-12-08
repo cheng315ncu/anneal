@@ -331,7 +331,6 @@ impl StructTy {
 
     /// Raw-pointer wrapper structs admitted under Profile v3 Tree Borrows
     /// (`Trusted.MirSemantics.isSupportedTbStructTy`), e.g. `WriteBackOnDrop`.
-    #[cfg(test)]
     pub fn try_new_tb(
         id: u32,
         size: usize,
@@ -347,6 +346,24 @@ impl StructTy {
             fields,
             Ty::is_supported_tb_struct_field,
         )
+    }
+
+    /// A synthetic (non-local) struct lowered to `MirTy.struct_` under
+    /// Profile v3 Tree Borrows (admitting raw-pointer fields inside
+    /// `UnsafeCell<*mut T>` / `Cell<*mut T>` wrappers).
+    pub fn try_new_synthetic_tb(
+        key: String,
+        size: usize,
+        align_log2: u32,
+        field_offsets: Vec<usize>,
+        fields: Vec<Ty>,
+    ) -> Result<Self, String> {
+        if key.is_empty() {
+            return Err("synthetic struct key must be non-empty".into());
+        }
+        let id = synthetic_struct_id(&key);
+        let sty = Self::try_new_tb(id, size, align_log2, field_offsets, fields)?;
+        Ok(Self { synthetic: Some(key), ..sty })
     }
 
     pub(super) fn try_new_with(
@@ -472,6 +489,40 @@ impl StructTy {
 
     pub fn fields(&self) -> &[Ty] {
         &self.fields
+    }
+}
+
+/// Per-range freeze interval relative to a reborrowed pointee base `[0, size)`,
+/// mirroring `Trusted.MirSemantics.MiriFreezeSpan` (`TreeBorrows.lean`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct TbFreezeSpan {
+    pub offset: usize,
+    pub size: usize,
+    pub frozen: bool,
+}
+
+/// Per-local Tree Borrows pointee type facts
+/// (`Trusted.MirSemantics.MiriTypeFacts`), extracted under
+/// `AliasingMode::TreeBorrowsV3` via Miri's `visit_freeze_sensitive` algorithm
+/// for `!Freeze` (`UnsafeCell` / `Cell`) pointees.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct TbLocalFacts {
+    pub is_freeze: bool,
+    pub is_unpin: bool,
+    pub is_unsafe_unpin: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub freeze_spans: Vec<TbFreezeSpan>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_dyn_trait: bool,
+}
+
+impl TbLocalFacts {
+    pub fn is_default(&self) -> bool {
+        self.is_freeze
+            && self.is_unpin
+            && self.is_unsafe_unpin
+            && self.freeze_spans.is_empty()
+            && !self.is_dyn_trait
     }
 }
 
