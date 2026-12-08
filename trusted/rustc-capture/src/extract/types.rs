@@ -24,8 +24,8 @@ use crate::ir::{self, IntTy, IntWidth};
 use super::Result;
 use super::atomic::raw_ptr_pointee_ty;
 use super::calls::{
-    CoreRange, core_def_path, core_or_alloc_def_path, core_range, is_core_option,
-    is_global_allocator, top_level_non_null_ty,
+    CoreRange, core_def_path, core_or_alloc_def_path, core_range, is_core_manually_drop_adt,
+    is_core_option, is_global_allocator, top_level_non_null_ty,
 };
 use super::generics::{
     canonical_def_path_with_args, check_shadowed_def_id, find_shadowed_local_def_in_args_visited,
@@ -641,6 +641,20 @@ pub(super) fn ty_in<'tcx>(
                 return Err(format!("unsupported NonZero element type in {t:?}"));
             }
             Ok(ir::Ty::NonZero(int_ty(arg_ty)?))
+        }
+        // `core::mem::ManuallyDrop<T>` (`#[lang = "manually_drop"]`,
+        // `#[repr(transparent)]`) wraps `value: MaybeDangling<T>` solely to
+        // suppress automatic `Drop::drop` glue while preserving `T`'s exact
+        // layout and bit validity
+        // (`library/core/src/mem/manually_drop.rs:156-163`, `rust-lang/rust`
+        // `f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1`). Lower to a
+        // `tcx.layout_of`-verified single-field synthetic `MirTy.struct_`
+        // wrapping `T` at offset 0 (admitting any owned-data or 1-level
+        // ref/raw-ptr `T`).
+        ty::Adt(adt, args)
+            if args.len() == 1 && adt.is_struct() && is_core_manually_drop_adt(tcx, adt) =>
+        {
+            manually_drop_ty(tcx, t, adt, args, visiting)
         }
         // A static closure is the struct of its upvars
         // ([`super::closures::closure_ty`]).
@@ -1457,6 +1471,104 @@ pub(super) fn handle_pointee_ty<'tcx>(
         return Ok(ir::Ty::RecSelf { id });
     }
     ty_in(tcx, t, visiting)
+}
+
+/// Translate `core::mem::ManuallyDrop<T>` (`#[lang = "manually_drop"]`,
+/// `#[repr(transparent)]`) into a single-field synthetic `MirTy.struct_`
+/// wrapping the translated `T` at byte offset `0`, verifying that `rustc`'s
+/// layout for `ManuallyDrop<T>` matches `T`'s exact size and alignment.
+///
+/// In the pinned sysroot (`library/core/src/mem/manually_drop.rs:156-163`),
+/// `ManuallyDrop<T>`'s sole private field is `value: MaybeDangling<T>`
+/// (`#[repr(transparent)]` around `T`), so this translates `args[0]` (`T`)
+/// directly rather than recursing through `MaybeDangling`. Unsized,
+/// uninhabited, interior-mutable (`!Freeze`), unsafe-field, or recursively
+/// open (`!rec_ty_wf(None)`) payloads fail closed.
+fn manually_drop_ty<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    t: ty::Ty<'tcx>,
+    adt: ty::AdtDef<'tcx>,
+    args: ty::GenericArgsRef<'tcx>,
+    visiting: &mut Vec<RecVisit>,
+) -> Result<ir::Ty> {
+    let typing_env = TypingEnv::fully_monomorphized();
+    if adt.has_dtor(tcx) {
+        return Err(format!("ManuallyDrop with a Drop impl is unsupported: {t:?}"));
+    }
+    if !adt.repr().transparent() {
+        return Err(format!("non-transparent ManuallyDrop layout is unsupported: {t:?}"));
+    }
+    if t.has_unsafe_fields() || !t.is_freeze(tcx, typing_env) {
+        return Err(format!(
+            "interior-mutable or unsafe-field ManuallyDrop is unsupported: {t:?}"
+        ));
+    }
+    let layout = tcx
+        .layout_of(typing_env.as_query_input(t))
+        .map_err(|err| format!("failed to compute ManuallyDrop layout for {t:?}: {err}"))?;
+    if layout.is_uninhabited() || layout.is_unsized() {
+        return Err(format!("uninhabited or unsized ManuallyDrop is unsupported: {t:?}"));
+    }
+    if !matches!(layout.variants, Variants::Single { index } if index.as_usize() == 0) {
+        return Err(format!("unexpected ManuallyDrop variant layout: {t:?}"));
+    }
+    let FieldsShape::Arbitrary { offsets, .. } = &layout.fields else {
+        return Err(format!("unexpected ManuallyDrop field layout: {t:?}"));
+    };
+    let variant = adt.non_enum_variant();
+    if variant.fields.len() != 1
+        || offsets.len() != 1
+        || offsets[FieldIdx::from_usize(0)].bytes() != 0
+    {
+        return Err(format!("unexpected ManuallyDrop field count or offset: {t:?}"));
+    }
+    let inner_raw = args
+        .first()
+        .and_then(|arg| arg.as_type())
+        .ok_or_else(|| format!("missing ManuallyDrop type argument: {t:?}"))?;
+    let inner_raw = tcx
+        .try_normalize_erasing_regions(typing_env, ty::Unnormalized::new(inner_raw))
+        .map_err(|_| format!("unnormalizable ManuallyDrop inner type in {t:?}"))?;
+    let inner_layout = tcx
+        .layout_of(typing_env.as_query_input(inner_raw))
+        .map_err(|err| format!("failed to compute layout for {inner_raw:?}: {err}"))?;
+    if inner_layout.is_uninhabited() || inner_layout.is_unsized() {
+        return Err(format!("uninhabited or unsized ManuallyDrop payload: {t:?}"));
+    }
+    if layout.size != inner_layout.size || layout.align.abi != inner_layout.align.abi {
+        return Err(format!(
+            "ManuallyDrop layout disagrees with inner type {inner_raw:?} in {t:?}"
+        ));
+    }
+    let inner_ty = ty_in(tcx, inner_raw, visiting)?;
+    if !inner_ty.rec_ty_wf(None) {
+        return Err(format!(
+            "a recursive occurrence inside ManuallyDrop {t:?} is unsupported"
+        ));
+    }
+    let (inner_size, inner_align_log2) = inner_ty
+        .v2_layout()
+        .ok_or_else(|| format!("ManuallyDrop inner type in {t:?} lacks layout"))?;
+    if inner_layout.size.bytes() != inner_size as u64
+        || inner_layout.align.abi.bytes().trailing_zeros() != inner_align_log2
+    {
+        return Err(format!(
+            "ManuallyDrop inner model layout disagrees with rustc in {t:?}"
+        ));
+    }
+    let size = usize::try_from(layout.size.bytes())
+        .map_err(|_| format!("ManuallyDrop size overflows usize in {t:?}"))?;
+    let align_log2 = layout.align.abi.bytes().trailing_zeros();
+    let key = std_adt_key(tcx.erase_and_anonymize_regions(t));
+    let sty = ir::StructTy::try_new_synthetic_ptr_or_ref(
+        key,
+        size,
+        align_log2,
+        vec![0],
+        vec![inner_ty],
+    )
+    .map_err(|reason| format!("{reason}: {t:?}"))?;
+    Ok(ir::Ty::Struct(sty))
 }
 
 /// Identity source for a lowered [`ir::StructTy`]: either a crate-local

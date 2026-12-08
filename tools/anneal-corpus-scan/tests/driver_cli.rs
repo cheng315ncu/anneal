@@ -575,6 +575,10 @@ use core::mem::{ManuallyDrop, transmute};
 pub struct Pair { pub a: u8, pub b: u16 } pub struct Node { pub v: usize, pub next: Option<Box<Node>> }
 pub struct WithDrop(pub u8); impl Drop for WithDrop { fn drop(&mut self) {} } pub struct WrapDrop(pub WithDrop);
 pub struct WrapMd(pub Box<u8>, pub ManuallyDrop<Box<u8>>); pub struct WrapBox(pub Box<u8>);
+pub struct WrapMdCopy(pub Box<u8>, pub ManuallyDrop<u32>);
+pub fn ok_md_ops(x: u32) -> u32 { let mut m = ManuallyDrop::new(x); let r: &u32 = &*m; let v = *r; *m = v.wrapping_add(1); ManuallyDrop::into_inner(m) }
+pub fn ok_md_box_drop(_m: ManuallyDrop<Box<u8>>) {}
+pub fn ok_md_live_copy(_w: WrapMdCopy) {}
 #[repr(u8)] #[derive(Copy, Clone)] pub enum Tag { A = 0, B = 1 } pub enum DropPay { A(WithDrop) }
 #[repr(u8)] pub enum DropEnum { A = 0 } impl Drop for DropEnum { fn drop(&mut self) {} }
 pub union U { pub a: u8, pub b: u16 } pub struct WrapUnsize<T: ?Sized>(pub T);
@@ -629,6 +633,9 @@ pub unsafe fn bad_asm() { unsafe { core::arch::asm!("") } } #[unsafe(naked)] pub
         "ok_tup_opt_u32_vec",
         "ok_enum_agg",
         "ok_place_mention",
+        "ok_md_ops",
+        "ok_md_box_drop",
+        "ok_md_live_copy",
     ]
     .into_iter()
     .for_each(ok);

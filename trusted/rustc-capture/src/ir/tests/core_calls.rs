@@ -1652,7 +1652,7 @@ pub(super) fn check_core_scalar_slice_and_size_of_signature_guards() {
         (
             "ref_int_ord_cmp_wrong_dst",
             Ty::Bool,
-            vec![shared_ref(i32_ty.clone()), shared_ref(i32_ty)],
+            vec![shared_ref(i32_ty.clone()), shared_ref(i32_ty.clone())],
             CoreCallOp::RefIntOrdCmp { int_ty: i32_ity },
         ),
     ] {
@@ -1716,6 +1716,164 @@ pub(super) fn check_core_scalar_slice_and_size_of_signature_guards() {
     ] {
         assert_invalid_call(label, dst_ty, args, op);
     }
+
+    // `core::mem::ManuallyDrop::<T>::{new, into_inner}` and `Deref`/`DerefMut`.
+    let md_i32 = Ty::Struct(
+        StructTy::try_new_synthetic_ptr_or_ref(
+            "anneal:adt:v1:core::mem::manually_drop::ManuallyDrop<i32>".into(),
+            4,
+            2,
+            vec![0],
+            vec![i32_ty.clone()],
+        )
+        .expect("transparent ManuallyDrop<i32>"),
+    );
+    let md_i32_padded = Ty::Struct(
+        StructTy::try_new_synthetic_ptr_or_ref(
+            "anneal:adt:v1:padded".into(),
+            8,
+            2,
+            vec![0],
+            vec![i32_ty.clone()],
+        )
+        .expect("padded struct"),
+    );
+    let md_ref_i32 = Ty::Struct(
+        StructTy::try_new_synthetic_ptr_or_ref(
+            "anneal:adt:v1:core::mem::manually_drop::ManuallyDrop<&i32>".into(),
+            8,
+            3,
+            vec![0],
+            vec![shared_ref(i32_ty.clone())],
+        )
+        .expect("transparent ManuallyDrop<&i32>"),
+    );
+    assert!(
+        call_body(
+            md_i32.clone(),
+            vec![i32_ty.clone()],
+            CoreCallOp::ManuallyDropNew { ty: i32_ty.clone() },
+        )
+        .is_ok()
+    );
+    assert!(
+        call_body(
+            md_ref_i32.clone(),
+            vec![shared_ref(i32_ty.clone())],
+            CoreCallOp::ManuallyDropNew { ty: shared_ref(i32_ty.clone()) },
+        )
+        .is_ok()
+    );
+    assert!(
+        call_body(
+            i32_ty.clone(),
+            vec![md_i32.clone()],
+            CoreCallOp::ManuallyDropIntoInner { ty: i32_ty.clone() },
+        )
+        .is_ok()
+    );
+    assert!(
+        call_body(
+            shared_ref(i32_ty.clone()),
+            vec![shared_ref(md_i32.clone())],
+            CoreCallOp::ManuallyDropDeref {
+                mutability: Mutability::Shared,
+                ty: i32_ty.clone(),
+            },
+        )
+        .is_ok()
+    );
+    assert!(
+        call_body(
+            mut_ref(i32_ty.clone()),
+            vec![mut_ref(md_i32.clone())],
+            CoreCallOp::ManuallyDropDeref {
+                mutability: Mutability::Mut,
+                ty: i32_ty.clone(),
+            },
+        )
+        .is_ok()
+    );
+    for (label, dst_ty, args, op) in [
+        (
+            "manually_drop_new_padded_dst",
+            md_i32_padded.clone(),
+            vec![i32_ty.clone()],
+            CoreCallOp::ManuallyDropNew { ty: i32_ty.clone() },
+        ),
+        (
+            "manually_drop_new_arg_mismatch",
+            md_i32.clone(),
+            vec![u32_ty()],
+            CoreCallOp::ManuallyDropNew { ty: i32_ty.clone() },
+        ),
+        (
+            "manually_drop_into_inner_padded_arg",
+            i32_ty.clone(),
+            vec![md_i32_padded],
+            CoreCallOp::ManuallyDropIntoInner { ty: i32_ty.clone() },
+        ),
+        (
+            "manually_drop_into_inner_dst_mismatch",
+            u32_ty(),
+            vec![md_i32.clone()],
+            CoreCallOp::ManuallyDropIntoInner { ty: i32_ty.clone() },
+        ),
+        (
+            "manually_drop_deref_mut_mismatch",
+            mut_ref(i32_ty.clone()),
+            vec![shared_ref(md_i32.clone())],
+            CoreCallOp::ManuallyDropDeref {
+                mutability: Mutability::Mut,
+                ty: i32_ty.clone(),
+            },
+        ),
+        (
+            "manually_drop_deref_shared_to_mut",
+            mut_ref(i32_ty.clone()),
+            vec![shared_ref(md_i32)],
+            CoreCallOp::ManuallyDropDeref {
+                mutability: Mutability::Shared,
+                ty: i32_ty.clone(),
+            },
+        ),
+    ] {
+        assert_invalid_call(label, dst_ty, args, op);
+    }
+    // `ManuallyDropNew` on a heap-owning type refuses a copied operand.
+    let box_u32 = Ty::Box { pointee: Box::new(u32_ty()) };
+    let md_box_u32 = Ty::Struct(
+        StructTy::try_new_synthetic_ptr_or_ref(
+            "anneal:adt:v1:core::mem::manually_drop::ManuallyDrop<Box<u32>>".into(),
+            8,
+            3,
+            vec![0],
+            vec![box_u32.clone()],
+        )
+        .expect("transparent ManuallyDrop<Box<u32>>"),
+    );
+    assert!(
+        Body::try_new(
+            1,
+            true,
+            vec![md_box_u32, box_u32.clone()],
+            vec![
+                Block {
+                    statements: Vec::new(),
+                    terminator: Terminator::CoreCall {
+                        op: CoreCallOp::ManuallyDropNew { ty: box_u32 },
+                        args: vec![Operand::Copy { local: 1 }],
+                        dst: Place { local: 0, projection: Vec::new() },
+                        target: Some(1),
+                        unwind: UnwindAction::Continue,
+                    },
+                },
+                Block { statements: Vec::new(), terminator: Terminator::Ret },
+            ],
+            "demo::md_box_copy".into(),
+        )
+        .is_err()
+    );
 }
 
 #[test]

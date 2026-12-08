@@ -1293,3 +1293,21 @@ lean_ctor = "scalarClone"
 rust_variant = "ScalarClone"
 reason = "tier1_candidate"
 note = "Pure scalar Clone helper; candidate for Tier-1 MIR lowering."
+
+[[excluded]]
+lean_ctor = "manuallyDropNew"
+rust_variant = "ManuallyDropNew"
+reason = "tier1_candidate"
+note = "Transparent ManuallyDrop::new wrapper constructor; candidate for Tier-1 MIR lowering."
+
+[[excluded]]
+lean_ctor = "manuallyDropIntoInner"
+rust_variant = "ManuallyDropIntoInner"
+reason = "tier1_candidate"
+note = "Transparent ManuallyDrop::into_inner wrapper extractor; candidate for Tier-1 MIR lowering."
+
+[[excluded]]
+lean_ctor = "manuallyDropDeref"
+rust_variant = "ManuallyDropDeref"
+reason = "tier1_candidate"
+note = "Transparent ManuallyDrop Deref/DerefMut projection; candidate for Tier-1 MIR lowering."

@@ -2458,6 +2458,33 @@ impl Body {
                             && **pt1 == *ty
                             && **pt2 == *ty
                             && dst_ty == Ty::Bool => {}
+                        (CoreCallOp::ManuallyDropNew { ty }, [arg_ty])
+                            if *arg_ty == *ty
+                                && matches!(
+                                    &dst_ty,
+                                    Ty::Struct(sty) if sty.is_transparent_wrapper_of(ty)
+                                ) => {}
+                        (CoreCallOp::ManuallyDropIntoInner { ty }, [Ty::Struct(sty)])
+                            if sty.is_transparent_wrapper_of(ty) && dst_ty == *ty => {}
+                        (
+                            CoreCallOp::ManuallyDropDeref { mutability, ty },
+                            [Ty::Ref {
+                                mutability: arg_mut,
+                                pointee,
+                            }],
+                        ) if *arg_mut == *mutability
+                            && ty.is_owned_data()
+                            && matches!(
+                                &**pointee,
+                                Ty::Struct(sty) if sty.is_transparent_wrapper_of(ty)
+                            )
+                            && matches!(
+                                &dst_ty,
+                                Ty::Ref {
+                                    mutability: dst_mut,
+                                    pointee: dst_pt,
+                                } if *dst_mut == *mutability && **dst_pt == *ty
+                            ) => {}
                         _ => {
                             return Err(format!(
                                 "invalid CoreCall {op:?} arguments {arg_tys:?} -> {dst_ty:?}"
@@ -2487,6 +2514,24 @@ impl Body {
                                 return Err(format!(
                                     "mem::replace of {ty:?}, which owns heap buffers, \
                                      requires a moved or constant source operand"
+                                ));
+                            }
+                        }
+                        CoreCallOp::ManuallyDropNew { ty }
+                        | CoreCallOp::ManuallyDropIntoInner { ty } => {
+                            if ty.has_heap_handle_v2()
+                                && !matches!(
+                                    args.first(),
+                                    Some(
+                                        Operand::Move { .. }
+                                            | Operand::MovePlace { .. }
+                                            | Operand::Constant { .. }
+                                    )
+                                )
+                            {
+                                return Err(format!(
+                                    "ManuallyDrop op on {ty:?}, which owns heap buffers, \
+                                     requires a moved or constant operand"
                                 ));
                             }
                         }
@@ -3143,6 +3188,9 @@ impl Body {
                         | CoreCallOp::PtrCopyFromNonoverlapping { elem: ty }
                         | CoreCallOp::NonNullNewUnchecked { pointee: ty }
                         | CoreCallOp::MemReplace { ty }
+                        | CoreCallOp::ManuallyDropNew { ty }
+                        | CoreCallOp::ManuallyDropIntoInner { ty }
+                        | CoreCallOp::ManuallyDropDeref { ty, .. }
                         | CoreCallOp::DefaultVal { ty }
                         | CoreCallOp::MemSizeOf { ty }
                         | CoreCallOp::MemZeroed { ty }

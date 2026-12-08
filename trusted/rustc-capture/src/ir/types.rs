@@ -434,6 +434,24 @@ impl StructTy {
         Ok(Self { synthetic: Some(key), ..sty })
     }
 
+    /// Like [`Self::try_new_synthetic`], but permits 1-level borrowed
+    /// reference or raw-pointer fields ([`Self::try_new_ptr_or_ref`]), used
+    /// for transparent sysroot wrappers such as `core::mem::ManuallyDrop<T>`.
+    pub fn try_new_synthetic_ptr_or_ref(
+        key: String,
+        size: usize,
+        align_log2: u32,
+        field_offsets: Vec<usize>,
+        fields: Vec<Ty>,
+    ) -> Result<Self, String> {
+        if key.is_empty() {
+            return Err("synthetic struct key must be non-empty".into());
+        }
+        let id = synthetic_struct_id(&key);
+        let sty = Self::try_new_ptr_or_ref(id, size, align_log2, field_offsets, fields)?;
+        Ok(Self { synthetic: Some(key), ..sty })
+    }
+
     /// A tuple lowered to a struct: `fields` in source order (so `.k`
     /// projections and drop order are unchanged) at `rustc`'s field offsets,
     /// keyed by [`tuple_struct_key`], which depends only on the layout and
@@ -472,6 +490,20 @@ impl StructTy {
 
     pub fn fields(&self) -> &[Ty] {
         &self.fields
+    }
+
+    /// Whether this struct is a single-field transparent wrapper around
+    /// `inner` (one field at byte offset `0` whose modeled size and alignment
+    /// equal the struct's), matching
+    /// `Trusted.MirSemantics.isTransparentWrapperStructV2`.
+    pub fn is_transparent_wrapper_of(&self, inner: &Ty) -> bool {
+        let Some((inner_size, inner_align_log2)) = inner.v2_layout() else {
+            return false;
+        };
+        self.layout.field_offsets.as_slice() == [0]
+            && matches!(self.fields.as_slice(), [field] if field == inner)
+            && self.layout.size == inner_size
+            && self.layout.align_log2 == inner_align_log2
     }
 }
 

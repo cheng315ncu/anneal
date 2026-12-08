@@ -399,4 +399,35 @@ theorem refute_step_v2_non_null_new_unchecked_guards :
       .error .unsupported :=
   ⟨rfl, rfl, rfl, rfl⟩
 
+/-- Guards `step_v2_core_call_manually_drop_new_transparent`,
+`step_v2_core_call_manually_drop_into_inner_transparent`,
+`step_v2_core_call_manually_drop_deref_mutability`, and
+`step_v2_core_call_manually_drop_deref_ref_valid`:
+`manuallyDropNew` and `manuallyDropIntoInner` fail closed with
+`.error .unsupported` on non-transparent wrapper layouts, and
+`manuallyDropDeref` fails closed on shared/mut mismatches and faults
+`.error .undefined` on a null `&ManuallyDrop<u32>` reference. -/
+theorem refute_step_v2_manually_drop_guards :
+    let u32Ty : MirTy := .int .i32 false
+    let mdU32 : MirTy := .struct_ ⟨42, 4, 2, [0]⟩ [u32Ty]
+    let paddedU32 : MirTy := .struct_ ⟨43, 8, 2, [0]⟩ [u32Ty]
+    let v7 : Val := .scalar ⟨.i32, false, BitVec.ofNat 128 7⟩
+    let mem : MemoryState :=
+      { allocations :=
+          [ { allocId := 1, alignLog2 := 2, mutability := .mut,
+              bytes := [.init 7, .init 0, .init 0, .init 0], live := true } ],
+        nextAllocId := 2 }
+    execCoreCallOp mem (.manuallyDropNew u32Ty) [(u32Ty, v7)] paddedU32 =
+      .error .unsupported ∧
+    execCoreCallOp mem (.manuallyDropIntoInner u32Ty)
+      [(paddedU32, .tuple [v7])] u32Ty =
+      .error .unsupported ∧
+    execCoreCallOp mem (.manuallyDropDeref .mut u32Ty)
+      [(.ref .shared mdU32, .ptr ⟨some 1, 0, .isize⟩)] (.ref .mut u32Ty) =
+      .error .unsupported ∧
+    execCoreCallOp mem (.manuallyDropDeref .shared u32Ty)
+      [(.ref .shared mdU32, .ptr ⟨none, 0, .isize⟩)] (.ref .shared u32Ty) =
+      .error .undefined :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
 end GuardMutation

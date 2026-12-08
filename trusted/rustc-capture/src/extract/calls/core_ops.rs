@@ -13,12 +13,13 @@ use rustc_middle::ty::{self, TyCtxt, TypingEnv};
 use rustc_span::def_id::DefId;
 
 use crate::extract::Result;
-use crate::extract::types::ty;
+use crate::extract::types::{ty, ty_nested};
 use crate::ir::{self, IntTy, IntWidth};
 
 use super::{
-    core_or_alloc_def_path, is_global_allocator, is_nonnull_ptr_ty, non_null_core_call_op,
-    parse_core_num_impl_method, try_verify_sysroot_default_call, try_verify_sysroot_ord_cmp_call,
+    core_def_path, core_or_alloc_def_path, is_core_manually_drop_adt, is_global_allocator,
+    is_nonnull_ptr_ty, non_null_core_call_op, parse_core_num_impl_method, sysroot_core_crate,
+    try_verify_sysroot_default_call, try_verify_sysroot_ord_cmp_call,
     try_verify_sysroot_partial_eq_call,
 };
 
@@ -80,6 +81,120 @@ fn verify_pointee_v2_layout<'tcx>(
         ));
     }
     Ok(ty_ir)
+}
+
+/// Classify sysroot `core::mem::ManuallyDrop::<T>::{new, into_inner}` and
+/// `<core::mem::ManuallyDrop<T> as Deref/DerefMut>::{deref, deref_mut}` calls
+/// into [`ir::CoreCallOp`], failing closed on unsupported payloads or other
+/// `ManuallyDrop` methods (such as `ManuallyDrop::drop` and `take`).
+/// https://github.com/rust-lang/rust/blob/f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1/library/core/src/mem/manually_drop.rs#L165-L295
+fn try_manually_drop_core_call_op<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    typing_env: TypingEnv<'tcx>,
+    def_id: DefId,
+    fn_args: ty::GenericArgsRef<'tcx>,
+) -> Result<Option<ir::CoreCallOp>> {
+    // 1. Trait-level `<ManuallyDrop<T> as Deref/DerefMut>::{deref, deref_mut}`.
+    if let Some(mutability) = match core_def_path(tcx, def_id).as_deref() {
+        Some("core::ops::deref::Deref::deref" | "core::ops::Deref::deref") => {
+            Some(ir::Mutability::Shared)
+        }
+        Some("core::ops::deref::DerefMut::deref_mut" | "core::ops::DerefMut::deref_mut") => {
+            Some(ir::Mutability::Mut)
+        }
+        _ => None,
+    } && let Some(self_raw) = fn_args.first().and_then(|a| a.as_type())
+        && let ty::Adt(adt, adt_args) = *self_raw.kind()
+        && adt_args.len() == 1
+        && is_core_manually_drop_adt(tcx, adt)
+    {
+        let Ok(Some(inst)) = ty::Instance::try_resolve(tcx, typing_env, def_id, fn_args) else {
+            return Err(format!(
+                "failed to resolve ManuallyDrop Deref impl for `{}`",
+                tcx.def_path_str(def_id)
+            ));
+        };
+        if inst.def_id().is_local() || Some(inst.def_id().krate) != sysroot_core_crate(tcx) {
+            return Err(format!(
+                "ManuallyDrop Deref resolved outside sysroot core: `{}`",
+                tcx.def_path_str(inst.def_id())
+            ));
+        }
+        let inner_raw = adt_args[0]
+            .as_type()
+            .ok_or_else(|| "missing ManuallyDrop inner type in Deref".to_string())?;
+        let inner_raw = tcx
+            .try_normalize_erasing_regions(typing_env, ty::Unnormalized::new(inner_raw))
+            .map_err(|_| format!("unnormalizable ManuallyDrop Deref inner type {inner_raw:?}"))?;
+        let inner_ty = ty_nested(tcx, inner_raw)?;
+        if !inner_ty.is_sized() || !inner_ty.is_owned_data() {
+            return Err(format!(
+                "unsupported ManuallyDrop Deref inner type {inner_ty:?}"
+            ));
+        }
+        verify_v2_layout_matches(
+            tcx,
+            typing_env,
+            "ManuallyDrop::deref",
+            inner_raw,
+            &inner_ty,
+            "inner",
+        )?;
+        return Ok(Some(ir::CoreCallOp::ManuallyDropDeref {
+            mutability,
+            ty: inner_ty,
+        }));
+    }
+
+    // 2. Inherent `core::mem::ManuallyDrop::<T>::{new, into_inner}`.
+    if !def_id.is_local()
+        && Some(def_id.krate) == sysroot_core_crate(tcx)
+        && tcx.trait_of_assoc(def_id).is_none()
+        && let Some(impl_did) = tcx.impl_of_assoc(def_id)
+        && tcx
+            .type_of(impl_did)
+            .instantiate_identity()
+            .skip_norm_wip()
+            .ty_adt_def()
+            .is_some_and(|adt| is_core_manually_drop_adt(tcx, adt))
+    {
+        let name = tcx.item_name(def_id);
+        let is_new = match name.as_str() {
+            "new" => true,
+            "into_inner" => false,
+            _ => return Ok(None),
+        };
+        let inner_raw = fn_args
+            .first()
+            .and_then(|a| a.as_type())
+            .ok_or_else(|| format!("missing ManuallyDrop inner type in `{name}`"))?;
+        let inner_raw = tcx
+            .try_normalize_erasing_regions(typing_env, ty::Unnormalized::new(inner_raw))
+            .map_err(|_| format!("unnormalizable ManuallyDrop inner type {inner_raw:?}"))?;
+        let inner_ty = ty_nested(tcx, inner_raw)?;
+        if !inner_ty.is_sized()
+            || (!inner_ty.is_owned_data() && !inner_ty.is_ptr_or_ref_struct_field_v2())
+        {
+            return Err(format!(
+                "unsupported ManuallyDrop::{name} inner type {inner_ty:?}"
+            ));
+        }
+        verify_v2_layout_matches(
+            tcx,
+            typing_env,
+            "ManuallyDrop",
+            inner_raw,
+            &inner_ty,
+            "inner",
+        )?;
+        return Ok(Some(if is_new {
+            ir::CoreCallOp::ManuallyDropNew { ty: inner_ty }
+        } else {
+            ir::CoreCallOp::ManuallyDropIntoInner { ty: inner_ty }
+        }));
+    }
+
+    Ok(None)
 }
 
 /// Map a returning call to a sysroot `core` or `alloc` function onto the
@@ -179,6 +294,9 @@ pub(in crate::extract) fn core_call_op<'tcx>(
         return Ok(op);
     }
     if let Some(op) = try_verify_sysroot_ord_cmp_call(tcx, typing_env, def_id, fn_args)? {
+        return Ok(op);
+    }
+    if let Some(op) = try_manually_drop_core_call_op(tcx, typing_env, def_id, fn_args)? {
         return Ok(op);
     }
     // `Index`/`IndexMut` on slices, `PartialEq::eq` on arrays, and every
@@ -775,6 +893,50 @@ pub(in crate::extract) fn core_call_op<'tcx>(
         | "<alloc::boxed::Box<T, A> as core::ops::DerefMut>::deref_mut" => {
             check_alloc_global_arg(tcx, fn_args, 1, &path)?;
             Ok(ir::CoreCallOp::BoxDerefMut)
+        }
+        "<core::mem::manually_drop::ManuallyDrop<T> as core::ops::deref::Deref>::deref"
+        | "<core::mem::ManuallyDrop<T> as core::ops::deref::Deref>::deref"
+        | "<core::mem::manually_drop::ManuallyDrop<T> as core::ops::Deref>::deref"
+        | "<core::mem::ManuallyDrop<T> as core::ops::Deref>::deref" => {
+            let inner_raw = fn_args
+                .first()
+                .and_then(|a| a.as_type())
+                .ok_or_else(|| format!("missing ManuallyDrop inner type in {path}"))?;
+            let inner_raw = tcx
+                .try_normalize_erasing_regions(typing_env, ty::Unnormalized::new(inner_raw))
+                .map_err(|_| format!("unnormalizable ManuallyDrop Deref inner type {inner_raw:?}"))?;
+            let inner_ty = ty_nested(tcx, inner_raw)?;
+            if !inner_ty.is_sized() || !inner_ty.is_owned_data() {
+                return Err(format!("unsupported {path} inner type {inner_ty:?}"));
+            }
+            verify_v2_layout_matches(tcx, typing_env, &path, inner_raw, &inner_ty, "inner")?;
+            Ok(ir::CoreCallOp::ManuallyDropDeref {
+                mutability: ir::Mutability::Shared,
+                ty: inner_ty,
+            })
+        }
+        "<core::mem::manually_drop::ManuallyDrop<T> as core::ops::deref::DerefMut>::deref_mut"
+        | "<core::mem::ManuallyDrop<T> as core::ops::deref::DerefMut>::deref_mut"
+        | "<core::mem::manually_drop::ManuallyDrop<T> as core::ops::DerefMut>::deref_mut"
+        | "<core::mem::ManuallyDrop<T> as core::ops::DerefMut>::deref_mut" => {
+            let inner_raw = fn_args
+                .first()
+                .and_then(|a| a.as_type())
+                .ok_or_else(|| format!("missing ManuallyDrop inner type in {path}"))?;
+            let inner_raw = tcx
+                .try_normalize_erasing_regions(typing_env, ty::Unnormalized::new(inner_raw))
+                .map_err(|_| {
+                    format!("unnormalizable ManuallyDrop DerefMut inner type {inner_raw:?}")
+                })?;
+            let inner_ty = ty_nested(tcx, inner_raw)?;
+            if !inner_ty.is_sized() || !inner_ty.is_owned_data() {
+                return Err(format!("unsupported {path} inner type {inner_ty:?}"));
+            }
+            verify_v2_layout_matches(tcx, typing_env, &path, inner_raw, &inner_ty, "inner")?;
+            Ok(ir::CoreCallOp::ManuallyDropDeref {
+                mutability: ir::Mutability::Mut,
+                ty: inner_ty,
+            })
         }
         "<alloc::boxed::Box<T, A> as core::clone::Clone>::clone"
         | "<alloc::boxed::Box<[T], A> as core::clone::Clone>::clone" => {

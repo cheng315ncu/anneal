@@ -872,6 +872,17 @@ fn core_call_op(tys: &TyDefs, op: &CoreCallOp, indent: usize) -> String {
         CoreCallOp::MemReplace { ty } => {
             format!("(Trusted.MirAst.CoreCallOp.memReplace {})", ty_at(tys, ty, indent))
         }
+        CoreCallOp::ManuallyDropNew { ty } => {
+            format!("(Trusted.MirAst.CoreCallOp.manuallyDropNew {})", ty_at(tys, ty, indent))
+        }
+        CoreCallOp::ManuallyDropIntoInner { ty } => {
+            format!("(Trusted.MirAst.CoreCallOp.manuallyDropIntoInner {})", ty_at(tys, ty, indent))
+        }
+        CoreCallOp::ManuallyDropDeref { mutability, ty } => format!(
+            "(Trusted.MirAst.CoreCallOp.manuallyDropDeref Trusted.MirAst.Mutability.{} {})",
+            mutability.lean_name(),
+            ty_at(tys, ty, indent)
+        ),
         CoreCallOp::MemSizeOf { ty } => {
             format!("(Trusted.MirAst.CoreCallOp.memSizeOf {})", ty_at(tys, ty, indent))
         }

@@ -588,3 +588,79 @@ fixture_module = "StepCoreDispatchRefutations"
 theorem_name = "refute_step_v2_non_null_new_unchecked_guards"
 sanity_module = "StepCoreDispatchSanity"
 needs_wf_helper = false
+
+[[guards]]
+guard_id = "step_v2_core_call_manually_drop_new_transparent"
+target_file = "trusted/lean/Trusted/MirSemantics/Step/CoreDispatchV2.lean"
+target_module = "Trusted/MirSemantics/Step/CoreDispatchV2"
+description = "manuallyDropNew verifies transparent wrapper struct layout against inner type"
+anchor = """
+  | .manuallyDropNew ty, [(argTy, v)] =>
+    match dstTy with
+    | .struct_ lay fs =>
+      if !MirTy.beq ty argTy ||
+          !isTransparentWrapperStructV2 ty lay fs ||"""
+replacement = """
+  | .manuallyDropNew ty, [(argTy, v)] =>
+    match dstTy with
+    | .struct_ lay fs =>
+      if !MirTy.beq ty argTy ||
+          false ||"""
+fixture_module = "StepCoreDispatchRefutations"
+theorem_name = "refute_step_v2_manually_drop_guards"
+sanity_module = "StepCoreDispatchSanity"
+needs_wf_helper = false
+
+[[guards]]
+guard_id = "step_v2_core_call_manually_drop_into_inner_transparent"
+target_file = "trusted/lean/Trusted/MirSemantics/Step/CoreDispatchV2.lean"
+target_module = "Trusted/MirSemantics/Step/CoreDispatchV2"
+description = "manuallyDropIntoInner verifies transparent wrapper struct layout against inner type"
+anchor = """
+  | .manuallyDropIntoInner ty, [(.struct_ lay fs, .tuple [v])] =>
+    if !MirTy.beq ty dstTy ||
+        !isTransparentWrapperStructV2 ty lay fs ||"""
+replacement = """
+  | .manuallyDropIntoInner ty, [(.struct_ lay fs, .tuple [v])] =>
+    if !MirTy.beq ty dstTy ||
+        false ||"""
+fixture_module = "StepCoreDispatchRefutations"
+theorem_name = "refute_step_v2_manually_drop_guards"
+sanity_module = "StepCoreDispatchSanity"
+needs_wf_helper = false
+
+[[guards]]
+guard_id = "step_v2_core_call_manually_drop_deref_mutability"
+target_file = "trusted/lean/Trusted/MirSemantics/Step/CoreDispatchV2.lean"
+target_module = "Trusted/MirSemantics/Step/CoreDispatchV2"
+description = "manuallyDropDeref enforces receiver reference mutability matches requested mutability"
+anchor = """
+  | .manuallyDropDeref reqMut ty, [(.ref argMut (.struct_ lay fs), .ptr p)] =>
+    match dstTy with
+    | .ref dstMut outTy =>
+      if !Mutability.beq reqMut argMut || !Mutability.beq reqMut dstMut ||"""
+replacement = """
+  | .manuallyDropDeref reqMut ty, [(.ref argMut (.struct_ lay fs), .ptr p)] =>
+    match dstTy with
+    | .ref dstMut outTy =>
+      if false || !Mutability.beq reqMut dstMut ||"""
+fixture_module = "StepCoreDispatchRefutations"
+theorem_name = "refute_step_v2_manually_drop_guards"
+sanity_module = "StepCoreDispatchSanity"
+needs_wf_helper = false
+
+[[guards]]
+guard_id = "step_v2_core_call_manually_drop_deref_ref_valid"
+target_file = "trusted/lean/Trusted/MirSemantics/Step/CoreDispatchV2.lean"
+target_module = "Trusted/MirSemantics/Step/CoreDispatchV2"
+description = "manuallyDropDeref validates receiver reference via refValidInMem before returning inner pointer"
+anchor = """
+        match refValidInMem m reqMut (.struct_ lay fs) (.ptr p) with
+        | .error k => .error k
+        | .ok () => .ok (.ptr p)"""
+replacement = """
+        .ok (.ptr p)"""
+fixture_module = "StepCoreDispatchRefutations"
+theorem_name = "refute_step_v2_manually_drop_guards"
+sanity_module = "StepCoreDispatchSanity"
+needs_wf_helper = false

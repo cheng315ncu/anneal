@@ -283,6 +283,29 @@ fn core_call_supported<'tcx>(
                 || walker::owned_data_info(tcx, tenv, ty, &mut Vec::new(), 0).0)
                 .then_some((SC, false))
         }
+        "core::mem::manually_drop::ManuallyDrop::<T>::new"
+        | "core::mem::ManuallyDrop::<T>::new"
+        | "core::mem::manually_drop::ManuallyDrop::<T>::into_inner"
+        | "core::mem::ManuallyDrop::<T>::into_inner" => {
+            let inner = ta(0)?;
+            let sized = tcx
+                .layout_of(tenv.as_query_input(inner))
+                .is_ok_and(|l| !l.is_unsized() && !l.is_uninhabited());
+            (sized && !classify::has_ty_blockers(tcx, inner)).then_some((SC, false))
+        }
+        _ if (path.starts_with("<core::mem::manually_drop::ManuallyDrop<T> as core::ops::")
+            || path.starts_with("<core::mem::ManuallyDrop<T> as core::ops::"))
+            && (path.ends_with("Deref>::deref") || path.ends_with("DerefMut>::deref_mut")) =>
+        {
+            let inner = ta(0)?;
+            let sized = tcx
+                .layout_of(tenv.as_query_input(inner))
+                .is_ok_and(|l| !l.is_unsized() && !l.is_uninhabited());
+            (sized
+                && walker::owned_data_info(tcx, tenv, inner, &mut Vec::new(), 0).0
+                && !classify::has_ty_blockers(tcx, inner))
+            .then_some((SC, false))
+        }
         "<core::result::Result<T, E> as core::ops::try_trait::Try>::branch" => {
             (ta(0).is_some() && ta(1).is_some()).then_some((SC, false))
         }
@@ -409,6 +432,30 @@ fn sysroot_special_call<'tcx>(
     let ty::InstanceKind::Item(imp) = inst.def else { return false };
     if imp.is_local() || imp.krate != core {
         return false;
+    }
+    if matches!(
+        ctfe::core_or_alloc_def_path(tcx, did).as_deref(),
+        Some(
+            "core::ops::deref::Deref::deref"
+                | "core::ops::Deref::deref"
+                | "core::ops::deref::DerefMut::deref_mut"
+                | "core::ops::DerefMut::deref_mut"
+        )
+    ) && let Some(self_ty) = gargs.first().and_then(|a| a.as_type())
+        && let ty::Adt(adt, adt_args) = *self_ty.kind()
+        && adt_args.len() == 1
+        && classify::is_core_manually_drop(tcx, adt)
+        && let Some(inner) = adt_args[0].as_type()
+    {
+        let inner = tcx
+            .try_normalize_erasing_regions(tenv, inner)
+            .unwrap_or_else(|_| inner.skip_norm_wip());
+        let sized = tcx
+            .layout_of(tenv.as_query_input(inner))
+            .is_ok_and(|l| !l.is_unsized() && !l.is_uninhabited());
+        return sized
+            && walker::owned_data_info(tcx, tenv, inner, &mut Vec::new(), 0).0
+            && !classify::has_ty_blockers(tcx, inner);
     }
     let is_it = |sym| {
         tcx.get_diagnostic_item(sym).is_some_and(|d| {

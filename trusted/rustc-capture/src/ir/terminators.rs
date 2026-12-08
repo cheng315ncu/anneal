@@ -167,6 +167,20 @@ pub enum CoreCallOp {
     MemReplace {
         ty: Ty,
     },
+    /// `core::mem::ManuallyDrop::<T>::new(value: T) -> ManuallyDrop<T>`.
+    ManuallyDropNew {
+        ty: Ty,
+    },
+    /// `core::mem::ManuallyDrop::<T>::into_inner(slot: ManuallyDrop<T>) -> T`.
+    ManuallyDropIntoInner {
+        ty: Ty,
+    },
+    /// `<core::mem::ManuallyDrop<T> as Deref>::deref` (`Shared`) or
+    /// `<core::mem::ManuallyDrop<T> as DerefMut>::deref_mut` (`Mut`).
+    ManuallyDropDeref {
+        mutability: Mutability,
+        ty: Ty,
+    },
     MemSizeOf {
         ty: Ty,
     },
@@ -556,6 +570,9 @@ impl Terminator {
                     | CoreCallOp::VecNew { elem }
                     | CoreCallOp::VecWithCapacity { elem } => 1 + elem.ast_nodes(),
                     CoreCallOp::MemReplace { ty }
+                    | CoreCallOp::ManuallyDropNew { ty }
+                    | CoreCallOp::ManuallyDropIntoInner { ty }
+                    | CoreCallOp::ManuallyDropDeref { ty, .. }
                     | CoreCallOp::MemSizeOf { ty }
                     | CoreCallOp::MemZeroed { ty }
                     | CoreCallOp::PtrReadUnaligned { ty, .. }

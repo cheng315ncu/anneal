@@ -71,7 +71,8 @@ private theorem execCoreCallOpWithMemOutcome_of_pure {m : MemoryState}
   | numLeadingZeros _ _ | numCountOnes _ _
   | numTrailingZeros _ _ | numNextPowerOfTwo _ _ | numOverflowingAdd _ _
   | numOverflowingSub _ _ | numOverflowingMul _ _ | cmpMin _ _ | cmpMax _ _
-  | memReplace _ | memZeroed _ | memSizeOfVal _ | strAsBytes | ptrCast _
+  | memReplace _ | manuallyDropNew _ | manuallyDropIntoInner _
+  | manuallyDropDeref _ _ | memZeroed _ | memSizeOfVal _ | strAsBytes | ptrCast _
   | optionIsSome _ | optionIsNone _ | optionTake _ | optionUnwrap _
   | ptrIsNull _ _ | ptrIsAligned _ _ | ptrReadUnaligned _ _
   | ptrWriteUnaligned _ | ptrCopyNonoverlapping _ _
@@ -105,7 +106,8 @@ private theorem coreCallOperandsAdmittedV2_of_symSupported
   | numLeadingZeros _ _ | numCountOnes _ _
   | numTrailingZeros _ _ | numNextPowerOfTwo _ _ | numOverflowingAdd _ _
   | numOverflowingSub _ _ | numOverflowingMul _ _ | cmpMin _ _ | cmpMax _ _
-  | memReplace _ | memZeroed _ | memSizeOfVal _ | strAsBytes | ptrCast _
+  | memReplace _ | manuallyDropNew _ | manuallyDropIntoInner _
+  | manuallyDropDeref _ _ | memZeroed _ | memSizeOfVal _ | strAsBytes | ptrCast _
   | optionIsSome _ | optionIsNone _ | optionTake _ | optionUnwrap _
   | ptrIsNull _ _ | ptrIsAligned _ _ | ptrReadUnaligned _ _
   | ptrWriteUnaligned _ | ptrCopyNonoverlapping _ _

@@ -148,6 +148,25 @@ noncomputable def nonNullPtrNullInMem (m : MemoryState) (p : PtrVal) :
         if Nat.ble p.offsetBytes.toNat a.bytes.length then .ok false
         else .error .unsupported
 
+/-- Whether `.struct_ lay fs` is a single-field transparent wrapper around
+`inner` (`fieldOffsets = [0]`, `fs = [inner]`, and its size and alignment agree
+with `layoutOfTyV2 inner`), matching `core::mem::ManuallyDrop<T>`
+(`library/core/src/mem/manually_drop.rs:156-163`, `rust-lang/rust`
+`f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1`). -/
+noncomputable def isTransparentWrapperStructV2 (inner : MirTy)
+    (lay : StructLayout) (fs : List MirTy) : Bool :=
+  match lay.fieldOffsets, fs with
+  | [0], [f] =>
+    if !MirTy.beq inner f then
+      false
+    else
+      match layoutOfTyV2 inner with
+      | some innerLay =>
+        Nat.beq lay.size innerLay.size &&
+          Nat.beq lay.alignLog2 innerLay.alignLog2
+      | none => false
+  | _, _ => false
+
 /-- Execute a closed-world `CoreCallOp` primitive in Profile v2 against memory
 `m`. Every argument and result is checked against the callee's `core`
 signature, and any mismatch is `.unsupported`.
@@ -696,6 +715,59 @@ noncomputable def execCoreCallOp (m : MemoryState) (op : CoreCallOp)
         | .error k => .error k
         | .ok true => .error .undefined
         | .ok false => .ok argV
+  -- `core::mem::ManuallyDrop::<T>::new(value: T) -> ManuallyDrop<T>`
+  -- (`library/core/src/mem/manually_drop.rs:182-184`, `rust-lang/rust`
+  -- `f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1`):
+  -- "pub const fn new(value: T) -> ManuallyDrop<T> {
+  --     ManuallyDrop { value: MaybeDangling::new(value) }
+  -- }"
+  | .manuallyDropNew ty, [(argTy, v)] =>
+    match dstTy with
+    | .struct_ lay fs =>
+      if !MirTy.beq ty argTy ||
+          !isTransparentWrapperStructV2 ty lay fs ||
+          !isSupportedV2LocalTy dstTy ||
+          !checkValV2 v ty then
+        .error .unsupported
+      else if !refsValidInMem m ty v then
+        .error .undefined
+      else
+        .ok (.tuple [v])
+    | _ => .error .unsupported
+  -- `core::mem::ManuallyDrop::<T>::into_inner(slot: ManuallyDrop<T>) -> T`
+  -- (`library/core/src/mem/manually_drop.rs:197-201`, same pin):
+  -- "pub const fn into_inner(slot: ManuallyDrop<T>) -> T {
+  --     unsafe { (&raw const slot).cast::<T>().read() }
+  -- }"
+  | .manuallyDropIntoInner ty, [(.struct_ lay fs, .tuple [v])] =>
+    if !MirTy.beq ty dstTy ||
+        !isTransparentWrapperStructV2 ty lay fs ||
+        !isSupportedV2LocalTy (.struct_ lay fs) ||
+        !checkValV2 v ty then
+      .error .unsupported
+    else if !refsValidInMem m ty v then
+      .error .undefined
+    else
+      .ok v
+  -- `<core::mem::ManuallyDrop<T> as Deref>::deref` and
+  -- `<core::mem::ManuallyDrop<T> as DerefMut>::deref_mut`
+  -- (`library/core/src/mem/manually_drop.rs:256-272`, same pin):
+  -- "fn deref(&self) -> &T { self.value.as_ref() }"
+  -- "fn deref_mut(&mut self) -> &mut T { self.value.as_mut() }"
+  | .manuallyDropDeref reqMut ty, [(.ref argMut (.struct_ lay fs), .ptr p)] =>
+    match dstTy with
+    | .ref dstMut outTy =>
+      if !Mutability.beq reqMut argMut || !Mutability.beq reqMut dstMut ||
+          !MirTy.beq ty outTy ||
+          !isTransparentWrapperStructV2 ty lay fs ||
+          !isSupportedV2LocalTy (.ref reqMut (.struct_ lay fs)) ||
+          !isSupportedV2LocalTy (.ref reqMut ty) then
+        .error .unsupported
+      else
+        match refValidInMem m reqMut (.struct_ lay fs) (.ptr p) with
+        | .error k => .error k
+        | .ok () => .ok (.ptr p)
+    | _ => .error .unsupported
   | _, _ => .error .unsupported
 
 /-- Execute any `CoreCallOp` in Profile v2, threading updated `MemoryState`
@@ -716,6 +788,7 @@ noncomputable def execCoreCallWithMemOutcome (m : MemoryState)
   | .intFromNeBytes _ _ | .memZeroed _ | .memSizeOfVal _ | .strAsBytes
   | .ptrCast _
   | .nonNullNewUnchecked _
+  | .manuallyDropNew _ | .manuallyDropIntoInner _ | .manuallyDropDeref _ _
   | .ptrIsNull _ _ | .ptrIsAligned _ _ | .ptrReadUnaligned _ _
   | .usizeUncheckedSub | .intToLeBytes _ _ | .intFromLeBytes _ _ | .memSizeOf _
   | .arrayEq _ _

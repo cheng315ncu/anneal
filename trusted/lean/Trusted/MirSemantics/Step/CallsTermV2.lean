@@ -96,6 +96,10 @@ noncomputable def coreCallOperandsAdmittedV2 (locals : List LocalSlot)
       (match args with
        | [_, .move _] | [_, .constant _] => true
        | _ => !tyHasHeapHandleV2 ty)
+  | .manuallyDropNew ty | .manuallyDropIntoInner ty =>
+    match args with
+    | [.move _] | [.constant _] => true
+    | _ => !tyHasHeapHandleV2 ty
   | .optionTake _ =>
     moveDefinitelyDisjoint args dst && !localIsIndirectV2 locals dst.localId
   | .ptrIsNull _ _ | .ptrIsAligned _ _ | .ptrReadUnaligned _ _
