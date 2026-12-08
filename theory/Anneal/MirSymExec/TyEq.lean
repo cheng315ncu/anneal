@@ -117,6 +117,7 @@ private theorem mirTyListEqExact_eq
       | .vec _, .vec _ => none
       | .box _, .box _ => none
       | .struct_ _ _, .struct_ _ _ => none
+      | .union_ _ _, _ => none
       | .recAdt _ _, .recAdt _ _ => none
       | .adtEnum _ _, .adtEnum _ _ => none
       | .nonZero _ _, .nonZero _ _ => none
@@ -150,6 +151,7 @@ private theorem mirTyListEqExact_eq
       | .struct_ l1 fs1, .struct_ l2 fs2 =>
         if structLayoutBeqComp l1 l2 then mirTyListEqExact ih fs1 fs2
         else some false
+      | .union_ _ _, _ => none
       | .recAdt i1 d1, .recAdt i2 d2 =>
         if Nat.beq i1 i2 then ih d1 d2 else some false
       | .adtEnum _ _, .adtEnum _ _ => none
@@ -277,6 +279,8 @@ theorem mirTyEqExact_eq :
       | _ => cases h; rfl
     | adtEnum _ _ | nonZero _ _ | float _ =>
       cases b <;> first | (cases h; rfl) | (change none = some r at h; cases h)
+    | union_ _ _ =>
+      change none = some r at h; cases h
     | recSelf i1 =>
       cases b <;> (cases h; rfl)
     | unsupported =>

@@ -10,10 +10,12 @@ use std::collections::BTreeSet;
 
 use serde::Serialize;
 
-use super::body::Body;
-use super::rvalues::{BinOp, Operand, Place};
-use super::serialize::serialize_switch_targets_decimal;
-use super::types::{IntTy, Mutability, Ty, is_unicode_scalar};
+use super::{
+    body::Body,
+    rvalues::{BinOp, Operand, Place},
+    serialize::serialize_switch_targets_decimal,
+    types::{IntTy, Mutability, Ty, is_unicode_scalar},
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -263,15 +265,34 @@ pub enum CoreCallOp {
         pointee: Ty,
     },
     UsizeUncheckedSub,
-    IntToLeBytes { int_ty: IntTy },
-    IntFromLeBytes { int_ty: IntTy },
-    IntToBeBytes { int_ty: IntTy },
-    IntFromBeBytes { int_ty: IntTy },
-    IntToNeBytes { int_ty: IntTy },
-    IntFromNeBytes { int_ty: IntTy },
-    ArrayEq { elem: Ty, len: usize },
-    VecNew { elem: Ty },
-    VecWithCapacity { elem: Ty },
+    IntToLeBytes {
+        int_ty: IntTy,
+    },
+    IntFromLeBytes {
+        int_ty: IntTy,
+    },
+    IntToBeBytes {
+        int_ty: IntTy,
+    },
+    IntFromBeBytes {
+        int_ty: IntTy,
+    },
+    IntToNeBytes {
+        int_ty: IntTy,
+    },
+    IntFromNeBytes {
+        int_ty: IntTy,
+    },
+    ArrayEq {
+        elem: Ty,
+        len: usize,
+    },
+    VecNew {
+        elem: Ty,
+    },
+    VecWithCapacity {
+        elem: Ty,
+    },
     VecLen,
     VecPush,
     VecResize,
@@ -479,10 +500,7 @@ pub(super) fn check_call_via_callee(
             let derefed: Vec<Option<Ty>> = args
                 .iter()
                 .map(|op| match arg_ty(op) {
-                    Some(Ty::Ref {
-                        mutability: Mutability::Shared,
-                        pointee,
-                    }) => Some(*pointee),
+                    Some(Ty::Ref { mutability: Mutability::Shared, pointee }) => Some(*pointee),
                     _ => None,
                 })
                 .collect();
@@ -516,10 +534,8 @@ pub(super) fn check_call_via_callee(
         }
         // `T::clone(&T) -> T`, called with `&**self`.
         CallVia::BoxClone { pointee } => {
-            let param = Ty::Ref {
-                mutability: Mutability::Shared,
-                pointee: Box::new(pointee.clone()),
-            };
+            let param =
+                Ty::Ref { mutability: Mutability::Shared, pointee: Box::new(pointee.clone()) };
             let params: Vec<&Ty> = params.collect();
             if params != [&param] || callee_body.local_tys[0] != *pointee {
                 return Err(format!(
@@ -632,9 +648,9 @@ impl Terminator {
                 };
                 1 + op_nodes + args.iter().map(Operand::ast_nodes).sum::<usize>() + dst.ast_nodes()
             }
-            Self::Call { args, .. } | Self::SysrootCall { args, .. } | Self::CallNe { args, .. } => {
-                2 + args.iter().map(Operand::ast_nodes).sum::<usize>()
-            }
+            Self::Call { args, .. }
+            | Self::SysrootCall { args, .. }
+            | Self::CallNe { args, .. } => 2 + args.iter().map(Operand::ast_nodes).sum::<usize>(),
             Self::CallVia { args, .. } => 3 + args.iter().map(Operand::ast_nodes).sum::<usize>(),
             Self::Drop { place, .. } => 2 + place.ast_nodes(),
         }
@@ -687,6 +703,7 @@ pub(super) fn check_switch_targets(discr_ty: &Ty, targets: &[(u128, u32)]) -> Re
         | Ty::Ordering
         | Ty::Enum(_)
         | Ty::Struct(_)
+        | Ty::Union(_)
         | Ty::Array { .. }
         | Ty::Tuple { .. }
         | Ty::Ref { .. }
@@ -703,8 +720,8 @@ pub(super) fn check_switch_targets(discr_ty: &Ty, targets: &[(u128, u32)]) -> Re
         | Ty::RecSelf { .. }
         | Ty::NonZero(_)
         | Ty::Float { .. }
-        | Ty::AdtEnum(_) => Err(format!(
-            "SwitchInt operand type {discr_ty:?} is not primitive-switchable"
-        )),
+        | Ty::AdtEnum(_) => {
+            Err(format!("SwitchInt operand type {discr_ty:?} is not primitive-switchable"))
+        }
     }
 }

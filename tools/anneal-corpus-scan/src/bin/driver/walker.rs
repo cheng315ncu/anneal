@@ -351,7 +351,11 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                     saw_dc = false;
                 }
                 PE::Field(..) if matches!(cur.kind(), ty::Adt(a, _) if a.is_union()) => {
-                    self.fail(UnsafeCls::UnionFieldAccess, "ty_union", sp);
+                    if let ty::Adt(a, _) = *cur.kind()
+                        && !a.did().is_local()
+                    {
+                        self.fail(UnsafeCls::UnionFieldAccess, "ty_union", sp);
+                    }
                 }
                 PE::Field(..) => {}
                 PE::Index(idx) => {
@@ -858,7 +862,15 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                     mir::AggregateKind::Adt(did, var, args, _, active) => {
                         let adt = self.tcx.adt_def(*did);
                         if adt.is_union() || active.is_some() {
-                            return self.fail(UnsafeCls::UnionFieldAccess, AGG_B, sp);
+                            let union_ok = did.is_local()
+                                && adt.is_union()
+                                && active.is_some()
+                                && var.as_usize() == 0
+                                && ops.len() == 1;
+                            if !union_ok {
+                                return self.fail(UnsafeCls::UnionFieldAccess, AGG_B, sp);
+                            }
+                            return;
                         }
                         let ok = (did.is_local() && adt.is_struct() && var.as_usize() == 0)
                             || (did.is_local()
@@ -878,6 +890,25 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                                 && ops.is_empty()
                                 && is_ordering_enum(self.tcx, adt, args));
                         if !ok {
+                            self.blk(AGG_B);
+                        }
+                    }
+                    mir::AggregateKind::RawPtr(pt, mutbl) if ops.len() == 2 => {
+                        let data_ty = ops[rustc_abi::FieldIdx::from_u32(0)].ty(self.body, self.tcx);
+                        let data_ok = match *data_ty.kind() {
+                            ty::RawPtr(dpt, dmut) => {
+                                self.sized(dpt)
+                                    && !(dmut == mir::Mutability::Not
+                                        && *mutbl == mir::Mutability::Mut)
+                            }
+                            _ => false,
+                        };
+                        let pt_ok = match *pt.kind() {
+                            ty::Slice(elem) => self.sized(elem),
+                            ty::Str => true,
+                            _ => self.sized(*pt),
+                        };
+                        if !data_ok || !pt_ok {
                             self.blk(AGG_B);
                         }
                     }

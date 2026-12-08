@@ -511,6 +511,7 @@ mutual
     | .nonZero _ _ | .float _ => true
     | .array elem _ => isSupportedV2DataTy elem
     | .struct_ _ fs => isSupportedV2DataTyList fs
+    | .union_ _ fs => !fs.isEmpty && isSupportedV2DataTyList fs
     | .adtEnum _ vs => isSupportedV2DataTyList vs
     | ty => !isOverflowPairTy ty && isSupportedScalarOrUnitTy ty
 
@@ -612,7 +613,7 @@ noncomputable def isSizedNoRefV2Ty : MirTy → Bool
   | .option inner => isSizedNoRefV2Ty inner && isOptionPayloadSupportedV2 inner
   | .tuple _ | .array _ _ | .vec _ | .box _ | .ref _ _ | .rawPtr _ _ | .slice _
   | .unsupported | .str | .rangeTo _ | .rangeFrom _ | .range _ | .struct_ _ _
-  | .recAdt _ _ | .recSelf _ | .adtEnum _ _ => false
+  | .union_ _ _ | .recAdt _ _ | .recSelf _ | .adtEnum _ _ => false
 
 mutual
   /-- Return `true` when `ty` is structurally inhabited in Rust (has at least
@@ -645,6 +646,7 @@ mutual
     | .array elem n => Nat.beq n 0 || isInhabitedV2Ty elem
     | .tuple fs => isInhabitedV2TyList fs
     | .struct_ _ fs => isInhabitedV2TyList fs
+    | .union_ _ fs => isInhabitedV2TyAny fs
     | .adtEnum _ vs => isInhabitedV2TyAny vs
     | .recAdt _ defn => isInhabitedV2Ty defn
     -- A back edge is the pointee of a `Box` or `Vec` (`recTyWfV2`), which
@@ -736,7 +738,8 @@ mutual
   noncomputable def tyHasHeapHandleV2 : MirTy → Bool
     | .vec _ | .box _ => true
     | .array elem _ | .option elem => tyHasHeapHandleV2 elem
-    | .tuple fs | .struct_ _ fs | .adtEnum _ fs => tyListHasHeapHandleV2 fs
+    | .tuple fs | .struct_ _ fs | .union_ _ fs | .adtEnum _ fs =>
+      tyListHasHeapHandleV2 fs
     | .recAdt _ defn => tyHasHeapHandleV2 defn
     | _ => false
 
@@ -807,7 +810,7 @@ mutual
     | .array elem _ => tyHasPtrOrRefLeafV2 elem
     | .option elem | .rangeTo elem | .rangeFrom elem | .range elem =>
       tyHasPtrOrRefLeafV2 elem
-    | .tuple fs | .struct_ _ fs | .adtEnum _ fs =>
+    | .tuple fs | .struct_ _ fs | .union_ _ fs | .adtEnum _ fs =>
       tyListHasPtrOrRefLeafV2 fs
     | .recAdt _ defn => tyHasPtrOrRefLeafV2 defn
     | _ => false
@@ -870,6 +873,7 @@ mutual
     | .array elem _ | .option elem => tyHasNestedHeapHandleV2 elem
     | .tuple fs | .struct_ _ fs | .adtEnum _ fs =>
       tyListHasNestedHeapHandleV2 fs
+    | .union_ _ fs => tyListHasNestedHeapHandleV2 fs
     | .recAdt _ defn => tyHasHeapHandleV2 defn
     | _ => false
 
@@ -961,6 +965,7 @@ mutual
         isOwnedDataTyV2 (.option inner)
     | .struct_ l fs =>
       isOwnedDataTyV2 (.struct_ l fs) || isPtrOrRefStructTyV2 (.struct_ l fs)
+    | .union_ l fs => isSupportedV2DataTy (.union_ l fs)
     | .recAdt id defn => isOwnedDataTyV2 (.recAdt id defn)
     | .adtEnum l vs =>
       isOwnedDataTyV2 (.adtEnum l vs) || isRefEnumTyV2 (.adtEnum l vs)
@@ -991,6 +996,7 @@ mutual
     | .range e => .range (substRecSelfV2 id r e)
     | .option e => .option (substRecSelfV2 id r e)
     | .struct_ l fs => .struct_ l (substRecSelfListV2 id r fs)
+    | .union_ l fs => .union_ l (substRecSelfListV2 id r fs)
     | .adtEnum l vs => .adtEnum l (substRecSelfListV2 id r vs)
     | t => t
 
@@ -1057,7 +1063,7 @@ mutual
     | .recAdt j defn =>
       !recScopeIs scope j && recAdtHeadOkV2 j defn && recTyWfV2 (some j) defn
     | .tuple fs => recTyWfListV2 scope fs
-    | .struct_ _ fs => recTyWfListV2 scope fs
+    | .struct_ _ fs | .union_ _ fs => recTyWfListV2 scope fs
     | .adtEnum _ vs => recTyWfListV2 scope vs
     | .ref _ p | .rawPtr _ p | .slice p | .array p _ | .vec p | .box p
     | .rangeTo p | .rangeFrom p | .range p | .option p => recTyWfV2 scope p
@@ -1175,6 +1181,16 @@ mutual
           match plain.insert? recKeyFuelV2 l.id () with
           | none => none
           | some plain' => recAdmitWalkListV2 scope fs (defs, plain')
+    | .union_ l ufs, (defs, plain) =>
+      match defs.find? recKeyFuelV2 l.id with
+      | some _ => none
+      | none =>
+        match plain.find? recKeyFuelV2 l.id with
+        | some _ => recAdmitWalkListV2 scope ufs (defs, plain)
+        | none =>
+          match plain.insert? recKeyFuelV2 l.id () with
+          | none => none
+          | some plain' => recAdmitWalkListV2 scope ufs (defs, plain')
     | .adtEnum l vs, (defs, plain) =>
       match defs.find? recKeyFuelV2 l.id with
       | some _ => none
@@ -1235,6 +1251,14 @@ noncomputable def checkValUniformV2 (check : Val → Bool) : List Val → Bool
   | [] => true
   | v :: vs => check v && checkValUniformV2 check vs
 
+/-- Return `true` when every `AllocByte` in a union value carries no
+provenance. -/
+noncomputable def unionBytesNoProv : List AllocByte → Bool
+  | [] => true
+  | .uninit :: bs => unionBytesNoProv bs
+  | .init _ none :: bs => unionBytesNoProv bs
+  | .init _ (some _) :: _ => false
+
 mutual
   /-- Validate runtime value `v` against Profile v2 static type `ty`, matching
   Profile v1 `checkVal` on scalar/enum/unit types and adding thin pointers,
@@ -1277,6 +1301,10 @@ mutual
     | .optionVal (some v), .option inner => checkValV2 v inner
     | .tuple vs, .tuple ts => checkValV2List vs ts
     | .tuple vs, .struct_ _ fs => checkValV2List vs fs
+    | .bytes data, .union_ l fs =>
+      isSupportedV2DataTy (.union_ l fs) &&
+        Nat.beq data.length l.size &&
+        unionBytesNoProv data
     | v, .recAdt _ defn => checkValV2 v defn
     | .adtVal i p, .adtEnum _ vs => checkValV2Nth p i vs
     | _, _ => false

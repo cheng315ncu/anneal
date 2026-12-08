@@ -100,26 +100,33 @@ pub(super) fn lean_ty(ty: &Value) -> Result<String, String> {
             let fields = fields.iter().map(lean_ty).collect::<Result<Vec<_>, _>>()?;
             format!("(MirTy.tuple {})", lean_list(&fields))
         }
-        "struct" => {
-            let layout = ty.get("layout").ok_or("struct has no layout")?;
+        "struct" | "union" => {
+            let ctor = if kind == "struct" { "MirTy.struct_" } else { "MirTy.union_" };
+            let layout = ty.get("layout").ok_or_else(|| format!("{kind} has no layout"))?;
             let nat = |key: &str| {
                 layout
                     .get(key)
                     .and_then(Value::as_u64)
-                    .ok_or_else(|| format!("struct layout has no {key}"))
+                    .ok_or_else(|| format!("{kind} layout has no {key}"))
             };
             let offsets = layout
                 .get("field_offsets")
                 .and_then(Value::as_array)
-                .ok_or("struct layout has no field_offsets")?
+                .ok_or_else(|| format!("{kind} layout has no field_offsets"))?
                 .iter()
-                .map(|off| off.as_u64().map(|o| o.to_string()).ok_or("struct field offset"))
+                .map(|off| {
+                    off.as_u64()
+                        .map(|o| o.to_string())
+                        .ok_or_else(|| format!("{kind} field offset"))
+                })
                 .collect::<Result<Vec<_>, _>>()?;
-            let fields =
-                ty.get("fields").and_then(Value::as_array).ok_or("struct has no fields")?;
+            let fields = ty
+                .get("fields")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("{kind} has no fields"))?;
             let fields = fields.iter().map(lean_ty).collect::<Result<Vec<_>, _>>()?;
             format!(
-                "(MirTy.struct_ (StructLayout.mk {} {} {} {}) {})",
+                "({ctor} (StructLayout.mk {} {} {} {}) {})",
                 nat("id")?,
                 nat("size")?,
                 nat("align_log2")?,

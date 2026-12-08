@@ -501,6 +501,13 @@ Constructor correspondence:
   every bit pattern is a valid value and copies, moves, memory accesses, and
   constants are exact. No operation interprets the bits: arithmetic,
   comparisons, and casts on floats fail closed.
+- `.union_ layout fields` corresponds to a concrete pointer-free
+  `TyKind::Adt(def, args)` with `def.is_union()`, carrying its `rustc`
+  `FieldsShape::Union` layout (all field offsets `0`) and its field types in
+  source definition order (Profile v2). Runtime values are raw `Val.bytes`
+  byte buffers of length `layout.size` without provenance, so constructing a
+  union from a narrow field preserves uninitialized tail bytes and reading a
+  field decodes the prefix at that field's type.
 - `.unsupported` represents all other `TyKind` variants (`f16`, `f128`,
   other `Adt`, `Foreign`, `Pat`, `FnDef`,
   `FnPtr`, `Dynamic`, `Closure`, `CoroutineClosure`, `Coroutine`, etc.), causing
@@ -526,6 +533,7 @@ inductive MirTy where
   | range (elem : MirTy)
   | option (elem : MirTy)
   | struct_ (layout : StructLayout) (fields : List MirTy)
+  | union_ (layout : StructLayout) (fields : List MirTy)
   | recAdt (id : Nat) (defn : MirTy)
   | recSelf (id : Nat)
   | adtEnum (layout : AdtEnumLayout) (variants : List MirTy)
@@ -627,6 +635,8 @@ mutual
     | .range e₁, .range e₂ => MirTy.beq e₁ e₂
     | .option e₁, .option e₂ => MirTy.beq e₁ e₂
     | .struct_ l₁ fs₁, .struct_ l₂ fs₂ =>
+      StructLayout.beq l₁ l₂ && MirTy.beqList fs₁ fs₂
+    | .union_ l₁ fs₁, .union_ l₂ fs₂ =>
       StructLayout.beq l₁ l₂ && MirTy.beqList fs₁ fs₂
     | .recAdt i₁ d₁, .recAdt i₂ d₂ => Nat.beq i₁ i₂ && MirTy.beq d₁ d₂
     | .recSelf i₁, .recSelf i₂ => Nat.beq i₁ i₂

@@ -342,6 +342,14 @@ mutual
           some ⟨l.size, l.alignLog2⟩
         else
           none
+    | .union_ l fields =>
+      if !fields.isEmpty && Nat.blt l.size structSizeBound &&
+          Nat.ble l.alignLog2 29 &&
+          Nat.beq (Nat.mod l.size (Nat.pow 2 l.alignLog2)) 0 &&
+          unionFieldSpansOkV2 l.size l.alignLog2 l.fieldOffsets fields then
+        some ⟨l.size, l.alignLog2⟩
+      else
+        none
     | .box pt | .option (.box pt) =>
       if isUnsizedTy pt then some ⟨16, 3⟩ else some ⟨8, 3⟩
     | .vec _ | .option (.vec _) => some ⟨24, 3⟩
@@ -410,6 +418,22 @@ mutual
           none
       | _, _ => none
     | _, _ => none
+
+  /-- Validate `union_` field layouts at zero offset inside `(size, alignLog2)`:
+  each field has offset `0`, a valid layout, alignment at most `2^alignLog2`,
+  and size at most `size`. -/
+  noncomputable def unionFieldSpansOkV2 (size alignLog2 : Nat) :
+      List Nat → List MirTy → Bool
+    | [], [] => true
+    | off :: offs, ty :: tys =>
+      match layoutOfArrayV2 ty with
+      | none => false
+      | some lay =>
+        Nat.beq off 0 &&
+          Nat.ble lay.alignLog2 alignLog2 &&
+          Nat.ble lay.size size &&
+          unionFieldSpansOkV2 size alignLog2 offs tys
+    | _, _ => false
 end
 
 /-- Layout of a Profile v2 local or pointee type (`layoutOfTy` extended with
@@ -527,7 +551,7 @@ noncomputable def layoutOfTyV2 (ty : MirTy) : Option LayoutData :=
           | some lay =>
             let tagBytes := Nat.pow 2 lay.alignLog2
             some ⟨tagBytes + lay.size, lay.alignLog2⟩
-    | .struct_ _ _ => layoutOfArrayV2 ty
+    | .struct_ _ _ | .union_ _ _ => layoutOfArrayV2 ty
     | .recAdt _ defn => layoutOfArrayV2 defn
     | .adtEnum _ _ => layoutOfArrayV2 ty
     -- An inline `.recSelf` (rejected by `recTyWfV2`) would have infinite

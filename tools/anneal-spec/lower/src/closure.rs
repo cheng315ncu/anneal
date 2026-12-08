@@ -405,7 +405,7 @@ fn ty_contains_raw_ptr(v: &Value) -> bool {
         Some("array" | "option" | "range_to" | "range_from" | "range" | "vec") => {
             v.get("elem").is_some_and(ty_contains_raw_ptr)
         }
-        Some("tuple" | "struct") => v
+        Some("tuple" | "struct" | "union") => v
             .get("fields")
             .and_then(Value::as_array)
             .is_some_and(|fs| fs.iter().any(ty_contains_raw_ptr)),
@@ -802,39 +802,40 @@ fn capture_ty_to_lean(v: &Value) -> Result<String, String> {
                 discrs.join(", ")
             ))
         }
-        "struct" => {
+        "struct" | "union" => {
+            let ctor = if kind == "struct" { ".struct_" } else { ".union_" };
             let layout = v
                 .get("layout")
                 .and_then(Value::as_object)
-                .ok_or_else(|| "struct type missing `layout`".to_string())?;
+                .ok_or_else(|| format!("{kind} type missing `layout`"))?;
             let id = layout
                 .get("id")
                 .and_then(Value::as_u64)
-                .ok_or_else(|| "struct layout missing `id`".to_string())?;
+                .ok_or_else(|| format!("{kind} layout missing `id`"))?;
             let size = layout
                 .get("size")
                 .and_then(Value::as_u64)
-                .ok_or_else(|| "struct layout missing `size`".to_string())?;
+                .ok_or_else(|| format!("{kind} layout missing `size`"))?;
             let align_log2 = layout
                 .get("align_log2")
                 .and_then(Value::as_u64)
-                .ok_or_else(|| "struct layout missing `align_log2`".to_string())?;
+                .ok_or_else(|| format!("{kind} layout missing `align_log2`"))?;
             let raw_offsets = layout
                 .get("field_offsets")
                 .and_then(Value::as_array)
-                .ok_or_else(|| "struct layout missing `field_offsets`".to_string())?;
+                .ok_or_else(|| format!("{kind} layout missing `field_offsets`"))?;
             let mut offsets = Vec::with_capacity(raw_offsets.len());
             for off in raw_offsets {
-                let n = off.as_u64().ok_or_else(|| format!("invalid struct field offset {off}"))?;
+                let n = off.as_u64().ok_or_else(|| format!("invalid {kind} field offset {off}"))?;
                 offsets.push(n.to_string());
             }
             let raw_fields = v
                 .get("fields")
                 .and_then(Value::as_array)
-                .ok_or_else(|| "struct type missing `fields`".to_string())?;
+                .ok_or_else(|| format!("{kind} type missing `fields`"))?;
             if offsets.len() != raw_fields.len() {
                 return Err(format!(
-                    "struct layout has {} field_offsets for {} fields",
+                    "{kind} layout has {} field_offsets for {} fields",
                     offsets.len(),
                     raw_fields.len()
                 ));
@@ -844,7 +845,7 @@ fn capture_ty_to_lean(v: &Value) -> Result<String, String> {
                 fields.push(capture_ty_to_lean(f)?);
             }
             Ok(format!(
-                ".struct_ (StructLayout.mk {id} {size} {align_log2} [{}]) [{}]",
+                "{ctor} (StructLayout.mk {id} {size} {align_log2} [{}]) [{}]",
                 offsets.join(", "),
                 fields.join(", ")
             ))

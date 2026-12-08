@@ -383,7 +383,7 @@ theorem ErasureInternal.evalConstLit_checkVal (mty : MirTy) (lit : ConstLit) (v 
                       exact enumTy_beq_self ety
   | never | tuple _ | ref _ _ | rawPtr _ _ | slice _ | str | rangeTo _ | rangeFrom _
   | array _ _ | unsupported | option _ | range _ | box _ | vec _
-  | struct_ _ _ | recAdt _ _ | recSelf _ | adtEnum _ _ | nonZero _ _ | float _ =>
+  | struct_ _ _ | union_ _ _ | recAdt _ _ | recSelf _ | adtEnum _ _ | nonZero _ _ | float _ =>
       cases lit <;> cases h
 
 theorem ErasureInternal.evalIntToIntCast_checkVal (v : Val) (castTy : MirTy) (res : Val)
@@ -412,7 +412,7 @@ theorem ErasureInternal.evalIntToIntCast_checkVal (v : Val) (castTy : MirTy) (re
       | ref _ _ | rawPtr _ _ | slice _ | str | rangeTo _ | rangeFrom _
       | array _ _ | unsupported | option _ | range _ | box _ | vec _
       | struct_ _ _ | recAdt _ _ | recSelf _ | adtEnum _ _
-      | nonZero _ _ | float _ => cases h
+      | nonZero _ _ | float _ | union_ _ _ => cases h
 
 mutual
 theorem toClosedMirTy?_isClosed :
@@ -1730,7 +1730,7 @@ theorem checkVal_implies_checkValAgainstSpec :
                           | tuple _ | ref _ _ | rawPtr _ _ | slice _ | str
                           | rangeTo _ | rangeFrom _ | array _ _
                           | unsupported | option _ | range _ | box _ | vec _
-                          | struct_ _ _ | recAdt _ _ | recSelf _
+                          | struct_ _ _ | union_ _ _ | recAdt _ _ | recSelf _
                           | adtEnum _ _ | nonZero _ _ | float _ =>
                               cases hSupp
                           | int w s =>
@@ -1740,7 +1740,7 @@ theorem checkVal_implies_checkValAgainstSpec :
                               | slice _ | str | rangeTo _ | rangeFrom _
                               | array _ _ | unsupported | option _ | range _
                               | box _ | vec _
-                              | struct_ _ _ | recAdt _ _ | recSelf _
+                              | struct_ _ _ | union_ _ _ | recAdt _ _ | recSelf _
                               | adtEnum _ _ | nonZero _ _ | float _ =>
                                   cases hSupp
                               | bool =>

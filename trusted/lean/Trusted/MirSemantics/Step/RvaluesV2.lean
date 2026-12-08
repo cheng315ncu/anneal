@@ -60,6 +60,13 @@ noncomputable def evalOperandToSlotV2 (bodyLocals : List MirTy)
         | .ok (some v) => .ok (c.ty, some v, locals, mem)
         | .ok none => .error .undefined
         | .error k => .error k
+      | .union_ l fs =>
+        -- A zero-sized union constant (`ConstValue::ZeroSized`) has no bytes;
+        -- its value is decoded from the empty byte list (`Val.bytes []`).
+        match decodeValV2 profileV2TargetEndian (.union_ l fs) [] with
+        | .ok (some v) => .ok (c.ty, some v, locals, mem)
+        | .ok none => .error .undefined
+        | .error k => .error k
       | .adtEnum l vs =>
         -- A zero-sized payload enum constant (`ConstValue::ZeroSized`) has no
         -- bytes; `decodeValV2` checks `layoutOfTyV2` (rejecting any non-ZST
@@ -1421,6 +1428,78 @@ noncomputable def evalRvalueV2 (bodyLocals : List MirTy) (locals : List LocalSlo
               .ok (.tuple vs, locals1, mem1)
       | _ => .error .unsupported
     | _ => .error .unsupported
+  | .aggregateUnion unionTy fieldIdx valOp =>
+    match unionTy with
+    | .union_ _ fs =>
+      if !MirTy.beq dstTy unionTy || !isSupportedV2DataTy unionTy then
+        .error .unsupported
+      else
+        match layoutOfTyV2 unionTy, getElem? fs fieldIdx with
+        | some uLay, some fTy =>
+          match evalOperandToSlotV2 bodyLocals locals mem valOp with
+          | .error k => .error k
+          | .ok (_, none, _, _) => .error .undefined
+          | .ok (argTy, some argVal, locals1, mem1) =>
+            if !MirTy.beq argTy fTy || !checkValV2 argVal fTy then
+              .error .unsupported
+            else
+              match encodeValV2 profileV2TargetEndian fTy argVal with
+              | .error k => .error k
+              | .ok fBytes =>
+                if !Nat.ble fBytes.length uLay.size ||
+                    !unionBytesNoProv fBytes then
+                  .error .unsupported
+                else
+                  let uBytes :=
+                    fBytes ++ List.replicate (uLay.size - fBytes.length) .uninit
+                  .ok (.bytes uBytes, locals1, mem1)
+        | _, _ => .error .unsupported
+    | _ => .error .unsupported
+  | .aggregateRawPtr pointeeTy mutability dataOp metaOp =>
+    if !MirTy.beq dstTy (.rawPtr mutability pointeeTy) ||
+        isOverflowPairTy pointeeTy then
+      .error .unsupported
+    else
+      match evalOperandToSlotV2 bodyLocals locals mem dataOp with
+      | .error k => .error k
+      | .ok (_, none, _, _) => .error .undefined
+      | .ok (.rawPtr dataMut dataPt, some (.ptr p), locals1, mem1) =>
+        if isUnsizedTy dataPt || !IntWidth.beq p.width .isize ||
+            (Mutability.beq dataMut .shared && Mutability.beq mutability .mut) then
+          .error .unsupported
+        else
+          match evalOperandToSlotV2 bodyLocals locals1 mem1 metaOp with
+          | .error k => .error k
+          | .ok (_, none, _, _) => .error .undefined
+          | .ok (metaTy, some metaVal, locals2, mem2) =>
+            match pointeeTy with
+            | .slice elem =>
+              if isUnsizedTy elem then
+                .error .unsupported
+              else
+                match metaTy, metaVal with
+                | .int .isize false, .scalar sv =>
+                  if IntWidth.beq sv.width .isize && !sv.signed && sv.wf then
+                    .ok (.slicePtr p (UInt64.ofNat sv.bits.toNat), locals2, mem2)
+                  else
+                    .error .unsupported
+                | _, _ => .error .unsupported
+            | .str =>
+              match metaTy, metaVal with
+              | .int .isize false, .scalar sv =>
+                if IntWidth.beq sv.width .isize && !sv.signed && sv.wf then
+                  .ok (.slicePtr p (UInt64.ofNat sv.bits.toNat), locals2, mem2)
+                else
+                  .error .unsupported
+              | _, _ => .error .unsupported
+            | _ =>
+              if isUnsizedTy pointeeTy then
+                .error .unsupported
+              else
+                match metaTy, metaVal with
+                | .unit, .unit => .ok (.ptr p, locals2, mem2)
+                | _, _ => .error .unsupported
+      | .ok (_, some _, _, _) => .error .unsupported
   -- Variant `vi` of a payload enum holds its fields' values as the `.tuple`
   -- of its payload struct.
   | .aggregateAdtEnum enumTy vi fields =>
@@ -2126,6 +2205,52 @@ noncomputable def evalRvalueTb (tmeta : TbTypeMeta) (dstIdOpt : Option LocalId)
         let vs := argValues typedVals
         if !typedArgsMatchV2 typedVals fieldTys || !checkValV2List vs fieldTys then .error .unsupported
         else finishAgg st1 (.tuple vs) (.seq tagVals) ls1 ts1
+  | .aggregateUnion unionTy fieldIdx valOp =>
+    match unionTy with
+    | .union_ _ fs =>
+      if !MirTy.beq dstTy unionTy || !isSupportedV2DataTy unionTy then .error .unsupported
+      else match layoutOfTyV2 unionTy, getElem? fs fieldIdx with
+        | Option.some uLay, Option.some fTy =>
+          andThen (evalSomeOp valOp) fun (argTy, argVal, _, ls1, ts1, st1) =>
+            if !MirTy.beq argTy fTy || !checkValV2 argVal fTy then .error .unsupported
+            else andThen (encodeValV2 profileV2TargetEndian fTy argVal) fun fBytes =>
+              if !Nat.ble fBytes.length uLay.size || !unionBytesNoProv fBytes then .error .unsupported
+              else
+                let uBytes := fBytes ++ List.replicate (uLay.size - fBytes.length) .uninit
+                .ok (.bytes uBytes, .none, ls1, ts1, st1)
+        | _, _ => .error .unsupported
+    | _ => .error .unsupported
+  | .aggregateRawPtr pointeeTy mutability dataOp metaOp =>
+    if !MirTy.beq dstTy (.rawPtr mutability pointeeTy) || isOverflowPairTy pointeeTy then .error .unsupported
+    else andThen (evalSomeOp dataOp) fun res => match res with
+      | (.rawPtr dataMut dataPt, .ptr p, dataTval, ls1, ts1, st1) =>
+        if isUnsizedTy dataPt || !IntWidth.beq p.width .isize ||
+            (Mutability.beq dataMut .shared && Mutability.beq mutability .mut) then .error .unsupported
+        else andThen (evalOperandToSlotTb bodyLocals ls1 ts1 st1 metaOp) fun mres => match mres with
+          | (_, Option.none, _, _, _, _) => .error .undefined
+          | (metaTy, Option.some metaVal, _, ls2, ts2, st2) =>
+            match pointeeTy with
+            | .slice elem =>
+              if isUnsizedTy elem then .error .unsupported
+              else match metaTy, metaVal with
+                | .int .isize false, .scalar sv =>
+                  if IntWidth.beq sv.width .isize && !sv.signed && sv.wf then
+                    .ok (.slicePtr p (UInt64.ofNat sv.bits.toNat), dataTval, ls2, ts2, st2)
+                  else .error .unsupported
+                | _, _ => .error .unsupported
+            | .str =>
+              match metaTy, metaVal with
+              | .int .isize false, .scalar sv =>
+                if IntWidth.beq sv.width .isize && !sv.signed && sv.wf then
+                  .ok (.slicePtr p (UInt64.ofNat sv.bits.toNat), dataTval, ls2, ts2, st2)
+                else .error .unsupported
+              | _, _ => .error .unsupported
+            | _ =>
+              if isUnsizedTy pointeeTy then .error .unsupported
+              else match metaTy, metaVal with
+                | .unit, .unit => .ok (.ptr p, dataTval, ls2, ts2, st2)
+                | _, _ => .error .unsupported
+      | _ => .error .unsupported
   | .aggregateAdtEnum enumTy vi fields =>
     match layoutOfTyV2 enumTy, adtVariantsV2 enumTy with
     | Option.some _, Option.some vs =>

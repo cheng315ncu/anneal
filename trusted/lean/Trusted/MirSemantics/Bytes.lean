@@ -859,6 +859,17 @@ mutual
         | some _ =>
           encodeStructFieldsV2 endian (List.replicate l.size .uninit)
             l.fieldOffsets fs vs
+      | .union_ l fs, .bytes data =>
+        if !isSupportedV2DataTy (.union_ l fs) then
+          .error .unsupported
+        else
+          match layoutOfTyV2 (.union_ l fs) with
+          | none => .error .unsupported
+          | some lay =>
+            if !Nat.beq data.length lay.size || !unionBytesNoProv data then
+              .error .unsupported
+            else
+              .ok data
       | .recAdt _ defn, v => encodeValV2 endian defn v
       | .nonZero w _, .scalar sv =>
         .ok ((encodeUInt endian w.byteSize sv.bits.toNat).map
@@ -1122,6 +1133,17 @@ mutual
           | .error k => .error k
           | .ok none => .ok none
           | .ok (some vs) => .ok (some (.tuple vs))
+    | .union_ l fs, bytes =>
+      if !isSupportedV2DataTy (.union_ l fs) then
+        .error .unsupported
+      else
+        match layoutOfTyV2 (.union_ l fs) with
+        | none => .error .unsupported
+        | some lay =>
+          if !Nat.beq bytes.length lay.size || !unionBytesNoProv bytes then
+            .error .unsupported
+          else
+            .ok (some (.bytes bytes))
     | .nonZero w s, bytes =>
       if !Nat.beq bytes.length w.byteSize then
         .error .unsupported

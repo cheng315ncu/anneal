@@ -224,7 +224,7 @@ private theorem symEvalIntToBytesArg?_sound (args : List Val)
       | bool | unit | never | char | ordering | enum _ | tuple _ | ref _ _
       | rawPtr _ _ | slice _ | str | array _ _ | vec _ | box _ | rangeTo _
       | rangeFrom _ | range _ | option _ | struct_ _ _ | recAdt _ _
-      | recSelf _ | nonZero _ _ | float _ | adtEnum _ _ | unsupported => cases hArg
+      | recSelf _ | nonZero _ _ | float _ | union_ _ _ | adtEnum _ _ | unsupported => cases hArg
 
 private theorem symEvalIntFromBytesArg?_sound (args : List Val)
     (base : MemoryState) {endian : TargetEndian} {w : IntWidth} {s : Bool}
@@ -308,7 +308,7 @@ private theorem symEvalIntFromBytesArg?_sound (args : List Val)
       | bool | int _ _ | unit | never | char | ordering | enum _ | tuple _
       | ref _ _ | rawPtr _ _ | slice _ | str | vec _ | box _ | rangeTo _
       | rangeFrom _ | range _ | option _ | struct_ _ _ | recAdt _ _
-      | recSelf _ | nonZero _ _ | float _ | adtEnum _ _ | unsupported => cases hArg
+      | recSelf _ | nonZero _ _ | float _ | union_ _ _ | adtEnum _ _ | unsupported => cases hArg
 
 theorem symEvalCoreCallV2_sound {args : List Val} {base : MemoryState}
     {m : SymMemV2} {memState : MemoryState} {op : CoreCallOp}
@@ -437,11 +437,11 @@ theorem symEvalCoreCallV2_sound {args : List Val} {base : MemoryState}
           | bool | int _ _ | unit | never | char | str | ordering | enum _
           | tuple _ | ref _ _ | rawPtr _ _ | array _ _ | vec _ | box _
           | rangeTo _ | rangeFrom _ | range _ | option _ | struct_ _ _
-          | recAdt _ _ | recSelf _ | nonZero _ _ | float _ | adtEnum _ _ | unsupported => cases hCore
+          | recAdt _ _ | recSelf _ | nonZero _ _ | float _ | union_ _ _ | adtEnum _ _ | unsupported => cases hCore
         | bool | int _ _ | unit | never | char | ordering | enum _ | tuple _
         | rawPtr _ _ | slice _ | str | array _ _ | vec _ | box _ | rangeTo _
         | rangeFrom _ | range _ | option _ | struct_ _ _ | recAdt _ _
-        | recSelf _ | nonZero _ _ | float _ | adtEnum _ _ | unsupported => cases hCore
+        | recSelf _ | nonZero _ _ | float _ | union_ _ _ | adtEnum _ _ | unsupported => cases hCore
   | ptrAdd reqMut pointee =>
     dsimp only [symEvalCoreCallV2] at hCore
     cases typedArgs with
@@ -539,12 +539,12 @@ theorem symEvalCoreCallV2_sound {args : List Val} {base : MemoryState}
               | bool | unit | never | char | ordering | enum _ | tuple _
               | ref _ _ | rawPtr _ _ | slice _ | str | array _ _ | vec _
               | box _ | rangeTo _ | rangeFrom _ | range _ | option _
-              | struct_ _ _ | recAdt _ _ | recSelf _ | nonZero _ _ | float _ | adtEnum _ _
+              | struct_ _ _ | recAdt _ _ | recSelf _ | nonZero _ _ | float _ | union_ _ _ | adtEnum _ _
               | unsupported => cases hCore
           | bool | int _ _ | unit | never | char | ordering | enum _ | tuple _
           | ref _ _ | slice _ | str | array _ _ | vec _ | box _ | rangeTo _
           | rangeFrom _ | range _ | option _ | struct_ _ _ | recAdt _ _
-          | recSelf _ | nonZero _ _ | float _ | adtEnum _ _ | unsupported => cases hCore
+          | recSelf _ | nonZero _ _ | float _ | union_ _ _ | adtEnum _ _ | unsupported => cases hCore
   | memSizeOf ty =>
     dsimp only [symEvalCoreCallV2] at hCore
     cases typedArgs with

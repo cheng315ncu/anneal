@@ -105,7 +105,7 @@ effective pointee address `SymValV2` and pointee type, returning
                         | .enum _ | .tuple _ | .ref _ _ | .rawPtr _ _ | .slice _
                         | .array _ _ | .vec _ | .box _ | .rangeTo _ | .rangeFrom _
                         | .range _ | .option _ | .struct_ _ _ | .recAdt _ _
-                        | .recSelf _ | .nonZero _ _ | .float _ | .adtEnum _ _ | .unsupported => none
+                        | .recSelf _ | .nonZero _ _ | .float _ | .union_ _ _ | .adtEnum _ _ | .unsupported => none
                     | .deref | .field _ _ | .downcast _ | .unsupported => none
         | none | some .dead | some (.uninit _) | some (.partialTuple _) => none
     | .field _ _ | .constantIndex _ _ _ | .downcast _ | .index _ | .unsupported => none
@@ -404,7 +404,7 @@ locals and `SymMemV2`. -/
           | .bool | .int _ _ | .unit | .never | .char | .ordering
           | .enum _ | .tuple _ | .ref _ _ | .rawPtr _ _ | .array _ _
           | .vec _ | .box _ | .rangeTo _ | .rangeFrom _ | .range _
-          | .option _ | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .nonZero _ _ | .float _
+          | .option _ | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .nonZero _ _ | .float _ | .union_ _ _
           | .adtEnum _ _ | .unsupported =>
             if !isUnsizedTy pt && symMirTyEq dstTy .unit then
               some (.conc .unit, slots1,
@@ -419,7 +419,7 @@ locals and `SymMemV2`. -/
           | .bool | .int _ _ | .unit | .never | .char | .str | .ordering
           | .enum _ | .tuple _ | .ref _ _ | .rawPtr _ _ | .array _ _
           | .vec _ | .box _ | .rangeTo _ | .rangeFrom _ | .range _
-          | .option _ | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .nonZero _ _ | .float _
+          | .option _ | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .nonZero _ _ | .float _ | .union_ _ _
           | .adtEnum _ _ | .unsupported =>
             if !isUnsizedTy pt && symMirTyEq dstTy .unit then
               some (.conc .unit, slots1, appendObs opObs [.checkVal sv srcTy])
@@ -427,7 +427,7 @@ locals and `SymMemV2`. -/
         | .bool | .int _ _ | .unit | .never | .char | .str
         | .ordering | .enum _ | .tuple _ | .slice _ | .array _ _ | .vec _
         | .box _ | .rangeTo _ | .rangeFrom _ | .range _ | .option _
-        | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .nonZero _ _ | .float _ | .adtEnum _ _
+        | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .nonZero _ _ | .float _ | .union_ _ _ | .adtEnum _ _
         | .unsupported => none
   | .binaryOp op lhs rhs =>
     if isNotOffsetBinOp op then
@@ -566,6 +566,8 @@ locals and `SymMemV2`. -/
   | .aggregateRange _ _ _ => none
   | .aggregateOption _ _ _ => none
   | .aggregateAdtEnum _ _ _ => none
+  | .aggregateUnion _ _ _ => none
+  | .aggregateRawPtr _ _ _ _ => none
   | .aggregateOrdering _ => none
   | .unsupported => none
 

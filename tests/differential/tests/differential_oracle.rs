@@ -509,3 +509,5 @@ mod stage2_auth_probe;
 mod stage2_shrinker;
 #[path = "differential_oracle/static_closure_probes.rs"]
 mod static_closure_probes;
+#[path = "differential_oracle/union_and_rawptr_probes.rs"]
+mod union_and_rawptr_probes;

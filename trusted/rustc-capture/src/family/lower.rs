@@ -2853,6 +2853,11 @@ fn collect_synthetic_structs_in_ty<'a>(
                 collect_synthetic_structs_in_ty(field, out)?;
             }
         }
+        ir::Ty::Union(uty) => {
+            for field in uty.fields() {
+                collect_synthetic_structs_in_ty(field, out)?;
+            }
+        }
         ir::Ty::Ref { pointee, .. } | ir::Ty::RawPtr { pointee, .. } | ir::Ty::Box { pointee } => {
             collect_synthetic_structs_in_ty(pointee, out)?;
         }
@@ -2983,11 +2988,9 @@ fn family_uses_param_nested(family: &FamilyBody, slot: usize) -> bool {
         return true;
     }
     if family.schema.layouts.iter().any(|layout_slot| {
-        layout_slot
-            .generic_args
-            .iter()
-            .any(|arg| matches!(arg, FamilyGenericArg::Type(t) if family_ty_mentions_param(t, slot)))
-            || layout_slot.fields.iter().any(|t| family_ty_mentions_param(t, slot))
+        layout_slot.generic_args.iter().any(
+            |arg| matches!(arg, FamilyGenericArg::Type(t) if family_ty_mentions_param(t, slot)),
+        ) || layout_slot.fields.iter().any(|t| family_ty_mentions_param(t, slot))
     }) {
         return true;
     }

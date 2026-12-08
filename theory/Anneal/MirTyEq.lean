@@ -232,6 +232,7 @@ mutual
     | .rangeTo p | .rangeFrom p | .range p | .option p
     | .recAdt _ p => mirTyDepth p + 1
     | .struct_ _ fs => mirTyListDepth fs + 1
+    | .union_ _ fs => mirTyListDepth fs + 1
     | .adtEnum _ vs => mirTyListDepth vs + 1
 
   /-- Maximum logical nesting depth across a list of `MirTy` values (`0` for
@@ -361,6 +362,8 @@ def mirTyBeqStep (ih : MirTy → MirTy → Bool) (a b : MirTy) : Bool :=
   | .option e₁, .option e₂ => ih e₁ e₂
   | .struct_ l₁ fs₁, .struct_ l₂ fs₂ =>
     structLayoutBeq l₁ l₂ && mirTyListBeqWith ih fs₁ fs₂
+  | .union_ l₁ fs₁, .union_ l₂ fs₂ =>
+    structLayoutBeq l₁ l₂ && mirTyListBeqWith ih fs₁ fs₂
   | .recAdt i₁ d₁, .recAdt i₂ d₂ => Nat.beq i₁ i₂ && ih d₁ d₂
   | .recSelf i₁, .recSelf i₂ => Nat.beq i₁ i₂
   | .adtEnum l₁ vs₁, .adtEnum l₂ vs₂ =>
@@ -412,6 +415,7 @@ def mirTyEqExactZero (a b : MirTy) : Option Bool :=
   | .range _, .range _
   | .option _, .option _
   | .struct_ _ _, .struct_ _ _
+  | .union_ _ _, .union_ _ _
   | .recAdt _ _, .recAdt _ _
   | .adtEnum _ _, .adtEnum _ _ => none
   | _, _ => some false
@@ -445,6 +449,9 @@ def mirTyEqExactStep (ih : MirTy → MirTy → Option Bool) (a b : MirTy) :
   | .range e₁, .range e₂ => ih e₁ e₂
   | .option e₁, .option e₂ => ih e₁ e₂
   | .struct_ l₁ fs₁, .struct_ l₂ fs₂ =>
+    if structLayoutBeq l₁ l₂ then mirTyListEqExactWith ih fs₁ fs₂
+    else some false
+  | .union_ l₁ fs₁, .union_ l₂ fs₂ =>
     if structLayoutBeq l₁ l₂ then mirTyListEqExactWith ih fs₁ fs₂
     else some false
   | .recAdt i₁ d₁, .recAdt i₂ d₂ =>
@@ -690,6 +697,8 @@ def sampleTys : List MirTy :=
     .range (.int .isize false),
     .option (.int .i32 false),
     .struct_ sampleLayout [.int .i32 false, .int .i32 false],
+    .union_ { id := 12, size := 4, alignLog2 := 2, fieldOffsets := [0, 0] }
+      [.int .i32 false, .array (.int .i8 false) 4],
     .recAdt 13 (.struct_ sampleLayout [.box (.recSelf 13)]),
     .recSelf 13,
     .adtEnum sampleAdtEnumLayout

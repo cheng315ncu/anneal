@@ -375,6 +375,7 @@ mutual
     | .option e | .rangeTo e | .rangeFrom e | .range e => tyHasRawPtrV2 e
     | .tuple fs => tyListHasRawPtrV2 fs
     | .struct_ _ fs | .adtEnum _ fs => tyListHasRawPtrV2 fs
+    | .union_ _ fs => tyListHasRawPtrV2 fs
     | .vec elem => tyHasRawPtrV2 elem
     | .box pointee => tyHasRawPtrV2 pointee
     | .recAdt _ defn => tyHasRawPtrV2 defn
@@ -402,7 +403,7 @@ mutual
     | .array elem _ => tyHasRawPtrTb elem
     | .option e | .rangeTo e | .rangeFrom e | .range e => tyHasRawPtrTb e
     | .tuple fs => tyListHasRawPtrTb fs
-    | .struct_ _ fs | .adtEnum _ fs => tyListHasRawPtrTb fs
+    | .struct_ _ fs | .union_ _ fs | .adtEnum _ fs => tyListHasRawPtrTb fs
     | .vec elem => tyHasRawPtrTb elem
     | .box pointee => tyHasRawPtrTb pointee
     | .recAdt _ defn => tyHasRawPtrTb defn
@@ -424,7 +425,7 @@ mutual
     | .ref _ pt | .rawPtr _ pt => tyHasHeapHandleTb pt
     | .slice elem | .array elem _ | .option elem
     | .rangeTo elem | .rangeFrom elem | .range elem => tyHasHeapHandleTb elem
-    | .tuple fs | .struct_ _ fs | .adtEnum _ fs => tyListHasHeapHandleTb fs
+    | .tuple fs | .struct_ _ fs | .union_ _ fs | .adtEnum _ fs => tyListHasHeapHandleTb fs
     | .recAdt _ defn => tyHasHeapHandleTb defn
     | .bool | .int _ _ | .nonZero _ _ | .float _ | .unit | .never | .char | .str | .ordering | .enum _
     | .recSelf _ | .unsupported => false

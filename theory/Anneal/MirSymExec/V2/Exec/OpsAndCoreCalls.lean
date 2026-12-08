@@ -416,6 +416,10 @@ matching `projectValFieldV2`. -/
       match decodeValV2 profileV2TargetEndian (.struct_ l fs) [] with
       | .ok (some v) => some v
       | .ok none | .error _ => none
+    | .union_ l fs =>
+      match decodeValV2 profileV2TargetEndian (.union_ l fs) [] with
+      | .ok (some v) => some v
+      | .ok none | .error _ => none
     | .adtEnum l vs =>
       match decodeValV2 profileV2TargetEndian (.adtEnum l vs) [] with
       | .ok (some v) => some v

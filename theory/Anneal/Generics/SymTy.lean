@@ -61,6 +61,7 @@ mutual
     | .option inner => copyOkV2 inner
     | .rangeTo elem => copyOkV2 elem
     | .struct_ _ fs => copyOkListV2 fs
+    | .union_ _ fs => copyOkListV2 fs
     | .adtEnum _ vs => copyOkListV2 vs
     | .vec _ | .box _ | .recAdt _ _ | .recSelf _ => false
     | .rangeFrom _ | .range _ => false

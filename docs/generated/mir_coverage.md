@@ -43,7 +43,7 @@ and governed by
 
 | Category | Lean `Trusted.MirAst` Type | Rust Capture IR Enum | Lean Constructors | Rust Variants | Matched | Lean-Only | Capture-Only |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| MIR Types | [`MirTy`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`Ty`](../../trusted/rustc-capture/src/ir/types.rs) | 26 | 26 | 25 | 1 | 1 |
+| MIR Types | [`MirTy`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`Ty`](../../trusted/rustc-capture/src/ir/types.rs) | 27 | 27 | 26 | 1 | 1 |
 | Integer Widths | [`IntWidth`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`IntWidth`](../../trusted/rustc-capture/src/ir/types.rs) | 6 | 6 | 6 | 0 | 0 |
 | Float Widths | [`FloatWidth`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`FloatWidth`](../../trusted/rustc-capture/src/ir/types.rs) | 2 | 2 | 2 | 0 | 0 |
 | Enum Tag Representations | [`EnumTagRepr`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`EnumTagRepr`](../../trusted/rustc-capture/src/ir/types.rs) | 2 | 2 | 2 | 0 | 0 |
@@ -51,7 +51,7 @@ and governed by
 | Place Projections | [`ProjectionElem`](../../trusted/lean/Trusted/MirAst/Places.lean) | [`PlaceElem`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 6 | 5 | 5 | 1 | 0 |
 | Operands | [`Operand`](../../trusted/lean/Trusted/MirAst/Places.lean) | [`Operand`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 3 | 5 | 3 | 0 | 2 |
 | Constant Literals | [`ConstLit`](../../trusted/lean/Trusted/MirAst/Places.lean) | [`ConstLit`](../../trusted/rustc-capture/src/ir/types.rs) | 4 | 4 | 4 | 0 | 0 |
-| Rvalues | [`Rvalue`](../../trusted/lean/Trusted/MirAst/Rvalues.lean) | [`Rvalue`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 20 | 19 | 19 | 1 | 0 |
+| Rvalues | [`Rvalue`](../../trusted/lean/Trusted/MirAst/Rvalues.lean) | [`Rvalue`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 22 | 21 | 21 | 1 | 0 |
 | Binary Operators | [`BinOp`](../../trusted/lean/Trusted/MirAst/Rvalues.lean) | [`BinOp`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 26 | 26 | 26 | 0 | 0 |
 | Unary Operators | [`UnOp`](../../trusted/lean/Trusted/MirAst/Rvalues.lean) | [`UnOp`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 3 | 3 | 3 | 0 | 0 |
 | Cast Kinds | [`CastKind`](../../trusted/lean/Trusted/MirAst/Rvalues.lean) | [`CastKind`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 7 | 7 | 6 | 1 | 1 |
@@ -63,15 +63,15 @@ and governed by
 | Core Call Operations | [`CoreCallOp`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`CoreCallOp`](../../trusted/rustc-capture/src/ir/terminators.rs) | 87 | 87 | 87 | 0 | 0 |
 | Sysroot Numeric Call Kinds | [`SysrootNumKind`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`SysrootNumKind`](../../trusted/rustc-capture/src/ir/terminators.rs) | 6 | 6 | 6 | 0 | 0 |
 | Call Dispatch Modes | [`CallVia`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`CallVia`](../../trusted/rustc-capture/src/ir/terminators.rs) | 3 | 3 | 3 | 0 | 0 |
-| **Total** | | | **238** | **236** | **230** | **8** | **6** |
+| **Total** | | | **241** | **239** | **233** | **8** | **6** |
 
 ## Types and Layouts
 
 ### MIR Types
 
-- Lean (26):
+- Lean (27):
   [`MirTy`](../../trusted/lean/Trusted/MirAst/Types.lean)
-- Rust capture IR (26):
+- Rust capture IR (27):
   [`Ty`](../../trusted/rustc-capture/src/ir/types.rs)
 
 | Lean Constructor | Rust IR Variant | Status |
@@ -96,6 +96,7 @@ and governed by
 | `range` | `Range` | Captured & Modeled |
 | `option` | `Option` | Captured & Modeled |
 | `struct_` | `Struct` | Captured & Modeled |
+| `union_` | `Union` | Captured & Modeled |
 | `recAdt` | `RecAdt` | Captured & Modeled |
 | `recSelf` | `RecSelf` | Captured & Modeled |
 | `adtEnum` | `AdtEnum` | Captured & Modeled |
@@ -208,9 +209,9 @@ and governed by
 
 ### Rvalues
 
-- Lean (20):
+- Lean (22):
   [`Rvalue`](../../trusted/lean/Trusted/MirAst/Rvalues.lean)
-- Rust capture IR (19):
+- Rust capture IR (21):
   [`Rvalue`](../../trusted/rustc-capture/src/ir/rvalues.rs)
 
 | Lean Constructor | Rust IR Variant | Status |
@@ -232,6 +233,8 @@ and governed by
 | `aggregateRange` | `AggregateRange` | Captured & Modeled |
 | `aggregateOption` | `AggregateOption` | Captured & Modeled |
 | `aggregateStruct` | `AggregateStruct` | Captured & Modeled |
+| `aggregateUnion` | `AggregateUnion` | Captured & Modeled |
+| `aggregateRawPtr` | `AggregateRawPtr` | Captured & Modeled |
 | `aggregateAdtEnum` | `AggregateAdtEnum` | Captured & Modeled |
 | `aggregateOrdering` | `AggregateOrdering` | Captured & Modeled |
 | `unsupported` | — | Fail-Closed Sentinel |
