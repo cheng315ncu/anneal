@@ -1,8 +1,0 @@
-{
-  "tool": "carcara",
-  "exit": 1,
-  "timeout": false,
-  "elapsed_ns": 4218750,
-  "stdout_bytes": 8,
-  "stderr_bytes": 205
-}

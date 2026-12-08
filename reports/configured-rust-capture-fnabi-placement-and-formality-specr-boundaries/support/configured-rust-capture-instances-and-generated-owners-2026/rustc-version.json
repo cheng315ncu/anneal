@@ -1,8 +1,0 @@
-{
-  "argv": [
-    "<MAY1_TOOLCHAIN>/bin/rustc",
-    "--version",
-    "--verbose"
-  ],
-  "exit": 0
-}

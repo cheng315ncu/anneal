@@ -1,1 +1,0 @@
-[crate test { unsafe trait Marker {} unsafe impl Marker for i32 {} }]

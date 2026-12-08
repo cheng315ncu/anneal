@@ -1,1 +1,0 @@
-[crate test { macro_rules! generated { () => { fn owner() -> () {} } } fn main() -> () {} }]

@@ -1,1 +1,0 @@
-[crate test { trait Iterator { type Item : []; } struct Vec<T> {} impl<T> Iterator for Vec<T> { type Item = T; } }]
