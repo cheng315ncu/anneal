@@ -1146,3 +1146,15 @@ fixture_module = "StepRvaluesRefutations"
 theorem_name = "refute_step_v2_ptr_cast_str_to_slice_unsized_elem"
 sanity_module = "StepRvaluesSanity"
 needs_wf_helper = false
+
+[[guards]]
+guard_id = "step_v2_bits_transmute_fnptr_width"
+target_file = "trusted/lean/Trusted/MirSemantics/Step/RvaluesV2.lean"
+target_module = "Trusted/MirSemantics/Step/RvaluesV2"
+description = "isTransmuteDataTyV2 admits MirTy.fnPtr so equal-size integer <-> fnPtr transmutes pass size-checked isBitsTransmutePairV2 while rejecting mismatched widths and zero bits"
+anchor = "    | .never | .fnDef _ | .fnPtr _ => true"
+replacement = "    | .never | .fnDef _ => true"
+fixture_module = "StepRvaluesRefutations"
+theorem_name = "refute_step_v2_bits_transmute_fnptr_width"
+sanity_module = "StepRvaluesSanity"
+needs_wf_helper = false

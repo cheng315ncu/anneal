@@ -62,6 +62,7 @@ pub(super) fn is_const_plain_data<'tcx>(
     match *t.kind() {
         ty::Bool | ty::Char | ty::Int(_) | ty::Uint(_) => true,
         ty::Float(f) if matches!(f.bit_width(), 32 | 64) => true,
+        ty::FnDef(..) | ty::FnPtr(..) => true,
         ty::Tuple(ts) => ts.is_empty(),
         ty::Array(e, len) => {
             len.try_to_target_usize(tcx).is_some_and(|n| usize::try_from(n).is_ok())
@@ -124,6 +125,7 @@ fn const_ty_supported<'tcx>(tcx: TyCtxt<'tcx>, raw_ty: Ty<'tcx>) -> bool {
     match *raw_ty.kind() {
         ty::Bool | ty::Char | ty::Int(_) | ty::Uint(_) => true,
         ty::Float(f) if matches!(f.bit_width(), 32 | 64) => true,
+        ty::FnDef(..) | ty::FnPtr(..) => true,
         ty::Tuple(ts) => ts.is_empty(),
         ty::Array(..) | ty::Adt(..) => is_const_plain_data(tcx, raw_ty, &mut visiting, 0),
         ty::Ref(_, pt, m) | ty::RawPtr(pt, m) if m.is_not() => match *pt.kind() {
@@ -150,6 +152,7 @@ fn check_drop_ty<'tcx>(
     Some(match *t.kind() {
         ty::Bool | ty::Char | ty::Int(_) | ty::Uint(_) | ty::Never => false,
         ty::Float(f) if matches!(f.bit_width(), 32 | 64) => false,
+        ty::FnDef(..) | ty::FnPtr(..) => false,
         ty::Ref(..) | ty::RawPtr(..) => false,
         ty::Slice(e) => check_drop_ty(tcx, tenv, e, visiting, next)?,
         ty::Array(e, len) => {
@@ -679,6 +682,11 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
     fn const_val_ok(&self, raw_ty: Ty<'tcx>, cv: mir::ConstValue) -> bool {
         match *raw_ty.kind() {
             ty::Tuple(ts) if ts.is_empty() => matches!(cv, mir::ConstValue::ZeroSized),
+            ty::FnDef(..) => matches!(cv, mir::ConstValue::ZeroSized),
+            ty::FnPtr(..) => {
+                let Some(l) = self.layout(raw_ty) else { return false };
+                self.decode_scalar_const_bits(l, cv).is_some_and(|b| b != 0)
+            }
             ty::Bool | ty::Char | ty::Int(_) | ty::Uint(_) | ty::Float(_) => {
                 let Some(l) = self.layout(raw_ty) else { return false };
                 let Some(bits) = self.decode_scalar_const_bits(l, cv) else {
@@ -1074,6 +1082,7 @@ fn transmute_data_ty_ok<'tcx>(
     match *t.kind() {
         ty::Bool | ty::Char | ty::Int(_) | ty::Uint(_) | ty::Never => true,
         ty::Float(f) if matches!(f.bit_width(), 32 | 64) => true,
+        ty::FnDef(..) | ty::FnPtr(..) => true,
         ty::Tuple(ts) if ts.is_empty() => true,
         ty::Tuple(ts) if is_overflow_pair(ts) => false,
         ty::Tuple(ts) => {
@@ -1205,6 +1214,7 @@ pub(super) fn owned_data_info<'tcx>(
     match *t.kind() {
         ty::Bool | ty::Char | ty::Int(_) | ty::Uint(_) | ty::Never => (true, false),
         ty::Float(f) if matches!(f.bit_width(), 32 | 64) => (true, false),
+        ty::FnDef(..) | ty::FnPtr(..) => (true, false),
         ty::Tuple(ts) if ts.is_empty() => (true, false),
         ty::Tuple(ts) if is_overflow_pair(ts) => (false, false),
         ty::Tuple(ts) => {

@@ -666,6 +666,8 @@ fn render_ir_ty(ty: &Ty) -> Result<String, String> {
         Ty::Float { width } => {
             format!("(Trusted.MirAst.MirTy.float Trusted.MirAst.FloatWidth.{})", width.lean_name())
         }
+        Ty::FnDef { id } => format!("(Trusted.MirAst.MirTy.fnDef {id})"),
+        Ty::FnPtr { id } => format!("(Trusted.MirAst.MirTy.fnPtr {id})"),
         Ty::Tuple { fields } => {
             format!("(Trusted.MirAst.MirTy.tuple {})", try_balanced_list(fields, render_ir_ty)?)
         }

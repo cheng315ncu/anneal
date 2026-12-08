@@ -114,6 +114,17 @@ pub(super) fn operand<'tcx>(
                     }
                     return Err("unit constant lacks the compiler ZeroSized representation".into());
                 }
+                ir::Ty::FnDef { .. } => {
+                    if matches!(const_val, mir::ConstValue::ZeroSized) {
+                        return Ok(ir::Operand::Constant {
+                            ty: t,
+                            lit: ConstLit::ZeroSized,
+                        });
+                    }
+                    return Err(
+                        "fn item constant lacks the compiler ZeroSized representation".into(),
+                    );
+                }
                 ir::Ty::Never => {
                     return Err("the never type has no scalar constants".into());
                 }
@@ -185,6 +196,7 @@ pub(super) fn operand<'tcx>(
                 }
                 ir::Ty::Int(ity) | ir::Ty::NonZero(ity) => ity.width.bits(),
                 ir::Ty::Float { width } => width.bits_width().bits(),
+                ir::Ty::FnPtr { .. } => ir::IntWidth::Isize.bits(),
                 ir::Ty::Enum(ety) => match ety.tag_repr() {
                     ir::EnumTagRepr::ZeroSized => {
                         if matches!(const_val, mir::ConstValue::ZeroSized) {

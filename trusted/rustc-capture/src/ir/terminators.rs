@@ -703,6 +703,8 @@ pub(super) fn check_switch_targets(discr_ty: &Ty, targets: &[(u128, u32)]) -> Re
         | Ty::RecSelf { .. }
         | Ty::NonZero(_)
         | Ty::Float { .. }
+        | Ty::FnDef { .. }
+        | Ty::FnPtr { .. }
         | Ty::AdtEnum(_) => Err(format!(
             "SwitchInt operand type {discr_ty:?} is not primitive-switchable"
         )),

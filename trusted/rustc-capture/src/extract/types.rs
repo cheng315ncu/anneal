@@ -9,8 +9,8 @@
 use std::collections::HashSet;
 
 use rustc_abi::{
-    FieldIdx, FieldsShape, HasDataLayout, Integer, Primitive, Size, TagEncoding, VariantIdx,
-    Variants,
+    BackendRepr, FieldIdx, FieldsShape, HasDataLayout, Integer, Primitive, Size, TagEncoding,
+    VariantIdx, Variants,
 };
 use rustc_ast::Mutability;
 use rustc_middle::mir;
@@ -82,6 +82,146 @@ fn float_ty<'tcx>(tcx: TyCtxt<'tcx>, t: ty::Ty<'tcx>) -> Result<ir::Ty> {
         ));
     }
     Ok(ir::Ty::Float { width })
+}
+
+/// Derive a nominal 32-bit identity for a concrete `ty::FnDef`, using its
+/// defining crate name and canonical path with anonymized-region generic
+/// arguments (`Trusted.MirAst.MirTy.fnDef`).
+fn fn_def_id<'tcx>(tcx: TyCtxt<'tcx>, def_id: DefId, args: ty::GenericArgsRef<'tcx>) -> u32 {
+    let args = tcx.erase_and_anonymize_regions(args);
+    let path = canonical_def_path_with_args(tcx, def_id, args);
+    let crate_name = tcx.crate_name(def_id.krate);
+    ir::synthetic_struct_id(&format!("anneal:fndef:v1:{crate_name}:{path}"))
+}
+
+/// Derive a canonical 32-bit identity for a concrete `ty::FnPtr`, using its
+/// region-anonymized full signature (safety, ABI, parameters, variadic flag,
+/// and return type) with trimming and visible-reexport shortcuts disabled
+/// (`Trusted.MirAst.MirTy.fnPtr`).
+fn fn_ptr_id<'tcx>(tcx: TyCtxt<'tcx>, t: ty::Ty<'tcx>) -> u32 {
+    let anon = tcx.erase_and_anonymize_regions(t);
+    let printed = rustc_middle::ty::print::with_no_trimmed_paths!(
+        rustc_middle::ty::print::with_no_visible_paths!(format!("{anon:?}"))
+    );
+    ir::synthetic_struct_id(&format!("anneal:fnptr:v1:{printed}"))
+}
+
+/// Decode a concrete zero-sized function item (`ty::FnDef`) into
+/// [`ir::Ty::FnDef`], cross-checking `rustc`'s layout as an inhabited
+/// 1-aligned ZST and refusing unmonomorphized or shadowed definitions.
+fn fn_def_ty<'tcx>(tcx: TyCtxt<'tcx>, t: ty::Ty<'tcx>) -> Result<ir::Ty> {
+    let typing_env = TypingEnv::fully_monomorphized();
+    let norm = tcx
+        .try_normalize_erasing_regions(typing_env, ty::Unnormalized::new(t))
+        .map_err(|_| format!("unnormalizable fn item type: {t:?}"))?;
+    if norm.has_non_region_param()
+        || norm.has_aliases()
+        || norm.has_non_region_infer()
+        || norm.has_placeholders()
+        || norm.has_escaping_bound_vars()
+    {
+        return Err(format!("non-concrete fn item type is unsupported: {t:?}"));
+    }
+    let ty::FnDef(norm_def_id, norm_args) = *norm.kind() else {
+        return Err(format!("normalized fn item type changed kind: {norm:?}"));
+    };
+    let mut visited = HashSet::new();
+    if let Some((ext, path)) = check_shadowed_def_id(tcx, norm_def_id, &mut visited)
+        .or_else(|| find_shadowed_local_def_in_args_visited(tcx, norm_args, &mut visited))
+    {
+        return Err(format!(
+            "fn item `{path}` shadows external crate `{ext}`: {t:?}"
+        ));
+    }
+    let layout = tcx
+        .layout_of(typing_env.as_query_input(norm))
+        .map_err(|err| format!("failed to compute fn item layout for {t:?}: {err}"))?;
+    if layout.is_unsized()
+        || layout.is_uninhabited()
+        || layout.size.bytes() != 0
+        || layout.align.abi.bytes() != 1
+    {
+        return Err(format!(
+            "fn item layout (size {}, align {}, unsized {}, uninhabited {}) disagrees with \
+             modeled 1-aligned ZST: {t:?}",
+            layout.size.bytes(),
+            layout.align.abi.bytes(),
+            layout.is_unsized(),
+            layout.is_uninhabited(),
+        ));
+    }
+    Ok(ir::Ty::FnDef {
+        id: fn_def_id(tcx, norm_def_id, norm_args),
+    })
+}
+
+/// Decode a concrete non-null 64-bit function pointer (`ty::FnPtr`) into
+/// [`ir::Ty::FnPtr`], cross-checking `rustc`'s layout and scalar validity
+/// range (`1..=u64::MAX`) against the Profile v2 model.
+fn fn_ptr_ty<'tcx>(tcx: TyCtxt<'tcx>, t: ty::Ty<'tcx>) -> Result<ir::Ty> {
+    let typing_env = TypingEnv::fully_monomorphized();
+    let norm = tcx
+        .try_normalize_erasing_regions(typing_env, ty::Unnormalized::new(t))
+        .map_err(|_| format!("unnormalizable fn pointer type: {t:?}"))?;
+    if norm.has_non_region_param()
+        || norm.has_aliases()
+        || norm.has_non_region_infer()
+        || norm.has_placeholders()
+        || norm.has_escaping_bound_vars()
+    {
+        return Err(format!("non-concrete fn pointer type is unsupported: {t:?}"));
+    }
+    if !matches!(norm.kind(), ty::FnPtr(..)) {
+        return Err(format!("normalized fn pointer type changed kind: {norm:?}"));
+    }
+    let layout = tcx
+        .layout_of(typing_env.as_query_input(norm))
+        .map_err(|err| format!("failed to compute fn pointer layout for {t:?}: {err}"))?;
+    let dl = tcx.data_layout();
+    let non_null_u64 = matches!(
+        layout.backend_repr,
+        BackendRepr::Scalar(scalar)
+            if scalar.size(dl).bytes() == 8
+                && scalar.valid_range(dl).start == 1
+                && scalar.valid_range(dl).end == u128::from(u64::MAX)
+    );
+    if layout.is_unsized()
+        || layout.is_uninhabited()
+        || layout.size.bytes() != 8
+        || layout.align.abi.bytes() != 8
+        || !non_null_u64
+    {
+        return Err(format!(
+            "fn pointer layout (size {}, align {}, repr {:?}) disagrees with modeled \
+             non-null 64-bit scalar: {t:?}",
+            layout.size.bytes(),
+            layout.align.abi.bytes(),
+            layout.backend_repr,
+        ));
+    }
+    Ok(ir::Ty::FnPtr {
+        id: fn_ptr_id(tcx, norm),
+    })
+}
+
+/// Whether `t` contains a runtime reference or raw pointer value, skipping
+/// inside `ty::FnDef` and `ty::FnPtr` signatures/arguments because a function
+/// item or function pointer value does not store any reference or raw pointer
+/// in memory.
+fn contains_value_ptr_or_ref(t: ty::Ty<'_>) -> bool {
+    let mut walk = t.walk();
+    while let Some(arg) = walk.next() {
+        if let Some(inner) = arg.as_type() {
+            match inner.kind() {
+                ty::FnDef(..) | ty::FnPtr(..) => {
+                    walk.skip_current_subtree();
+                }
+                ty::Ref(..) | ty::RawPtr(..) => return true,
+                _ => {}
+            }
+        }
+    }
+    false
 }
 
 /// Validate a zero-variant uninhabited enum (`core::convert::Infallible` or a
@@ -504,6 +644,8 @@ pub(super) fn ty_in<'tcx>(
         }
         ty::Uint(_) | ty::Int(_) => Ok(ir::Ty::Int(int_ty(t)?)),
         ty::Float(_) => float_ty(tcx, t),
+        ty::FnDef(..) => fn_def_ty(tcx, t),
+        ty::FnPtr(..) => fn_ptr_ty(tcx, t),
         // `core::cmp::Ordering` ("a lang item only so that `BinOp::Cmp` in MIR
         // can return it") maps to `Trusted.MirAst.MirTy.ordering` before the
         // crate-local fieldless enum arm (`capture.rs` refuses crate-local
@@ -1292,12 +1434,7 @@ pub(super) fn adt_enum_ty<'tcx>(
             // pass this shallow walk and are then rejected fail-closed by
             // [`StructTy::try_new_variant`] / [`Ty::is_owned_data`] /
             // [`Ty::is_ref_enum_field_v2`].
-            let no_ptr = |t: ty::Ty<'tcx>| {
-                !t.walk().any(|arg| {
-                    arg.as_type()
-                        .is_some_and(|inner| matches!(inner.kind(), ty::Ref(..) | ty::RawPtr(..)))
-                })
-            };
+            let no_ptr = |t: ty::Ty<'tcx>| !contains_value_ptr_or_ref(t);
             let shared_ref_field = matches!(
                 field_raw.kind(),
                 ty::Ref(_, pointee, Mutability::Not) if no_ptr(*pointee)
@@ -1561,12 +1698,7 @@ pub(super) fn struct_ty_with_args<'tcx>(
         // Crate-local structs admit borrowed references and raw pointers
         // checked by `ir::StructTy::try_new_ptr_or_ref` and
         // `is_supported_v2_local`.
-        if is_synthetic
-            && field_raw.walk().any(|arg| {
-                arg.as_type()
-                    .is_some_and(|inner| matches!(inner.kind(), ty::Ref(..) | ty::RawPtr(..)))
-            })
-        {
+        if is_synthetic && contains_value_ptr_or_ref(field_raw) {
             return Err(format!(
                 "struct field {index:?} of type {field_raw:?} contains a reference or raw \
                  pointer, which is outside the Profile v2 data fragment: {t:?}"

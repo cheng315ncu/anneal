@@ -43,7 +43,7 @@ and governed by
 
 | Category | Lean `Trusted.MirAst` Type | Rust Capture IR Enum | Lean Constructors | Rust Variants | Matched | Lean-Only | Capture-Only |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| MIR Types | [`MirTy`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`Ty`](../../trusted/rustc-capture/src/ir/types.rs) | 26 | 26 | 25 | 1 | 1 |
+| MIR Types | [`MirTy`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`Ty`](../../trusted/rustc-capture/src/ir/types.rs) | 28 | 28 | 27 | 1 | 1 |
 | Integer Widths | [`IntWidth`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`IntWidth`](../../trusted/rustc-capture/src/ir/types.rs) | 6 | 6 | 6 | 0 | 0 |
 | Float Widths | [`FloatWidth`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`FloatWidth`](../../trusted/rustc-capture/src/ir/types.rs) | 2 | 2 | 2 | 0 | 0 |
 | Enum Tag Representations | [`EnumTagRepr`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`EnumTagRepr`](../../trusted/rustc-capture/src/ir/types.rs) | 2 | 2 | 2 | 0 | 0 |
@@ -63,15 +63,15 @@ and governed by
 | Core Call Operations | [`CoreCallOp`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`CoreCallOp`](../../trusted/rustc-capture/src/ir/terminators.rs) | 87 | 87 | 87 | 0 | 0 |
 | Sysroot Numeric Call Kinds | [`SysrootNumKind`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`SysrootNumKind`](../../trusted/rustc-capture/src/ir/terminators.rs) | 6 | 6 | 6 | 0 | 0 |
 | Call Dispatch Modes | [`CallVia`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`CallVia`](../../trusted/rustc-capture/src/ir/terminators.rs) | 3 | 3 | 3 | 0 | 0 |
-| **Total** | | | **238** | **236** | **230** | **8** | **6** |
+| **Total** | | | **240** | **238** | **232** | **8** | **6** |
 
 ## Types and Layouts
 
 ### MIR Types
 
-- Lean (26):
+- Lean (28):
   [`MirTy`](../../trusted/lean/Trusted/MirAst/Types.lean)
-- Rust capture IR (26):
+- Rust capture IR (28):
   [`Ty`](../../trusted/rustc-capture/src/ir/types.rs)
 
 | Lean Constructor | Rust IR Variant | Status |
@@ -101,6 +101,8 @@ and governed by
 | `adtEnum` | `AdtEnum` | Captured & Modeled |
 | `nonZero` | `NonZero` | Captured & Modeled |
 | `float` | `Float` | Captured & Modeled |
+| `fnDef` | `FnDef` | Captured & Modeled |
+| `fnPtr` | `FnPtr` | Captured & Modeled |
 | `unsupported` | — | Fail-Closed Sentinel |
 | — | `OverflowPair` | Capture-Only / Lowered |
 

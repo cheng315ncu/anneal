@@ -230,6 +230,9 @@ mutual
     | .nonZero w s => insertTy (.nonZero w s) acc
     -- `f32`/`f64` are Profile v2 only, likewise interned alone.
     | .float w => insertTy (.float w) acc
+    -- `FnDef`/`FnPtr` are Profile v2 only, likewise interned alone.
+    | .fnDef id => insertTy (.fnDef id) acc
+    | .fnPtr id => insertTy (.fnPtr id) acc
 
   /-- Intern a list of `MirTy` descriptors left-to-right. -/
   noncomputable def collectTyList (acc : List MirTy) : List MirTy → List MirTy

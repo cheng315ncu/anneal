@@ -420,10 +420,14 @@ matching `projectValFieldV2`. -/
       match decodeValV2 profileV2TargetEndian (.adtEnum l vs) [] with
       | .ok (some v) => some v
       | .ok none | .error _ => none
+    | .fnDef id =>
+      match evalConstLitV2 (.fnDef id) .zeroSized with
+      | .ok v => some v
+      | .error _ => none
     | .bool | .int _ _ | .unit | .never | .char | .str | .ordering
     | .enum _ | .tuple _ | .ref _ _ | .rawPtr _ _ | .slice _ | .array _ _
     | .vec _ | .box _ | .rangeTo _ | .rangeFrom _ | .range _ | .option _
-    | .recAdt _ _ | .recSelf _ | .nonZero _ _ | .float _ | .unsupported =>
+    | .recAdt _ _ | .recSelf _ | .nonZero _ _ | .float _ | .fnPtr _ | .unsupported =>
       match evalConstLit c.ty .zeroSized with
       | .ok v => some v
       | .error _ => none

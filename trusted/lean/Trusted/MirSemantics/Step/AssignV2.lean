@@ -544,10 +544,11 @@ inductive TupleCopyPayloadV2 where
 mutual
   /-- Classify `ty` into its `CopyReprV2` representation class. -/
   noncomputable def copyReprOfTyV2 : MirTy → CopyReprV2
-    | .unit | .never => .zst 0
+    | .unit | .never | .fnDef _ => .zst 0
     | .bool | .ordering => .scalar 0
     | .int w _ | .nonZero w _ => .scalar (intLayout w).alignLog2
     | .float w => .scalar (intLayout w.bitsWidth).alignLog2
+    | .fnPtr _ => .scalar 3
     | .char => .scalar 2
     | .enum ety =>
       if !enumAdmitted ety then

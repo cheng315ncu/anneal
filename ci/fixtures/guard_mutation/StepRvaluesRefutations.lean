@@ -1176,4 +1176,19 @@ theorem refute_tb_address_of_ref_valid :
       .error .undefined :=
   rfl
 
+/-- Guard `step_v2_bits_transmute_fnptr_width`: `CastKind::Transmute` between
+an integer and `MirTy.fnPtr` admits only 64-bit integers (`i64`/`u64`/`isize`/
+`usize`), faults `.undefined` when transmuting `0` into `MirTy.fnPtr`, and
+preserves non-zero 64-bit bit patterns exactly. -/
+theorem refute_step_v2_bits_transmute_fnptr_width :
+    isBitsTransmutePairV2 (.int .i32 false) (.fnPtr 7) = false ∧
+    isBitsTransmutePairV2 (.int .isize false) (.fnPtr 7) = true ∧
+    evalBitsTransmuteV2 (.int .isize false)
+        (.scalar ⟨.isize, false, BitVec.ofNat 128 0⟩) (.fnPtr 7) =
+      .error .undefined ∧
+    evalBitsTransmuteV2 (.int .isize false)
+        (.scalar ⟨.isize, false, BitVec.ofNat 128 0x1000⟩) (.fnPtr 7) =
+      .ok (.scalar ⟨.isize, false, BitVec.ofNat 128 0x1000⟩) :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
 end GuardMutation

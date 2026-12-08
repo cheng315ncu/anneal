@@ -44,7 +44,7 @@ namespace V2Memory.Internal
   | .rawPtr _ _ | .ref _ _ | .slice _ | .rangeTo _ | .rangeFrom _
   | .range _ | .option _ | .tuple _ | .array _ _ | .vec _ | .box _
   | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .adtEnum _ _ | .nonZero _ _ | .float _
-  | .unsupported => false
+  | .fnDef _ | .fnPtr _ | .unsupported => false
 
 @[expose] noncomputable def isStrTy : MirTy → Bool
   | .str => true
@@ -52,7 +52,7 @@ namespace V2Memory.Internal
   | .rawPtr _ _ | .ref _ _ | .slice _ | .rangeTo _ | .rangeFrom _
   | .range _ | .option _ | .tuple _ | .array _ _ | .vec _ | .box _
   | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .adtEnum _ _ | .nonZero _ _ | .float _
-  | .unsupported => false
+  | .fnDef _ | .fnPtr _ | .unsupported => false
 
 @[expose] noncomputable def isSharedIntRef : MirTy → Bool
   | .ref .shared pt => v2IsIntMirTy pt
@@ -61,7 +61,7 @@ namespace V2Memory.Internal
   | .enum _ | .rawPtr _ _ | .slice _ | .rangeTo _ | .rangeFrom _
   | .range _ | .option _ | .tuple _ | .array _ _ | .vec _ | .box _
   | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .adtEnum _ _ | .nonZero _ _ | .float _
-  | .unsupported => false
+  | .fnDef _ | .fnPtr _ | .unsupported => false
 
 @[expose] noncomputable def isSharedStrRef : MirTy → Bool
   | .ref .shared pt => isStrTy pt
@@ -70,7 +70,7 @@ namespace V2Memory.Internal
   | .enum _ | .rawPtr _ _ | .slice _ | .rangeTo _ | .rangeFrom _
   | .range _ | .option _ | .tuple _ | .array _ _ | .vec _ | .box _
   | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .adtEnum _ _ | .nonZero _ _ | .float _
-  | .unsupported => false
+  | .fnDef _ | .fnPtr _ | .unsupported => false
 
 @[expose] noncomputable def isRefOrStrTy : MirTy → Bool
   | .ref _ _ => true
@@ -79,7 +79,7 @@ namespace V2Memory.Internal
   | .rawPtr _ _ | .slice _ | .rangeTo _ | .rangeFrom _ | .range _
   | .option _ | .tuple _ | .array _ _ | .vec _ | .box _ | .struct_ _ _
   | .recAdt _ _ | .recSelf _ | .adtEnum _ _
-  | .nonZero _ _ | .float _ | .unsupported => false
+  | .nonZero _ _ | .float _ | .fnDef _ | .fnPtr _ | .unsupported => false
 
 @[expose] noncomputable def isSliceTy : MirTy → Bool
   | .slice _ => true
@@ -87,7 +87,7 @@ namespace V2Memory.Internal
   | .enum _ | .rawPtr _ _ | .ref _ _ | .rangeTo _ | .rangeFrom _
   | .range _ | .option _ | .tuple _ | .array _ _ | .vec _ | .box _
   | .struct_ _ _ | .recAdt _ _ | .recSelf _ | .adtEnum _ _ | .nonZero _ _ | .float _
-  | .unsupported => false
+  | .fnDef _ | .fnPtr _ | .unsupported => false
 
 @[expose] noncomputable def isPtrOrSliceVal : Val → Bool
   | .ptr _ => true

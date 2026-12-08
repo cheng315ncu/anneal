@@ -191,6 +191,11 @@ noncomputable abbrev layoutOfPtrOrRangeV2 : MirTy → Option LayoutData
   -- the capture adapter checks both against `tcx.layout_of` for every float
   -- type it admits.
   | .float w => some (intLayout w.bitsWidth)
+  -- Every function-item type (`TyKind::FnDef`) is a 1-aligned ZST; every
+  -- function-pointer type (`TyKind::FnPtr`) has pointer size and alignment
+  -- (`usize`, `⟨8, 3⟩` on 64-bit targets).
+  | .fnDef _ => some ⟨0, 0⟩
+  | .fnPtr _ => some (intLayout .isize)
   | _ => none
 
 /-- Exclusive upper bound on the size of a Profile v2 struct layout on 64-bit

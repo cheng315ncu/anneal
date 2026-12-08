@@ -236,6 +236,8 @@ fn ty_at(tys: &TyDefs, t: &Ty, indent: usize) -> String {
             "(Trusted.MirAst.MirTy.float Trusted.MirAst.FloatWidth.{})",
             width.lean_name()
         ),
+        Ty::FnDef { id } => format!("(Trusted.MirAst.MirTy.fnDef {id})"),
+        Ty::FnPtr { id } => format!("(Trusted.MirAst.MirTy.fnPtr {id})"),
         Ty::OverflowPair(ity) => format!(
             "(Trusted.MirAst.MirTy.tuple [(Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.{} {}), Trusted.MirAst.MirTy.bool])",
             ity.width.lean_name(),

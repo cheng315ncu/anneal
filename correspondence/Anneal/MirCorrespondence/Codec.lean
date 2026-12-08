@@ -216,6 +216,8 @@ mutual
     | float w =>
       change FloatWidth.beq w w = true
       cases w <;> rfl
+    | fnDef i => exact Nat.beq_refl i
+    | fnPtr i => exact Nat.beq_refl i
     | unsupported => rfl
 
   theorem MirTy.beqList_refl
@@ -368,6 +370,18 @@ mutual
       | float w₂ =>
         change FloatWidth.beq w₁ w₂ = true at h
         cases w₁ <;> cases w₂ <;> first | rfl | cases h
+      | _ => cases h
+    | fnDef i₁ =>
+      cases b with
+      | fnDef i₂ =>
+        change Nat.beq i₁ i₂ = true at h
+        rw [Nat.eq_of_beq_eq_true h]
+      | _ => cases h
+    | fnPtr i₁ =>
+      cases b with
+      | fnPtr i₂ =>
+        change Nat.beq i₁ i₂ = true at h
+        rw [Nat.eq_of_beq_eq_true h]
       | _ => cases h
     | unsupported => cases b <;> first | rfl | cases h
 
@@ -832,6 +846,14 @@ mutual
     | float w =>
       dsimp only [collectTy]
       exact ⟨subTable_insertTy (.float w) acc,
+        fun _ h_sub => getElem?_lookupTyId_of_subTable h_sub⟩
+    | fnDef id =>
+      dsimp only [collectTy]
+      exact ⟨subTable_insertTy (.fnDef id) acc,
+        fun _ h_sub => getElem?_lookupTyId_of_subTable h_sub⟩
+    | fnPtr id =>
+      dsimp only [collectTy]
+      exact ⟨subTable_insertTy (.fnPtr id) acc,
         fun _ h_sub => getElem?_lookupTyId_of_subTable h_sub⟩
 
   theorem collectTyList_spec (acc : List MirTy) (tys : List MirTy) :
@@ -1427,6 +1449,12 @@ mutual
     | float w =>
       dsimp only [collectTy]
       exact typesAreCanonical_insertTy (.float w) acc h
+    | fnDef id =>
+      dsimp only [collectTy]
+      exact typesAreCanonical_insertTy (.fnDef id) acc h
+    | fnPtr id =>
+      dsimp only [collectTy]
+      exact typesAreCanonical_insertTy (.fnPtr id) acc h
 
   theorem collectTyList_canonical (acc : List MirTy) (tys : List MirTy)
       (h : typesAreCanonical acc = true) :

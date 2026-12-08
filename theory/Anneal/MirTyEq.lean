@@ -226,7 +226,7 @@ mutual
   `mirTyEqExact fuel a b` are exact whenever `mirTyDepth a ≤ fuel`. -/
   noncomputable def mirTyDepth : MirTy → Nat
     | .bool | .int _ _ | .nonZero _ _ | .float _ | .unit | .never | .char | .ordering
-    | .enum _ | .str | .recSelf _ | .unsupported => 1
+    | .enum _ | .str | .recSelf _ | .fnDef _ | .fnPtr _ | .unsupported => 1
     | .tuple fs => mirTyListDepth fs + 1
     | .ref _ p | .rawPtr _ p | .slice p | .array p _ | .vec p | .box p
     | .rangeTo p | .rangeFrom p | .range p | .option p
@@ -365,6 +365,8 @@ def mirTyBeqStep (ih : MirTy → MirTy → Bool) (a b : MirTy) : Bool :=
   | .recSelf i₁, .recSelf i₂ => Nat.beq i₁ i₂
   | .adtEnum l₁ vs₁, .adtEnum l₂ vs₂ =>
     adtEnumLayoutBeq l₁ l₂ && mirTyListBeqWith ih vs₁ vs₂
+  | .fnDef i₁, .fnDef i₂ => Nat.beq i₁ i₂
+  | .fnPtr i₁, .fnPtr i₂ => Nat.beq i₁ i₂
   | .unsupported, .unsupported => true
   | _, _ => false
 
@@ -399,6 +401,8 @@ def mirTyEqExactZero (a b : MirTy) : Option Bool :=
   | .enum e₁, .enum e₂ => some (enumTyBeq e₁ e₂)
   | .str, .str => some true
   | .recSelf i₁, .recSelf i₂ => some (Nat.beq i₁ i₂)
+  | .fnDef i₁, .fnDef i₂ => some (Nat.beq i₁ i₂)
+  | .fnPtr i₁, .fnPtr i₂ => some (Nat.beq i₁ i₂)
   | .unsupported, .unsupported => some true
   | .tuple _, .tuple _
   | .ref _ _, .ref _ _
@@ -453,6 +457,8 @@ def mirTyEqExactStep (ih : MirTy → MirTy → Option Bool) (a b : MirTy) :
   | .adtEnum l₁ vs₁, .adtEnum l₂ vs₂ =>
     if adtEnumLayoutBeq l₁ l₂ then mirTyListEqExactWith ih vs₁ vs₂
     else some false
+  | .fnDef i₁, .fnDef i₂ => some (Nat.beq i₁ i₂)
+  | .fnPtr i₁, .fnPtr i₂ => some (Nat.beq i₁ i₂)
   | .unsupported, .unsupported => some true
   | _, _ => some false
 
@@ -696,6 +702,8 @@ def sampleTys : List MirTy :=
       [.struct_ sampleLayout [.int .i32 false, .int .i32 false]],
     .nonZero .i32 false,
     .float .f32,
+    .fnDef 19,
+    .fnPtr 23,
     .unsupported ]
 
 /-- Check pairwise diagonal equality across `tys` under both `mirTyBeqAt` and
@@ -711,7 +719,7 @@ def checkPairwiseMatrix (fuel : Nat) (tys : List MirTy) : Bool :=
         | none => false
       b1 && b2))
 
-/-- All `26 × 26` constructor pairs in `sampleTys` agree under both
+/-- All `28 × 28` constructor pairs in `sampleTys` agree under both
 `mirTyBeqAt 4` and `mirTyEqExact 4` by kernel reduction (`rfl`). -/
 theorem canary_sampleTys_pairwise_parity :
     checkPairwiseMatrix 4 sampleTys = true := rfl

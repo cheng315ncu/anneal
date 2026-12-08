@@ -501,9 +501,25 @@ Constructor correspondence:
   every bit pattern is a valid value and copies, moves, memory accesses, and
   constants are exact. No operation interprets the bits: arithmetic,
   comparisons, and casts on floats fail closed.
+- `.fnDef id` corresponds to a concrete zero-sized function-item type
+  `TyKind::FnDef(def, args)` (Profile v2), keyed by its nominal `id`
+  (derived from its canonical definition path and concrete region-erased
+  generic arguments). It has size `0`, alignment `1`, and a single
+  inhabited zero-sized value (`Val.unit`); direct calls to `FnDef` resolve
+  statically, while function-pointer coercions (`ReifyFnPointer`) and
+  closure/trait-call shims stay fail-closed.
+- `.fnPtr id` corresponds to a concrete function-pointer type
+  `TyKind::FnPtr(sig_tys, hdr)` (Profile v2), keyed by its nominal `id`
+  (derived from its canonical region-erased signature and header). It has
+  pointer size and alignment (`8` bytes, alignment `8` on 64-bit targets)
+  and represents an opaque non-null address (`Val.scalar` of unsigned
+  `isize` width with `bits ≠ 0`); a null (`0`) bit pattern is immediate UB,
+  matching `rustc`'s `1..=usize::MAX` scalar validity range and enabling
+  `Option<fn(...)>` null-pointer niche encoding. Indirect function-pointer
+  calls stay fail-closed.
 - `.unsupported` represents all other `TyKind` variants (`f16`, `f128`,
-  other `Adt`, `Foreign`, `Pat`, `FnDef`,
-  `FnPtr`, `Dynamic`, `Closure`, `CoroutineClosure`, `Coroutine`, etc.), causing
+  other `Adt`, `Foreign`, `Pat`,
+  `Dynamic`, `Closure`, `CoroutineClosure`, `Coroutine`, etc.), causing
   $M_{\text{anneal}}$ to fail closed with `FaultKind.unsupported`. -/
 inductive MirTy where
   | bool
@@ -531,6 +547,8 @@ inductive MirTy where
   | adtEnum (layout : AdtEnumLayout) (variants : List MirTy)
   | nonZero (width : IntWidth) (signed : Bool)
   | float (width : FloatWidth)
+  | fnDef (id : Nat)
+  | fnPtr (id : Nat)
   | unsupported
 
 /-- Return `true` when `ty` is an unsized dynamically-sized MIR type
@@ -634,6 +652,8 @@ mutual
       AdtEnumLayout.beq l₁ l₂ && MirTy.beqList vs₁ vs₂
     | .nonZero w₁ s₁, .nonZero w₂ s₂ => IntWidth.beq w₁ w₂ && (s₁ == s₂)
     | .float w₁, .float w₂ => FloatWidth.beq w₁ w₂
+    | .fnDef i₁, .fnDef i₂ => Nat.beq i₁ i₂
+    | .fnPtr i₁, .fnPtr i₂ => Nat.beq i₁ i₂
     | .unsupported, .unsupported => true
     | _, _ => false
 

@@ -460,7 +460,12 @@ impl<'tcx> TyClassifier<'_, 'tcx> {
                 }
             }
             ty::Adt(adt, args) => self.check_adt(t, adt, args, ctx, in_handle, next),
-            ty::FnDef(..) | ty::FnPtr(..) | ty::Closure(..) | ty::CoroutineClosure(..) => {
+            ty::FnDef(..) | ty::FnPtr(..) => {
+                if t.has_non_region_param() || t.has_aliases() {
+                    blk(self.rec, "ty_param_const_generic");
+                }
+            }
+            ty::Closure(..) | ty::CoroutineClosure(..) => {
                 blk(self.rec, "ty_closure_or_fnptr");
             }
             ty::Coroutine(..) | ty::CoroutineWitness(..) => blk(self.rec, "ty_coroutine_witness"),
@@ -521,13 +526,16 @@ impl<'tcx> TyClassifier<'_, 'tcx> {
                     let ok = match ctx {
                         TyCtx::Local => match *inner.kind() {
                             ty::Ref(_, ipt, _) => !matches!(ipt.kind(), ty::Ref(..)),
-                            ty::RawPtr(..) => true,
+                            ty::RawPtr(..) | ty::FnDef(..) | ty::FnPtr(..) => true,
                             _ => is_scalar_opt_payload(inner),
                         },
                         TyCtx::Ref { .. } | TyCtx::RawPtr | TyCtx::SliceElem { .. } => {
                             is_scalar_opt_payload(inner)
+                                || matches!(inner.kind(), ty::FnDef(..) | ty::FnPtr(..))
                         }
-                        TyCtx::Owned | TyCtx::Data => false,
+                        TyCtx::Owned | TyCtx::Data => {
+                            matches!(inner.kind(), ty::FnDef(..) | ty::FnPtr(..))
+                        }
                     };
                     if !ok {
                         let ref_in = matches!(inner.kind(), ty::Ref(..)) && ctx == TyCtx::Local;
@@ -612,10 +620,18 @@ impl<'tcx> TyClassifier<'_, 'tcx> {
                 .tcx
                 .try_normalize_erasing_regions(mono, raw)
                 .unwrap_or_else(|_| raw.skip_norm_wip());
-            if fty.walk().any(|a| {
-                a.as_type().is_some_and(|i| matches!(i.kind(), ty::Ref(..) | ty::RawPtr(..)))
-            }) {
-                blk(self.rec, B_STRUCT);
+            let mut walk = fty.walk();
+            while let Some(a) = walk.next() {
+                if let Some(i) = a.as_type() {
+                    match i.kind() {
+                        ty::FnDef(..) | ty::FnPtr(..) => walk.skip_current_subtree(),
+                        ty::Ref(..) | ty::RawPtr(..) => {
+                            blk(self.rec, B_STRUCT);
+                            break;
+                        }
+                        _ => {}
+                    }
+                }
             }
             self.check(fty, fctx, false, next);
         }

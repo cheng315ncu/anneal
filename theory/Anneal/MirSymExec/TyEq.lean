@@ -89,95 +89,150 @@ private theorem mirTyListEqExact_eq
       | true =>
         exact mirTyListEqExact_eq elemEq hElem xs ys r h
 
-/-- Kernel-reducible structural equality on `MirTy` via `@Nat.rec` returning
-`none` only if `.tuple`, `.ref`, or `.rawPtr` nesting exceeds `fuel`. -/
-@[expose] noncomputable def mirTyEqExact (fuel : Nat) (a b : MirTy) : Option Bool :=
-  @Nat.rec (fun _ => MirTy → MirTy → Option Bool)
-    (fun x y =>
-      match x, y with
-      | .bool, .bool => some true
-      | .int w1 s1, .int w2 s2 =>
-        some (intWidthBeqComp w1 w2 && boolBeqComp s1 s2)
-      | .unit, .unit => some true
-      | .never, .never => some true
-      | .char, .char => some true
-      | .ordering, .ordering => some true
-      | .enum e1, .enum e2 => some (enumTyBeqComp e1 e2)
-      | .unsupported, .unsupported => some true
-      | .tuple _, .tuple _ => none
-      | .ref _ _, .ref _ _ => none
-      | .rawPtr _ _, .rawPtr _ _ => none
-      | .slice _, .slice _ => none
-      | .str, .str => some true
-      | .array _ _, .array _ _ => none
-      | .rangeTo _, .rangeTo _ => none
-      | .rangeFrom _, .rangeFrom _ => none
-      | .range _, .range _ => none
-      | .option _, .option _ => none
-      | .vec _, .vec _ => none
-      | .box _, .box _ => none
-      | .struct_ _ _, .struct_ _ _ => none
-      | .recAdt _ _, .recAdt _ _ => none
-      | .adtEnum _ _, .adtEnum _ _ => none
-      | .nonZero _ _, .nonZero _ _ => none
-      | .float _, .float _ => none
-      | .recSelf i1, .recSelf i2 => some (Nat.beq i1 i2)
-      | _, _ => some false)
-    (fun _ ih x y =>
-      match x, y with
-      | .bool, .bool => some true
-      | .int w1 s1, .int w2 s2 =>
-        some (intWidthBeqComp w1 w2 && boolBeqComp s1 s2)
-      | .unit, .unit => some true
-      | .never, .never => some true
-      | .char, .char => some true
-      | .ordering, .ordering => some true
-      | .enum e1, .enum e2 => some (enumTyBeqComp e1 e2)
-      | .tuple fs1, .tuple fs2 => mirTyListEqExact ih fs1 fs2
-      | .ref m1 p1, .ref m2 p2 =>
+/-- Exhaustive constructor tag for `MirTy` (`0` `_sparseCasesOn`). -/
+@[expose] noncomputable def mirTyTag : MirTy → Nat
+  | .bool => 0
+  | .int _ _ => 1
+  | .unit => 2
+  | .never => 3
+  | .char => 4
+  | .ordering => 5
+  | .enum _ => 6
+  | .tuple _ => 7
+  | .ref _ _ => 8
+  | .rawPtr _ _ => 9
+  | .slice _ => 10
+  | .str => 11
+  | .array _ _ => 12
+  | .rangeTo _ => 13
+  | .rangeFrom _ => 14
+  | .range _ => 15
+  | .option _ => 16
+  | .vec _ => 17
+  | .box _ => 18
+  | .struct_ _ _ => 19
+  | .recAdt _ _ => 20
+  | .adtEnum _ _ => 21
+  | .nonZero _ _ => 22
+  | .float _ => 23
+  | .fnDef _ => 24
+  | .fnPtr _ => 25
+  | .recSelf _ => 26
+  | .unsupported => 27
+
+/-- One step of kernel-reducible structural equality on `MirTy`, parameterized
+by the recursive element comparator `ih`. Rejecting distinct constructor tags
+first via `mirTyTag` avoids generating `_sparseCasesOn` splitters for the
+nullary and unmodeled constructors. -/
+@[expose] noncomputable def mirTyEqExactStep
+    (ih : MirTy → MirTy → Option Bool) (x y : MirTy) : Option Bool :=
+  match Nat.beq (mirTyTag x) (mirTyTag y) with
+  | false => some false
+  | true =>
+    match x with
+    | .bool | .unit | .never | .char | .ordering | .str | .unsupported =>
+      some true
+    | .array _ _ | .adtEnum _ _ | .nonZero _ _ | .float _ =>
+      none
+    | .int w1 s1 =>
+      match y with
+      | .int w2 s2 => some (intWidthBeqComp w1 w2 && boolBeqComp s1 s2)
+      | _ => some false
+    | .enum e1 =>
+      match y with
+      | .enum e2 => some (enumTyBeqComp e1 e2)
+      | _ => some false
+    | .tuple fs1 =>
+      match y with
+      | .tuple fs2 => mirTyListEqExact ih fs1 fs2
+      | _ => some false
+    | .ref m1 p1 =>
+      match y with
+      | .ref m2 p2 =>
         if mutabilityBeqComp m1 m2 then ih p1 p2 else some false
-      | .rawPtr m1 p1, .rawPtr m2 p2 =>
+      | _ => some false
+    | .rawPtr m1 p1 =>
+      match y with
+      | .rawPtr m2 p2 =>
         if mutabilityBeqComp m1 m2 then ih p1 p2 else some false
-      | .slice e1, .slice e2 => ih e1 e2
-      | .str, .str => some true
-      | .array _ _, .array _ _ => none
-      | .rangeTo e1, .rangeTo e2 => ih e1 e2
-      | .rangeFrom e1, .rangeFrom e2 => ih e1 e2
-      | .range e1, .range e2 => ih e1 e2
-      | .option e1, .option e2 => ih e1 e2
-      | .vec e1, .vec e2 => ih e1 e2
-      | .box e1, .box e2 => ih e1 e2
-      | .struct_ l1 fs1, .struct_ l2 fs2 =>
+      | _ => some false
+    | .slice e1 =>
+      match y with
+      | .slice e2 => ih e1 e2
+      | _ => some false
+    | .rangeTo e1 =>
+      match y with
+      | .rangeTo e2 => ih e1 e2
+      | _ => some false
+    | .rangeFrom e1 =>
+      match y with
+      | .rangeFrom e2 => ih e1 e2
+      | _ => some false
+    | .range e1 =>
+      match y with
+      | .range e2 => ih e1 e2
+      | _ => some false
+    | .option e1 =>
+      match y with
+      | .option e2 => ih e1 e2
+      | _ => some false
+    | .vec e1 =>
+      match y with
+      | .vec e2 => ih e1 e2
+      | _ => some false
+    | .box e1 =>
+      match y with
+      | .box e2 => ih e1 e2
+      | _ => some false
+    | .struct_ l1 fs1 =>
+      match y with
+      | .struct_ l2 fs2 =>
         if structLayoutBeqComp l1 l2 then mirTyListEqExact ih fs1 fs2
         else some false
-      | .recAdt i1 d1, .recAdt i2 d2 =>
-        if Nat.beq i1 i2 then ih d1 d2 else some false
-      | .adtEnum _ _, .adtEnum _ _ => none
-      | .nonZero _ _, .nonZero _ _ => none
-      | .float _, .float _ => none
-      | .recSelf i1, .recSelf i2 => some (Nat.beq i1 i2)
-      | .unsupported, .unsupported => some true
-      | _, _ => some false)
-    fuel a b
+      | _ => some false
+    | .recAdt i1 d1 =>
+      match y with
+      | .recAdt i2 d2 => if Nat.beq i1 i2 then ih d1 d2 else some false
+      | _ => some false
+    | .fnDef i1 =>
+      match y with
+      | .fnDef i2 => some (Nat.beq i1 i2)
+      | _ => some false
+    | .fnPtr i1 =>
+      match y with
+      | .fnPtr i2 => some (Nat.beq i1 i2)
+      | _ => some false
+    | .recSelf i1 =>
+      match y with
+      | .recSelf i2 => some (Nat.beq i1 i2)
+      | _ => some false
 
-/-- Unconditional soundness of `mirTyEqExact` against `MirTy.beq`. -/
-theorem mirTyEqExact_eq :
-    ∀ (fuel : Nat) (a b : MirTy) (r : Bool),
-      mirTyEqExact fuel a b = some r → r = MirTy.beq a b
-  | 0, a, b, r, h => by
-    cases a <;> cases b <;>
-      first
-        | (cases h; rfl)
-        | (change some _ = some r at h; cases h;
-           dsimp only [MirTy.beq];
-           first
-             | (rw [intWidthBeqComp_eq, boolBeqComp_eq])
-             | (rw [enumTyBeqComp_eq]))
-        | (change none = some r at h; cases h)
-  | fuel + 1, a, b, r, h => by
+private theorem mirTyEqExactStep_eq
+    (ih : MirTy → MirTy → Option Bool)
+    (hIh : ∀ a b r, ih a b = some r → r = MirTy.beq a b)
+    (a b : MirTy) (r : Bool) (h : mirTyEqExactStep ih a b = some r) :
+    r = MirTy.beq a b := by
+  dsimp only [mirTyEqExactStep] at h
+  cases hTag : Nat.beq (mirTyTag a) (mirTyTag b) with
+  | false =>
+    rw [hTag] at h
+    dsimp only at h
+    cases h
+    cases hBeq : MirTy.beq a b with
+    | false => rfl
+    | true =>
+      have hEq := mirTy_beq_sound a b hBeq
+      subst hEq
+      rw [Nat.beq_refl] at hTag
+      cases hTag
+  | true =>
+    rw [hTag] at h
+    dsimp only at h
     cases a with
-    | bool | unit | never | char | ordering =>
-      cases b <;> first | (cases h; rfl) | (change none = some r at h; cases h)
+    | bool | unit | never | char | ordering | str | unsupported =>
+      cases b <;> first | (cases h; rfl) | cases hTag
+    | array _ _ | adtEnum _ _ | nonZero _ _ | float _ =>
+      cases h
     | int w1 s1 =>
       cases b with
       | int w2 s2 =>
@@ -193,68 +248,62 @@ theorem mirTyEqExact_eq :
     | tuple ps1 =>
       cases b with
       | tuple ps2 =>
-        exact mirTyListEqExact_eq (mirTyEqExact fuel) (mirTyEqExact_eq fuel)
-          ps1 ps2 r h
+        exact mirTyListEqExact_eq ih hIh ps1 ps2 r h
       | _ => cases h; rfl
     | ref m1 p1 =>
       cases b with
       | ref m2 p2 =>
-        change (if mutabilityBeqComp m1 m2 then mirTyEqExact fuel p1 p2
+        change (if mutabilityBeqComp m1 m2 then ih p1 p2
           else some false) = some r at h
         dsimp only [MirTy.beq]
         rw [← mutabilityBeqComp_eq m1 m2]
         cases hm : mutabilityBeqComp m1 m2 with
         | false => rw [hm] at h; cases h; rfl
-        | true => rw [hm] at h; exact mirTyEqExact_eq fuel p1 p2 r h
+        | true => rw [hm] at h; exact hIh p1 p2 r h
       | _ => cases h; rfl
     | rawPtr m1 p1 =>
       cases b with
       | rawPtr m2 p2 =>
-        change (if mutabilityBeqComp m1 m2 then mirTyEqExact fuel p1 p2
+        change (if mutabilityBeqComp m1 m2 then ih p1 p2
           else some false) = some r at h
         dsimp only [MirTy.beq]
         rw [← mutabilityBeqComp_eq m1 m2]
         cases hm : mutabilityBeqComp m1 m2 with
         | false => rw [hm] at h; cases h; rfl
-        | true => rw [hm] at h; exact mirTyEqExact_eq fuel p1 p2 r h
+        | true => rw [hm] at h; exact hIh p1 p2 r h
       | _ => cases h; rfl
     | slice e1 =>
       cases b with
-      | slice e2 => exact mirTyEqExact_eq fuel e1 e2 r h
+      | slice e2 => exact hIh e1 e2 r h
       | _ => cases h; rfl
-    | str =>
-      cases b <;> (cases h; rfl)
-    | array _ _ =>
-      cases b <;> first | (cases h; rfl) | (change none = some r at h; cases h)
     | rangeTo e1 =>
       cases b with
-      | rangeTo e2 => exact mirTyEqExact_eq fuel e1 e2 r h
+      | rangeTo e2 => exact hIh e1 e2 r h
       | _ => cases h; rfl
     | rangeFrom e1 =>
       cases b with
-      | rangeFrom e2 => exact mirTyEqExact_eq fuel e1 e2 r h
+      | rangeFrom e2 => exact hIh e1 e2 r h
       | _ => cases h; rfl
     | range e1 =>
       cases b with
-      | range e2 => exact mirTyEqExact_eq fuel e1 e2 r h
+      | range e2 => exact hIh e1 e2 r h
       | _ => cases h; rfl
     | option e1 =>
       cases b with
-      | option e2 => exact mirTyEqExact_eq fuel e1 e2 r h
+      | option e2 => exact hIh e1 e2 r h
       | _ => cases h; rfl
     | vec e1 =>
       cases b with
-      | vec e2 => exact mirTyEqExact_eq fuel e1 e2 r h
+      | vec e2 => exact hIh e1 e2 r h
       | _ => cases h; rfl
     | box e1 =>
       cases b with
-      | box e2 => exact mirTyEqExact_eq fuel e1 e2 r h
+      | box e2 => exact hIh e1 e2 r h
       | _ => cases h; rfl
     | struct_ l1 fs1 =>
       cases b with
       | struct_ l2 fs2 =>
-        change (if structLayoutBeqComp l1 l2 then
-          mirTyListEqExact (mirTyEqExact fuel) fs1 fs2
+        change (if structLayoutBeqComp l1 l2 then mirTyListEqExact ih fs1 fs2
           else some false) = some r at h
         dsimp only [MirTy.beq]
         rw [← structLayoutBeqComp_eq l1 l2]
@@ -262,25 +311,36 @@ theorem mirTyEqExact_eq :
         | false => rw [hl] at h; cases h; rfl
         | true =>
           rw [hl] at h
-          exact mirTyListEqExact_eq (mirTyEqExact fuel)
-            (mirTyEqExact_eq fuel) fs1 fs2 r h
+          exact mirTyListEqExact_eq ih hIh fs1 fs2 r h
       | _ => cases h; rfl
     | recAdt i1 d1 =>
       cases b with
       | recAdt i2 d2 =>
-        change (if Nat.beq i1 i2 then mirTyEqExact fuel d1 d2
-          else some false) = some r at h
+        change (if Nat.beq i1 i2 then ih d1 d2 else some false) = some r at h
         dsimp only [MirTy.beq]
         cases hi : Nat.beq i1 i2 with
         | false => rw [hi] at h; cases h; rfl
-        | true => rw [hi] at h; exact mirTyEqExact_eq fuel d1 d2 r h
+        | true => rw [hi] at h; exact hIh d1 d2 r h
       | _ => cases h; rfl
-    | adtEnum _ _ | nonZero _ _ | float _ =>
-      cases b <;> first | (cases h; rfl) | (change none = some r at h; cases h)
-    | recSelf i1 =>
+    | fnDef _ | fnPtr _ | recSelf _ =>
       cases b <;> (cases h; rfl)
-    | unsupported =>
-      cases b <;> (cases h; rfl)
+
+/-- Kernel-reducible structural equality on `MirTy` via `@Nat.rec` returning
+`none` only if `.tuple`, `.ref`, or `.rawPtr` nesting exceeds `fuel`. -/
+@[expose] noncomputable def mirTyEqExact (fuel : Nat) (a b : MirTy) : Option Bool :=
+  @Nat.rec (fun _ => MirTy → MirTy → Option Bool)
+    (mirTyEqExactStep (fun _ _ => none))
+    (fun _ ih => mirTyEqExactStep ih)
+    fuel a b
+
+/-- Unconditional soundness of `mirTyEqExact` against `MirTy.beq`. -/
+theorem mirTyEqExact_eq :
+    ∀ (fuel : Nat) (a b : MirTy) (r : Bool),
+      mirTyEqExact fuel a b = some r → r = MirTy.beq a b
+  | 0, a, b, r, h =>
+    mirTyEqExactStep_eq (fun _ _ => none) (fun _ _ _ hc => by cases hc) a b r h
+  | fuel + 1, a, b, r, h =>
+    mirTyEqExactStep_eq (mirTyEqExact fuel) (mirTyEqExact_eq fuel) a b r h
 
 /-- Kernel-reducible `checkVal` mirror returning `none` only if `ty`
 nesting exceeds `fuel`. -/

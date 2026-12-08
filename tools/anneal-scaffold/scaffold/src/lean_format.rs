@@ -90,6 +90,14 @@ pub(super) fn lean_ty(ty: &Value) -> Result<String, String> {
             Some(w @ ("f32" | "f64")) => format!("(MirTy.float FloatWidth.{w})"),
             _ => return Err("float has no valid width".into()),
         },
+        "fn_def" => format!(
+            "(MirTy.fnDef {})",
+            ty.get("id").and_then(Value::as_u64).ok_or("fn_def has no id")?
+        ),
+        "fn_ptr" => format!(
+            "(MirTy.fnPtr {})",
+            ty.get("id").and_then(Value::as_u64).ok_or("fn_ptr has no id")?
+        ),
         "overflow_pair" => format!(
             "(MirTy.tuple [(MirTy.int IntWidth.{} {}), MirTy.bool])",
             int_width(ty, "width")?,

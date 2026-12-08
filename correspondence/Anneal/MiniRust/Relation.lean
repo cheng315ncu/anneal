@@ -356,6 +356,18 @@ theorem mirTy_eq_of_beq : ∀ {a b : MirTy}, MirTy.beq a b = true → a = b
       dsimp only [MirTy.beq] at h
       cases w1 <;> cases w2 <;> first | rfl | cases h
     | _ => cases h
+  | .fnDef i1, b, h => by
+    cases b with
+    | fnDef i2 =>
+      dsimp only [MirTy.beq] at h
+      rw [Nat.eq_of_beq_eq_true h]
+    | _ => cases h
+  | .fnPtr i1, b, h => by
+    cases b with
+    | fnPtr i2 =>
+      dsimp only [MirTy.beq] at h
+      rw [Nat.eq_of_beq_eq_true h]
+    | _ => cases h
   | .unsupported, b, h => by cases b <;> first | rfl | cases h
 
 theorem mirTyList_eq_of_beq : ∀ {l1 l2 : List MirTy}, MirTy.beqList l1 l2 = true → l1 = l2
@@ -1901,7 +1913,7 @@ theorem mrDecode_replicate_uninit_none (ty : MirTy)
   | never => rfl
   | unit => cases hnonZst
   | vec _ | box _ | struct_ _ _ | recAdt _ _ | recSelf _ | adtEnum _ _
-  | nonZero _ _ | float _ => cases hty
+  | nonZero _ _ | float _ | fnDef _ | fnPtr _ => cases hty
   | enum ety =>
     dsimp only [isSupportedScalarOrUnitTy] at hty
     dsimp only [isInhabitedZstTy, isZstEnumTy] at hnonZst
@@ -2010,7 +2022,7 @@ theorem translateTy_validSize_and_alignPos (ty : MirTy)
       | _ => cases hty
   | ref _ _ | rawPtr _ _ | slice _ | str | array _ _ | range _ | rangeTo _ | rangeFrom _
   | option _ | vec _ | box _ | unsupported | struct_ _ _ | recAdt _ _
-  | recSelf _ | adtEnum _ _ | nonZero _ _ | float _ =>
+  | recSelf _ | adtEnum _ _ | nonZero _ _ | float _ | fnDef _ | fnPtr _ =>
     cases hty
 
 /-! ## State Relation (`StateRel`) and Memory Invariants -/
@@ -2496,7 +2508,7 @@ theorem liveUninitSlot_isImmediate (ty : MirTy) :
   | ref _ _ => exact ⟨none, rfl⟩
   | rawPtr _ _ | slice _ | str | array _ _ | range _ | rangeTo _ | rangeFrom _
   | option _ | vec _ | box _ | struct_ _ _ | recAdt _ _
-  | recSelf _ | adtEnum _ _ | nonZero _ _ | float _ => exact ⟨none, rfl⟩
+  | recSelf _ | adtEnum _ _ | nonZero _ _ | float _ | fnDef _ | fnPtr _ => exact ⟨none, rfl⟩
   | tuple _ => exact ⟨none, rfl⟩
   | unsupported => exact ⟨none, rfl⟩
 
@@ -2597,7 +2609,7 @@ theorem liveUninitSlot_slotRel (exact : Bool) (mem : MrMemory) (ty : MirTy)
       rfl, hlive, rfl, fun _ => rfl⟩
   | ref _ _ | rawPtr _ _ | slice _ | str | array _ _ | range _ | rangeTo _ | rangeFrom _
   | option _ | vec _ | box _ | unsupported | struct_ _ _ | recAdt _ _
-  | recSelf _ | adtEnum _ _ | nonZero _ _ | float _ =>
+  | recSelf _ | adtEnum _ _ | nonZero _ _ | float _ | fnDef _ | fnPtr _ =>
     cases hty
 
 theorem localMapRemove_of_none (k : LocalName) (m : LocalMap)

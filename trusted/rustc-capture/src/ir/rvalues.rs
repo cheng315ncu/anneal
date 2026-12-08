@@ -386,7 +386,7 @@ pub(super) fn check_binary_types(op: BinOp, l_ty: &Ty, r_ty: &Ty, dst_ty: &Ty) -
         },
         BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
             if l_ty == r_ty
-                && matches!(l_ty, Ty::Int(_) | Ty::Bool | Ty::Char)
+                && matches!(l_ty, Ty::Int(_) | Ty::Bool | Ty::Char | Ty::FnPtr { .. })
                 && *dst_ty == Ty::Bool
             {
                 Ok(())

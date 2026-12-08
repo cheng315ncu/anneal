@@ -1042,6 +1042,14 @@ pub enum Ty {
     /// accesses, and constants are admitted for it; float arithmetic,
     /// comparisons, and casts stay refused.
     Float { width: FloatWidth },
+    /// Zero-sized function item type (`Trusted.MirAst.MirTy.fnDef`): a nominal
+    /// 1-aligned ZST keyed by its canonical instantiated definition path.
+    FnDef { id: u32 },
+    /// Non-null 64-bit function pointer type (`Trusted.MirAst.MirTy.fnPtr`):
+    /// an opaque non-zero 64-bit scalar keyed by its canonical signature,
+    /// safety, ABI, and variadic flag. Indirect calls and function-pointer
+    /// coercions stay refused.
+    FnPtr { id: u32 },
     /// A payload enum (`Trusted.MirAst.MirTy.adtEnum`): a crate-local
     /// non-generic enum with a variant that has fields, `Result<T, E>`, or an
     /// `Option<T>` whose payload has no [`Self::Option`] layout.
@@ -1073,6 +1081,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_)
             | Self::RawPtr { .. }
@@ -1129,6 +1139,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_)
             | Self::Ref { .. }
@@ -1167,7 +1179,7 @@ impl Ty {
             Self::Array { elem, .. } => elem.is_supported_v2_data(),
             Self::Struct(sty) => sty.fields().iter().all(Self::is_supported_v2_data),
             Self::OverflowPair(_) => false,
-            Self::NonZero(_) | Self::Float { .. } => true,
+            Self::NonZero(_) | Self::Float { .. } | Self::FnDef { .. } | Self::FnPtr { .. } => true,
             Self::AdtEnum(aty) => aty.variants().iter().all(Self::is_supported_v2_data),
             _ => self.is_supported_scalar_or_unit(),
         }
@@ -1186,6 +1198,8 @@ impl Ty {
             | Self::Struct(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::OverflowPair(_)
             | Self::Tuple { .. }
             | Self::Ref { .. }
@@ -1221,6 +1235,8 @@ impl Ty {
                 signed: false,
             })
             .v2_layout(),
+            Self::FnDef { .. } => Some((0, 0)),
+            Self::FnPtr { .. } => Some((8, 3)),
             Self::Char => Some((4, 2)),
             Self::Unit | Self::Never => Some((0, 0)),
             Self::Enum(ety) => match ety.tag_repr() {
@@ -1316,6 +1332,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Char
             | Self::Ordering
             | Self::Unit
@@ -1369,6 +1387,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_) => true,
             Self::Option { elem } => elem.is_sized_no_ref() && elem.is_option_payload_supported_v2(),
             Self::Array { elem, .. } => elem.is_transmute_data_v2(),
@@ -1572,6 +1592,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Char
             | Self::Ordering
             | Self::Unit
@@ -1712,6 +1734,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_)
             | Self::Ref { .. }
@@ -1748,6 +1772,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_)
             | Self::RawPtr { .. }
@@ -1784,6 +1810,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_)
             | Self::Ref { .. }
@@ -1884,6 +1912,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_)
             | Self::RecSelf { .. }
@@ -1918,6 +1948,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_)
             | Self::RecSelf { .. }
@@ -1945,6 +1977,8 @@ impl Ty {
             | Self::RecSelf { .. }
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::AdtEnum(_) => true,
             Self::Bool
             | Self::Char
@@ -2036,6 +2070,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_) => true,
         }
@@ -2207,6 +2243,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_) => Ok(()),
         }
@@ -2305,6 +2343,8 @@ impl Ty {
             | Self::Int(_)
             | Self::NonZero(_)
             | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. }
             | Self::Enum(_)
             | Self::OverflowPair(_) => {}
         }
@@ -2320,7 +2360,9 @@ impl Ty {
             | Self::Str
             | Self::Int(_)
             | Self::NonZero(_)
-            | Self::Float { .. } => 1,
+            | Self::Float { .. }
+            | Self::FnDef { .. }
+            | Self::FnPtr { .. } => 1,
             Self::OverflowPair(_) => 3,
             Self::Enum(ety) => 1 + ety.discriminants.len(),
             Self::Tuple { fields } => 1 + fields.iter().map(Self::ast_nodes).sum::<usize>(),
@@ -2718,6 +2760,24 @@ pub fn validate_constant(ty: &Ty, lit: &ConstLit) -> Result<(), String> {
             Ok(())
         }
         (Ty::Float { .. }, _) => Err("float constant must use Scalar literal".into()),
+        // A `FnDef` value is a zero-sized nominal item
+        // (`ConstValue::ZeroSized`).
+        (Ty::FnDef { .. }, ConstLit::ZeroSized) => Ok(()),
+        (Ty::FnDef { .. }, _) => Err("fn item constant must use ZeroSized literal".into()),
+        // A `FnPtr` constant is an opaque non-null 64-bit scalar; null (`0`) is
+        // invalid under Rust's function-pointer validity invariant.
+        (Ty::FnPtr { .. }, ConstLit::Scalar { bits }) => {
+            if *bits == 0 {
+                return Err("null fn pointer constant is invalid".into());
+            }
+            if *bits > IntWidth::Isize.mask() {
+                return Err(format!(
+                    "scalar constant {bits:#x} exceeds 64-bit fn pointer width"
+                ));
+            }
+            Ok(())
+        }
+        (Ty::FnPtr { .. }, _) => Err("fn pointer constant must use Scalar literal".into()),
         // A zero-sized struct value is the compiler's `ZeroSized` constant
         // ("Only for ZSTs."), and every other struct constant is a by-value
         // byte image of its full layout size, padding included.
