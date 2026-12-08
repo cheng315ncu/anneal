@@ -106703,6 +106703,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "dc2008d87d8a4efbb391b2ef01c7fa31538d9d75",
       "short": "dc2008d87d8a",
       "subject": "[ci] Publish Anneal telemetry and redeploy Pages (#4212)",
@@ -106712,6 +106713,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "442d020eab5d65939527d77c8abbed7679b7c4a6",
       "short": "442d020eab5d",
       "subject": "[theory] Bridge SpatialPin to MIR MemoryState (#4051)",
@@ -106721,6 +106723,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ddc31b000979eea0d582077def9a041cf20da6ca",
       "short": "ddc31b000979",
       "subject": "[anneal] Make identity uniqueness O(N log N) (#4178)",
@@ -106730,6 +106733,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e86eb0281380bdc278f4b4b3788dc9525ef59035",
       "short": "e86eb0281380",
       "subject": "[theory] Add ByteRun padded and Repeat copy laws (#4135)",
@@ -106739,6 +106743,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "617bb7bbdca0134bf2a9b79b89b7e991e133275b",
       "short": "617bb7bbdca0",
       "subject": "Release Anneal 0.2.0-alpha.10 (#4228)",
@@ -106748,6 +106753,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f33cb445ae5c128f866cbdc842c6399af3de00f5",
       "short": "f33cb445ae5c",
       "subject": "[anneal][audit] Harden preflight, target-audit, and library lock (#4176)",
@@ -106757,6 +106763,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5d5e9df80bb04a8e258988d25e215dfedd75ec3b",
       "short": "5d5e9df80bb0",
       "subject": "[ci] Skip unrelated PR suites via path filters (#3993)",
@@ -106766,6 +106773,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "eb65abdaca712af129ba4ebb67a09e78c635a6cf",
       "short": "eb65abdaca71",
       "subject": "[ci] Pin and verify yq release binary in CI workflows (#4233)",
@@ -106775,6 +106783,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e05af9265ec8521e8c187dfde4e1bf5650b9d800",
       "short": "e05af9265ec8",
       "subject": "[capture] Admit safe crate-scope non-callable items (#4242)",
@@ -106784,6 +106793,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "fafea210778339d0e2b8bd14b3097c139e176e50",
       "short": "fafea2107783",
       "subject": "[docs] Add Anneal testing and verification architecture (#4146)",
@@ -106793,6 +106803,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7527dd2b9ae90b60d2ae8258ffd44bd0ee1e4d82",
       "short": "7527dd2b9ae9",
       "subject": "[theory] Add RefFrame call-continuation & TB laws (#4167)",
@@ -106802,6 +106813,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "3ffb76e5337c185ecdeeee6cbccdc7bee74a0d81",
       "short": "3ffb76e5337c",
       "subject": "[theory] Add CallStackUnwind framing & unwind WP (#4177)",
@@ -106811,6 +106823,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7364f31f62f62005b41e499a36b1b737fbdea991",
       "short": "7364f31f62f6",
       "subject": "[trusted] Bind transitive import Merkle digests in olean cache (#4238)",
@@ -106820,6 +106833,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "c84e2ce336f020d710a0bbf0be35a8bd62aa8260",
       "short": "c84e2ce336f0",
       "subject": "[exocrate] Bump to 0.3.1 (#4256)",
@@ -106829,6 +106843,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "706acd8761d7d8da4be9fc72f280931f75f7d837",
       "short": "706acd8761d7",
       "subject": "Release Anneal 0.2.0-alpha.11 (#4259)",
@@ -106838,6 +106853,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9f8ba52848a88a5299919017ddf5557e490ab629",
       "short": "9f8ba52848a8",
       "subject": "[trusted] Reject unusable --artifacts paths before verifying (#4218)",
@@ -106847,6 +106863,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) 6973P-C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9c15182c5e2cf6b9fd4ebf6998dc64c82e88fb8f",
       "short": "9c15182c5e2c",
       "subject": "[cargo-anneal] Support Cargo features in --manifest-path (#4214)",
@@ -106856,6 +106873,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "242de2d0775f3c2bd3021a165fc7ccdb533e06a3",
       "short": "242de2d0775f",
       "subject": "[ci] Gate heavy PR jobs, close proofs gap, and fix MQ caches (#4243)",
@@ -106865,6 +106883,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "a3bdc4f43ce3b993354526116e9269a3658dee5a",
       "short": "a3bdc4f43ce3",
       "subject": "[anneal][ci] Trim omnibus archive to 765 MiB and set 900 MiB budget (#4226)",
@@ -106874,6 +106893,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "83562fd4b51bfa2f56876493f444e6f853da6f73",
       "short": "83562fd4b51b",
       "subject": "[anneal][ci] Support one-commit identity_key reuse in codex_review (#4241)",
@@ -106883,6 +106903,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "dfdc3ee94993f24d198ac243bcc36abcd26f90f6",
       "short": "dfdc3ee94993",
       "subject": "[anneal][trusted] Generate bundled_resources.rs in build.rs (#4244)",
@@ -106892,6 +106913,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b3bae49636c231431df5f3a803b81deda75031e3",
       "short": "b3bae49636c2",
       "subject": "[anneal] Decouple Canaries suites from runtime umbrellas (#4236)",
@@ -106901,6 +106923,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b5af1f5d312ac3f2ba6e5fef9842b1e07b537080",
       "short": "b5af1f5d312a",
       "subject": "[anneal] Clarify bundle parity doc and stale packaged remediation (#4271)",
@@ -106910,6 +106933,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "81afe2d44cd2360261afeb8a3551535e0b0372d1",
       "short": "81afe2d44cd2",
       "subject": "[agents][docs] Move Anneal skill routing out of AGENTS.md (#4273)",
@@ -106919,6 +106943,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d4b759c6a0fdc7abc6b8b84098959100a37cf3c6",
       "short": "d4b759c6a0fd",
       "subject": "anneal: Admit verbatim `core` capture behind `--stdlib-crate` (#4217)",
@@ -106928,6 +106953,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7455badbfdde3b374c65bf4a58573fde6bd44343",
       "short": "7455badbfdde",
       "subject": "[theory] Add MIR reduced-product AI-PCC checker (#4089)",
@@ -106937,6 +106963,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "afb9fd30eb8f67f13734f023694c7ad8e40f444d",
       "short": "afb9fd30eb8f",
       "subject": "[derive] Use fresh ASCII `___ZcField_` prefix for field markers (#3930)",
@@ -106946,6 +106973,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6d09dbc2ff9845dd39409da1d84291d9683dca3a",
       "short": "6d09dbc2ff98",
       "subject": "[anneal] Bump exocrate dependency to 0.3.1 (#4270)",
@@ -106955,6 +106983,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "495a4d7cdb42acf9bc12881aa190a7ff840ef6cc",
       "short": "495a4d7cdb42",
       "subject": "Release 0.8.65 (#4281)",
@@ -106964,6 +106993,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f88000bfa2bc63d85417960d53d88762f2303c50",
       "short": "f88000bfa2bc",
       "subject": "[exocrate] Add verified local archives & core (#4253)",
@@ -106973,6 +107003,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "93d9a493a8245719ef79285bb4627f0dd5398f23",
       "short": "93d9a493a824",
       "subject": "[anneal][ci] Add non-blocking P3 advisories to Gate 2 (#4269)",
@@ -106982,6 +107013,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9be5762cf8b1c31cae6ba72b4e99fdb01a7a60a1",
       "short": "9be5762cf8b1",
       "subject": "Release Anneal 0.2.0-alpha.12 (#4283)",
@@ -106991,6 +107023,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "cc315af770cb3f29b7481103adbe6a40b604bc59",
       "short": "cc315af770cb",
       "subject": "[ci] Add hermetic CI pins, offline check adapters, and Dockerfiles (#4079)",
@@ -107000,6 +107033,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "3e6637aa447b340ba99a57c8fa05a266b9e0c699",
       "short": "3e6637aa447b",
       "subject": "[ci] Replace Anneal release PR flow with commit-bound dispatch (#4107)",
@@ -107009,6 +107043,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) 6973P-C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5d2ce086e3049bb2c583ea6ee095a3e57d8521a1",
       "short": "5d2ce086e304",
       "subject": "[correspondence] Add refinement and memory bridges (#4286)",
@@ -107018,6 +107053,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e7aab1236fe7b22b73bcc8b85bdb23e1c6064aa8",
       "short": "e7aab1236fe7",
       "subject": "[trusted] Canonicalize Bazel runfiles sysroot in unpinned mode (#4260)",
@@ -107027,6 +107063,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b90f99c8f5fe44cf85fb9418131cde6af90ad156",
       "short": "b90f99c8f5fe",
       "subject": "[anneal][ci] Carry clean Gate 2 reviews across verified rebases (#4289)",
@@ -107036,6 +107073,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "fabf3219619c1ebc08ec8f0d0da6fcfa9a3e59c5",
       "short": "fabf3219619c",
       "subject": "[ci] Onboard google/zerocopy to sandboxed ci-core check graph (#4140)",
@@ -107045,6 +107083,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ce9250966a2d163745647a42a1407799fe2771ad",
       "short": "ce9250966a2d",
       "subject": "[ci] Remove Codecov coverage job from ci.yml (#4302)",
@@ -107054,6 +107093,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "56cfee49dc3d1209bb82f030229d0df5995a19e8",
       "short": "56cfee49dc3d",
       "subject": "[exocrate] Harden path resolution, tar dirs, and pre-install checks (#4301)",
@@ -107063,6 +107103,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "35d7191f740a14b7d427f4394d5ca3049b3a49d4",
       "short": "35d7191f740a",
       "subject": "[tools] Harden generate-readme, issue_hygiene, cargo-zerocopy, ui-runner (#4299)",
@@ -107072,6 +107113,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9840111e32dd7492bed27504fea1f5b9e3ce10aa",
       "short": "9840111e32dd",
       "subject": "[anneal][ci] Add nextest heavy-slot rules and lean-run budget env (#4296)",
@@ -107081,6 +107123,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "bdcef280ab45a0f91334f5c5883b4aa02659d580",
       "short": "bdcef280ab45",
       "subject": "[ci] Add carry-forward fuzzers, concurrency, and mutation tests (#4305)",
@@ -107090,6 +107133,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5f003db450e7c5253fe3606f2ebbd3058a34b1b1",
       "short": "5f003db450e7",
       "subject": "[ci] Pin ci-core v0.1.3 (#4317)",
@@ -107099,6 +107143,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "919e90db222179c7884602a7c613bbd39235a0cd",
       "short": "919e90db2221",
       "subject": "[ci] Pin ci-core v0.1.4 (#4320)",
@@ -107108,6 +107153,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "84fe3ef9a01e92dee4f38b5de592968ad7af1632",
       "short": "84fe3ef9a01e",
       "subject": "[tools] Add zero-TCB MIR evaluator anneal-mir-eval (#4211)",
@@ -107117,6 +107163,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "418a2195e4ecd7d6825b7a149bb69243c32135b0",
       "short": "418a2195e4ec",
       "subject": "[ci] Validate instantiations in verify_zerocopy (#4311)",
@@ -107126,6 +107173,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "0fd98bf034e14dfcba33b171c43ea1c1517ccdf0",
       "short": "0fd98bf034e1",
       "subject": "[anneal] Add Profile v2 borrowed slice and raw pointer vertical slice (#4237)",
@@ -107135,6 +107183,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9c5cc713dfc7a2f2178187e5766d6d2114d2899f",
       "short": "9c5cc713dfc7",
       "subject": "[ci] Pin ci-core v0.1.5 (#4325)",
@@ -107144,6 +107193,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "14b9a4a2f002c27e41d2533b8bd7882bda285da6",
       "short": "14b9a4a2f002",
       "subject": "[ci] Add GHA policy, pinned download, and version-history tests (#4298)",
@@ -107153,6 +107203,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "492f0b7e7826f3bce432697a05142469fb981070",
       "short": "492f0b7e7826",
       "subject": "[anneal][docs] Document capture-profile seam and concurrency assumption (#4285)",
@@ -107162,6 +107213,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d94f400cdfaa0ec820522d30ed7647af5b4ca509",
       "short": "d94f400cdfaa",
       "subject": "[ci] Reject symlinks on verify_zerocopy root dirs (#4312)",
@@ -107171,6 +107223,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "89e97a88abd6e6477facc83cb35b42afce782d10",
       "short": "89e97a88abd6",
       "subject": "[anneal][tests] Consolidate testkit runner, audit, and mir_wp fixtures (#4303)",
@@ -107180,6 +107233,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e62cebcfd38c6f017ad2b00deaf02e074e2c9461",
       "short": "e62cebcfd38c",
       "subject": "[zerocopy] Verify byte slice split and stability under Profile v2 (#4246)",
@@ -107189,6 +107243,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "82e9ffe0841864007183255ebca89707f238c4dc",
       "short": "82e9ffe08418",
       "subject": "[anneal] Add open-generic MIR foundation, erasure, and canaries (#4261)",
@@ -107198,6 +107253,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "3be8e1042cbc41a75bba01e0a978841ed21cdbfd",
       "short": "3be8e1042cbc",
       "subject": "[anneal] Add Section 8 Profile v2 memory and return invariants (#4332)",
@@ -107207,6 +107263,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "120fe613cd50a89a3956ca90a2ae43fa47ae5ee0",
       "short": "120fe613cd50",
       "subject": "[ci] Harden check_todo.sh and check_job_dependencies.sh fail-closed (#4333)",
@@ -107216,6 +107273,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4b2791214e2f02de47397dc3f5bc98c8e78f88d6",
       "short": "4b2791214e2f",
       "subject": "[anneal][theory] Replace monolithic Anneal umbrella with domain imports (#4250)",
@@ -107225,6 +107283,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5614acd991564099e39db9d3c1f74ab4185483a4",
       "short": "5614acd99156",
       "subject": "[capture] Admit inert inline and crate_type forms (#4290)",
@@ -107234,6 +107293,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "cf81f0e51aeff036a58ccf0b42d4f52adeaf255e",
       "short": "cf81f0e51aef",
       "subject": "[anneal][ci] Add action link, Lean hygiene, claim-sync, and py runner (#4297)",
@@ -107243,6 +107303,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f63df3657bb310d811bbc7fcb389e1ea1881ff9b",
       "short": "f63df3657bb3",
       "subject": "[anneal][ci] Consolidate shared Python helpers in anneal_ci_lib.py (#4334)",
@@ -107252,6 +107313,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "3dc669219c183723a68a7b3cc12452744462d734",
       "short": "3dc669219c18",
       "subject": "[theory] Factor Anneal.Framework.StepWp and unify 5 step engines (#4230)",
@@ -107261,6 +107323,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5ef98a084341dee38441680298a53c27d4fb041e",
       "short": "5ef98a084341",
       "subject": "[anneal][audit] Harden sysroot IR, tier accounting, and archive closure (#4156)",
@@ -107270,6 +107333,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "1b21d5a41276e1501ee1433e7611c4705c8ce2f9",
       "short": "1b21d5a41276",
       "subject": "[ci] Close ci-core coverage gaps before the cutover (#4327)",
@@ -107279,6 +107343,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ffb97bcc0502ea03421d5cd97e3a9a55c2b5d8ca",
       "short": "ffb97bcc0502",
       "subject": "[theory] Bundle Anneal.MirSymExec symbolic MIR executor (#4231)",
@@ -107288,6 +107353,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "c20aad076623212bd7544321ef88284b39b3ee6c",
       "short": "c20aad076623",
       "subject": "[anneal][ci] Isolate CARGO_TARGET_DIR in test_anneal_ci_lib.py (#4340)",
@@ -107297,6 +107363,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) 6973P-C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5fb7723f35e4f2a17d3a95744e05c526957447b6",
       "short": "5fb7723f35e4",
       "subject": "[anneal][tests] Unify mir_wp_fixture, split profile_v2_e2e, share cache (#4339)",
@@ -107306,6 +107373,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "0b181b5bae4f9b4e008f7f419a9a26edbb711212",
       "short": "0b181b5bae4f",
       "subject": "[theory] Add MirMemComp computable memory mirrors (#4183)",
@@ -107315,6 +107383,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "1f79619fec1dfee2e5448743bfd42f6e6f35d392",
       "short": "1f79619fec1d",
       "subject": "[anneal] Support capture and verification with overflow checks (#4330)",
@@ -107324,6 +107393,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ac59f6422d80b0c3d2666c1c2136a5f80094d12e",
       "short": "ac59f6422d80",
       "subject": "[theory] Add WavefrontReclaim ordinal drain WP (#4184)",
@@ -107333,6 +107403,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "98ef27b42cdd4faa428daceff6a0a777d5b0f30d",
       "short": "98ef27b42cdd",
       "subject": "[theory] Add MiriTreeBorrows retag & TB laws (#4185)",
@@ -107342,6 +107413,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "dce0b3f856ba0493335eb6bf543ff213edc108fa",
       "short": "dce0b3f856ba",
       "subject": "[theory] Avoid exponential whnf in Generic canary init proofs (#4343)",
@@ -107351,6 +107423,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "81186ff9f212bb76b3c688dd24f5ff5eaa1244ac",
       "short": "81186ff9f212",
       "subject": "[anneal][theory] Bundle AiPcc with signed ints and AutoProve (#4336)",
@@ -107360,6 +107433,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f95442f7fd31ee91763562e8afeaf1acd600bccf",
       "short": "f95442f7fd31",
       "subject": "[theory] Add ConjunctiveWp & pow2 fuel combinators (#4239)",
@@ -107369,6 +107443,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d5c1f12b6d2a6804ccb6b41f4ec3641875cd20ea",
       "short": "d5c1f12b6d2a",
       "subject": "[ci] Pin ci-core v0.1.6 (#4346)",
@@ -107378,6 +107453,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "63388fa55d0511df38a1c7d9fbc9c1601ca2d5ee",
       "short": "63388fa55d05",
       "subject": "[anneal][trusted] Generate bundled_theory.json in build.rs (#4341)",
@@ -107387,6 +107463,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "846d042e96c30525f1ca8d34620daef9125599e8",
       "short": "846d042e96c3",
       "subject": "[anneal][tests] Give the receipt boundary test the heavy nextest slot (#4347)",
@@ -107396,6 +107473,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b6eae9a57aaccf9f35b23e629162026ffb405f0f",
       "short": "b6eae9a57aac",
       "subject": "[theory] Add GaloisCodec layout & transmute laws (#4245)",
@@ -107405,6 +107483,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "12d82dc8ec035a40cbcf1433764f4966437a7bc1",
       "short": "12d82dc8ec03",
       "subject": "[anneal][ci] Add pure Receipt v3 inspect core and wasm32 CI check (#4220)",
@@ -107414,6 +107493,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4fddd7567f0bccd74dd8dc332147d8cddc4d85a4",
       "short": "4fddd7567f0b",
       "subject": "[anneal][ci] Harden zerocopy proof request binding and CODEOWNERS (#4342)",
@@ -107423,6 +107503,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6ad9091bae1e9e2d7007c3c77ee85a3386e688e2",
       "short": "6ad9091bae1e",
       "subject": "[docs] Add --cfg no_zerocopy_codegen_docs and bump to 0.8.66 (#4349)",
@@ -107432,6 +107513,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9fe014fb974e94c50fd69a3078c7034b60c3a561",
       "short": "9fe014fb974e",
       "subject": "[anneal] Support intra-crate calls, sysroot num ops, and unchecked arith (#4266)",
@@ -107441,6 +107523,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "1790639c3d4a19bc7092dcac9cf7ea7741ff91b7",
       "short": "1790639c3d4a",
       "subject": "[anneal] Add profile-parametric verification envelope spine (#4335)",
@@ -107450,6 +107533,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e8dec039b0e0aee6bfa834feae4b7320fbd1b0a3",
       "short": "e8dec039b0e0",
       "subject": "[zerocopy] Verify layout::add_scaled_metadata with Anneal (#4267)",
@@ -107459,6 +107543,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "11bfd2b07cf3646bf578484bbbdfbf427975a466",
       "short": "11bfd2b07cf3",
       "subject": "[anneal][theory] Add opt-in Anneal.MirWp.V2Memory theory helpers (#4351)",
@@ -107468,6 +107553,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "c69454f044c73f1a2975fbe11f3d313b5ff5474c",
       "short": "c69454f044c7",
       "subject": "[cargo-anneal] Add human verdict card, --receipt-out, and TTY UX (#4215)",
@@ -107477,6 +107563,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e6c5196c16728447ea7b5ef6656e4050258ddd50",
       "short": "e6c5196c1672",
       "subject": "[ci] Preserve Receipt v3 caveats and harden diff tests (#4354)",
@@ -107486,6 +107573,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "06980c075893b447808807c218a61b5e3b69ee91",
       "short": "06980c075893",
       "subject": "[anneal][audit] Add fail-closed unit tests for miri_pin and repo_audit (#4357)",
@@ -107495,6 +107583,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f43546b35cb0b0a90ead160bc2c1fc0c750fed69",
       "short": "f43546b35cb0",
       "subject": "[capture] Add feature allowlist, cfg(miri) ban, and sentinels (#4359)",
@@ -107504,6 +107593,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9b2c6ff1e7767e591b3e779153f7e6e6194b9253",
       "short": "9b2c6ff1e776",
       "subject": "[theory] Add SepAC, Lithium framing & ByteRange (#4249)",
@@ -107513,6 +107603,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "80bfd5e1fb29b96566018e9a1d4c216907e9e078",
       "short": "80bfd5e1fb29",
       "subject": "[anneal][tests] Add multi-call ITree differential fuzzer (#4288)",
@@ -107522,6 +107613,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "85efba8b01ffb0cd3488f4324b9e8712173191fa",
       "short": "85efba8b01ff",
       "subject": "[anneal] Add Tarjan SCC .olean sharding and BinChunkTree proof bridge (#4234)",
@@ -107531,6 +107623,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f5cdaf76557c2efa8619c8f8e41ee94a1eb87387",
       "short": "f5cdaf76557c",
       "subject": "[tools] Support capture schema 5 and Profile v2 in anneal-mir-eval (#4356)",
@@ -107540,6 +107633,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d47b69599ad7f65152ebb20f42c234dbc58e3f66",
       "short": "d47b69599ad7",
       "subject": "[theory] Add MediaBits RBSP, Exp-Golomb & lenses (#4258)",
@@ -107549,6 +107643,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "24e6e7250c69c8f4df12f7520a8ee2e02d4b1f74",
       "short": "24e6e7250c69",
       "subject": "[anneal] Add --allow-unstable-feature with uniform taint (#4374)",
@@ -107558,6 +107653,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "59e9887cc20150197ed3aeed1d04e1330c18f1f5",
       "short": "59e9887cc201",
       "subject": "[anneal] Support fixed arrays, rodata refs, and projected discriminants (#4338)",
@@ -107567,6 +107663,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "75db7dbc13458583654da9e3223b9d71595d0e50",
       "short": "75db7dbc1345",
       "subject": "[anneal][tests] Keep cli tests from inheriting forced color (#4375)",
@@ -107576,6 +107673,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e5628f77c3f2d24967a78b1e3e318412ea85e234",
       "short": "e5628f77c3f2",
       "subject": "[anneal][audit] Add dual-kernel NDJSON comparator and SpecPreflight (#4147)",
@@ -107585,6 +107683,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "914e5e5fce6c2378a53ecdc769a4f5daaad24865",
       "short": "914e5e5fce6c",
       "subject": "[anneal][tests] Harden NDJSON comparator stubs and strict skip gate (#4377)",
@@ -107594,6 +107693,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "0024fa5b6a1252f95eae16c3bf1e536eea4bbc64",
       "short": "0024fa5b6a12",
       "subject": "[ci] Cut over to ci-core and retire legacy CI workflows (#4141)",
@@ -107603,6 +107703,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "1ba81d90069727b585382e875874f5c74e458686",
       "short": "1ba81d900697",
       "subject": "[theory] Pick the operator by unification in AiPcc soundness (#4380)",
@@ -107612,6 +107713,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "94198d690e44d0c88dfe81c8e5908ff09b250c83",
       "short": "94198d690e44",
       "subject": "[anneal] Model safe --panic abort and SafeContractV2 (#4329)",
@@ -107621,6 +107723,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b1fd7c824b28e99ba36687296a92e2f957e952f9",
       "short": "b1fd7c824b28",
       "subject": "[theory] Add arity-stable Profile v2 stepping lemmas (#4395)",
@@ -107630,6 +107733,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) 6973P-C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "abc535e7a61163ec4fb091c2707ddc73a74cd4f8",
       "short": "abc535e7a611",
       "subject": "[anneal][ci] Factor pack_omnibus_archive.sh and stage ws-test directly (#4376)",
@@ -107639,6 +107743,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f4973b7f46f457d2db12c11250e6b8f390e58857",
       "short": "f4973b7f46f4",
       "subject": "[theory] Add MediaBits Bitstream/SyntaxLens and MediaDsp libraries (#4397)",
@@ -107648,6 +107753,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9b0b2fa13bef7104eb4b7f37c7d8109389226394",
       "short": "9b0b2fa13bef",
       "subject": "[capture] Support local-crate ADTs in mono (#4314)",
@@ -107657,6 +107763,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7add63a16524f7d1cc4bb0dae093e3346b283620",
       "short": "7add63a16524",
       "subject": "[ci] Shard anneal-ws-test across 6 matrix slices (#4401)",
@@ -107666,6 +107773,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9f3bf63531f9e6f99d1427da9195c4b75a9720de",
       "short": "9f3bf63531f9",
       "subject": "[theory] Add storage, nop, and goto steps to V2StepShield (#4399)",
@@ -107675,6 +107783,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "046c7a2efeffce056ac57abd79b3565fe5001966",
       "short": "046c7a2efeff",
       "subject": "[anneal] Track upstream rustc workarounds in review policy (#4371)",
@@ -107684,6 +107793,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "fa24145e9aa33d80b6bd655c2e5b770fed720f1f",
       "short": "fa24145e9aa3",
       "subject": "[zerocopy] Verify byteorder wrappers and endianness (#4315)",
@@ -107693,6 +107803,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "8a0945e66e1e72c84765091537123146c37236e8",
       "short": "8a0945e66e1e",
       "subject": "[anneal] Add Contract.lean function-contract core (#4223)",
@@ -107702,6 +107813,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7abd1d8c5cd0d8ca6e901f229181040f553e7f24",
       "short": "7abd1d8c5cd0",
       "subject": "[anneal][theory] Add Pass-1 quantitative MIR step-bound library (#4400)",
@@ -107711,6 +107823,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "cbe7f21b194d1aaa144abe0a5d4fabc2451d4265",
       "short": "cbe7f21b194d",
       "subject": "[anneal] Anchor rustc workarounds and check anchors in CI (#4372)",
@@ -107720,6 +107833,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "169b7662016535b443dcb943bfaf6998a44568db",
       "short": "169b76620165",
       "subject": "[anneal] Polish cargo-anneal verify, skill, and init UX (#4337)",
@@ -107729,6 +107843,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ea7be51e2247393352ed8a8bcc14ef96239132b0",
       "short": "ea7be51e2247",
       "subject": "[correspondence] Add MiniRust operational correspondence (#4318)",
@@ -107738,6 +107853,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "65d9e759f4217908736a13beadb23763458e77fb",
       "short": "65d9e759f421",
       "subject": "[zerocopy] Verify non-float primitive trait markers and bit validity (#4275)",
@@ -107747,6 +107863,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "58668d9c4250486066a42269f08fadc4a78009e2",
       "short": "58668d9c4250",
       "subject": "[theory] Add IEEE-754 SoftFloat, casts, and DSP certificates (#4409)",
@@ -107756,6 +107873,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "1ec294e8f9c42cf42d68bbd7c6d7ff69b420a7da",
       "short": "1ec294e8f9c4",
       "subject": "[anneal] Make receipt and inspector byte caps configurable (#4402)",
@@ -107765,6 +107883,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "31e0db8ecb8a2f3fb44889ed287e918cf9f06047",
       "short": "31e0db8ecb8a",
       "subject": "[ci] Pin ci-core v0.1.7 (#4411)",
@@ -107774,6 +107893,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e2f2aa8b3f9d7ab3603145ad097cd0170e6986ab",
       "short": "e2f2aa8b3f9d",
       "subject": "[audit] Reject extra Lean compiler override hooks (#4321)",
@@ -107783,6 +107903,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b0c99a86e2629de51ad9e60f38ea94799020ceea",
       "short": "b0c99a86e262",
       "subject": "[zerocopy] Verify NonZero niche markers and bit validity (#4276)",
@@ -107792,6 +107913,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "dd1ab2e12d8764a5cd0505779d56b6c5b1ee555d",
       "short": "dd1ab2e12d87",
       "subject": "[anneal][tests] Add Stage-1 multi-leg MIR differential oracle and corpus (#4263)",
@@ -107801,6 +107923,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e7fa97725d6d6e5256f38e150c6cd009eeb0581d",
       "short": "e7fa97725d6d",
       "subject": "[theory] Add Nat.testBit, shift, and extensionality lemmas (#4421)",
@@ -107810,6 +107933,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d908c0df4de31edd5d54249f3cd2a016c0667e2b",
       "short": "d908c0df4de3",
       "subject": "[theory] Add prefix-free FixedByteCodec and padding laws (#4387)",
@@ -107819,6 +107943,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "2c9ed6a58e63b614bf9a9f998f16771eeea6ec69",
       "short": "2c9ed6a58e63",
       "subject": "[anneal] Add Farkas linear-arithmetic certificate generator in ci/ (#4416)",
@@ -107828,6 +107953,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b58fa67f5148eb4fa2823575641c67e4e567436b",
       "short": "b58fa67f5148",
       "subject": "[ci] Resolve instantiation paths in one capture (#4385)",
@@ -107837,6 +107963,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "1cd3173cb63a5f5e53585fa9a64e3c2afa334914",
       "short": "1cd3173cb63a",
       "subject": "[theory] Bridge FixedByteCodec to lenses and pins (#4388)",
@@ -107846,6 +107973,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "82ad30b5f11d7d791fcc81e7c898da599117a87d",
       "short": "82ad30b5f11d",
       "subject": "[anneal] Add residual MIR assert guard mutations, canaries, and tests (#4404)",
@@ -107855,6 +107983,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "81106ba665f1017c59378373713d20df2fce3d0f",
       "short": "81106ba665f1",
       "subject": "[zerocopy] Verify KnownLayout and DstLayout (#4278)",
@@ -107864,6 +107993,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "436c9dbb6f2c785128f8a5363b6a2f52cff54042",
       "short": "436c9dbb6f2c",
       "subject": "[theory] Add Anneal.AsmBridge register, operand, and memory algebra (#4405)",
@@ -107873,6 +108003,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "093a9678c6a928ab332f31941b83094c2e6971bc",
       "short": "093a9678c6a9",
       "subject": "[anneal][tests] Ratchet axiom and kernel-cost patterns in bundled theory (#4406)",
@@ -107882,6 +108013,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "073d23f419a7b3b784b5963c5315deeb0381b7df",
       "short": "073d23f419a7",
       "subject": "[zerocopy] Verify generic wrappers and arrays (#4279)",
@@ -107891,6 +108023,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "53468d53495919cc53fa36335b7c7367ad46806c",
       "short": "53468d534959",
       "subject": "[anneal] Normalize capture paths, classify Proof limits, harden config (#4413)",
@@ -107900,6 +108033,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "cc6603d41d9adaa7967e976c7895db50c3121fec",
       "short": "cc6603d41d9a",
       "subject": "[theory] Add Anneal.ElfX86 decoder, ELF64 relocations, and ABI check (#4407)",
@@ -107909,6 +108043,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "bdf024d715108f34c5714cbc540345339e7de710",
       "short": "bdf024d71510",
       "subject": "[theory] Add PtrTypestate algebra and casts (#4389)",
@@ -107918,6 +108053,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b9af65643e383659b46311cad71c1095337006b0",
       "short": "b9af65643e38",
       "subject": "[tools] Match capture IR shapes in anneal-mir-eval (#4431)",
@@ -107927,6 +108063,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d87fd89cbabb5826e6d901c33e8c2ae41e5bde1d",
       "short": "d87fd89cbabb",
       "subject": "[anneal][cargo-anneal] Decouple Pass 2 provenance from the binary (#4420)",
@@ -107936,6 +108073,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ef6e3205db1fa30951d6be00b3ed96c133a98c9c",
       "short": "ef6e3205db1f",
       "subject": "[theory] Add Anneal.ElfAArch64 decoder, ELF64 parser, and ABI gate (#4418)",
@@ -107945,6 +108083,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "1fd9673a31b322818609dd776f030ea460663c22",
       "short": "1fd9673a31b3",
       "subject": "[anneal] Add Rust-syntax spec lowering to Contract.lean (#4224)",
@@ -107954,6 +108093,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "2c1628e1b6cc64cd9004a54df4181ace955411fa",
       "short": "2c1628e1b6cc",
       "subject": "[theory] Bridge BitVec, LeBytes, and MIR scalars (#4392)",
@@ -107963,6 +108103,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "494d756c3c7efda1e7a9303223890ff4494dda8d",
       "short": "494d756c3c7e",
       "subject": "[theory] Extend BitVecMirBridge to signed ops (#4393)",
@@ -107972,6 +108113,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "af0bdd2df02d30047fbfe2357ada2767ac771f4e",
       "short": "af0bdd2df02d",
       "subject": "[anneal][cargo-anneal] Add a shared .olean cache directory option (#4419)",
@@ -107981,6 +108123,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7c9463d1160fdf975156fbf4fbf451510501eb60",
       "short": "7c9463d1160f",
       "subject": "[anneal] Enforce Profile v2 AllocId freshness and Assign non-overlap (#4412)",
@@ -107990,6 +108133,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "0400e25c07aacb16cbcfb5c50cc027a10325bafe",
       "short": "0400e25c07aa",
       "subject": "[anneal] Verify zerocopy's add_scaled_metadata from a Rust-syntax spec (#4441)",
@@ -107999,6 +108143,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "45a1ffc1a1056fc4211aa7e00fa51fe1f9b86678",
       "short": "45a1ffc1a105",
       "subject": "[theory] Accept rep ret and scope relocation allowlist in Anneal.ElfX86 (#4438)",
@@ -108008,6 +108153,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9986ce5ef50e0c8d3d43e94f97fc5dc8f7034110",
       "short": "9986ce5ef50e",
       "subject": "[zerocopy] Expect `cfg(anneal)` in `unexpected_cfgs` (#4442)",
@@ -108017,6 +108163,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "30b9c59ea79b9762cc51b8767da44b70b7578714",
       "short": "30b9c59ea79b",
       "subject": "[zerocopy] Verify fieldless enum impls and pointer_to_metadata (#4437)",
@@ -108026,6 +108173,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "535da44bba832a9bb5e8dc80729f796031ad3f45",
       "short": "535da44bba83",
       "subject": "[theory] Add step-chunked runs to Anneal.MirSymExec (#4439)",
@@ -108035,6 +108183,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4b41719a2ac7cc84dfdc03a038c699bc24b11055",
       "short": "4b41719a2ac7",
       "subject": "[theory] Add bit intrinsic and codec bridges (#4394)",
@@ -108044,6 +108193,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "a4f1182901bf9000022b46b6b0ff32159d36c981",
       "short": "a4f1182901bf",
       "subject": "[anneal] Let anneal-spec units name inline spec sources (#4440)",
@@ -108053,6 +108203,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "44e6c63ac7d2b0e7025e0366be5e0cd28e91594e",
       "short": "44e6c63ac7d2",
       "subject": "[ci] Enforce MirAst zero-default and piped-grep invariants (#4300)",
@@ -108062,6 +108213,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6e1a1c66252dfdb72ba74ed0f5bacb35b14e5eb4",
       "short": "6e1a1c66252d",
       "subject": "[theory] Add Anneal.MirSymExecCall for calls and sysroot calls (#4450)",
@@ -108071,6 +108223,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "65cc7086bdbc08ab97da6ade7cf99714314fafb1",
       "short": "65cc7086bdbc",
       "subject": "[anneal][cargo-anneal] Add a --prebuilt-dir option to verify (#4447)",
@@ -108080,6 +108233,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6acc22abe20099e5e47f5288ffeab2a10b5ae029",
       "short": "6acc22abe200",
       "subject": "[anneal] Lower max_steps clauses in anneal-spec to MIR step bounds (#4452)",
@@ -108089,6 +108243,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7a99b3618ce14918d55bc7d3586213a7512e8455",
       "short": "7a99b3618ce1",
       "subject": "[theory] Add width-parametric arithmetic lemmas to Anneal.MirWp.Scalars (#4453)",
@@ -108098,6 +108253,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "de8d799921214142a7c4238747d055815be62114",
       "short": "de8d79992121",
       "subject": "[anneal-mir-eval] Surface structured fault sites in eval and probe (#4456)",
@@ -108107,6 +108263,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "208ab939a7a43714e9b802e72afe66fdfa577806",
       "short": "208ab939a7a4",
       "subject": "[anneal][profile-v2] Support FakeForPtrMetadata slice length rvalues (#4446)",
@@ -108116,6 +108273,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f19a8db5df9c49022215df01a763ef6241321839",
       "short": "f19a8db5df9c",
       "subject": "[itree-diff] Add live Profile v2 Lean and Miri differential canaries (#4457)",
@@ -108125,6 +108283,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ad40100d4a68e83afa699eb65fc5dd72af9def78",
       "short": "ad40100d4a68",
       "subject": "[capture] Resolve input paths through one snapshot (#4451)",
@@ -108134,6 +108293,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6f2a4c06348b8abf74c9095d7c89c67051d1df24",
       "short": "6f2a4c06348b",
       "subject": "[theory] Factor BlockCfg soundness proofs through shared helpers (#4455)",
@@ -108143,6 +108303,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7a379dfd7a82902a1608261df1e225798cf2f037",
       "short": "7a379dfd7a82",
       "subject": "[anneal] Add claims, selection, and span-free modules to anneal-spec (#4458)",
@@ -108152,6 +108313,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "37bb75b43429885b9f4fed006e16b5f56bb45e4c",
       "short": "37bb75b43429",
       "subject": "[anneal][profile-v2] Add core Range, Option, scalar, and slice contracts (#4403)",
@@ -108161,6 +108323,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "76aeec5450490fc56812e8788c0b7a0b78c3cdfa",
       "short": "76aeec545049",
       "subject": "[anneal][tests] Split boundary_audit into domain submodules (#4454)",
@@ -108170,6 +108333,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "406e7ca7823d8e3e0c26f5848d0ac1a8b16f64ec",
       "short": "406e7ca7823d",
       "subject": "[theory] Shrink proof terms in ElfX86.RelocAndElf (#4470)",
@@ -108179,6 +108343,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "3ac4ad27cf7797a2711df401273374760c1e92d4",
       "short": "3ac4ad27cf77",
       "subject": "[theory] Shrink AsmBridge.MemoryWindow proof terms (#4471)",
@@ -108188,6 +108353,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ef1f592b3101a826bf35ba15f4063eba1e81f245",
       "short": "ef1f592b3101",
       "subject": "[anneal] Let zerocopy proof units use generated specifications (#4474)",
@@ -108197,6 +108363,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "3ae6dfb30d7fbddf1c541bae80072a3e88882709",
       "short": "3ae6dfb30d7f",
       "subject": "[theory] Shrink Anneal.Float.IeeeArith bound proofs (#4473)",
@@ -108206,6 +108373,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ca7ea3209454f68b15880b73826c6c66de160a3d",
       "short": "ca7ea3209454",
       "subject": "[anneal] Prove anneal-spec unit 04 with Anneal.MirSymExecCall (#4477)",
@@ -108215,6 +108383,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "a27bd22791b5b380dfb1165a220b6451eebe60d7",
       "short": "a27bd22791b5",
       "subject": "[theory] Shrink WavefrontReclaim proof terms (#4475)",
@@ -108224,6 +108393,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4364285ac8fa23b839a498d025aae2a20bdf4b78",
       "short": "4364285ac8fa",
       "subject": "[anneal] Intern proof exports by structure (#4476)",
@@ -108233,6 +108403,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f2966262ec263a8559247403b4da38a6e90650fc",
       "short": "f2966262ec26",
       "subject": "[theory] Shrink Core BitVecMirBridge proofs (#4479)",
@@ -108242,6 +108413,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "93b47a785623ab907a7f34ffbb2436995e98215b",
       "short": "93b47a785623",
       "subject": "[anneal] Specify two zerocopy functions inline (#4448)",
@@ -108251,6 +108423,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) 6973P-C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f6c8d726aa5b5eab7cec83028e8393fc68b29aa5",
       "short": "f6c8d726aa5b",
       "subject": "[theory] Shrink Core BlockTree and FixedByteCodec proofs (#4481)",
@@ -108260,6 +108433,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9ded2edff6792ca0b6b181d4217363c8adf13b10",
       "short": "9ded2edff679",
       "subject": "[anneal] Specify zerocopy's PointerMetadata impls inline (#4489)",
@@ -108269,6 +108443,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "a698f2a21b70adaf4412a6abad063e8e6b0a178f",
       "short": "a698f2a21b70",
       "subject": "[anneal][tests] Split cargo-anneal cli tests into domain submodules (#4461)",
@@ -108278,6 +108453,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "24bbf0e0fb1dc8e73e9775a44f5e89243f645e9a",
       "short": "24bbf0e0fb1d",
       "subject": "[anneal] Mirror &str panic aborts in anneal-mir-eval and pin UTF-8 (#4488)",
@@ -108287,6 +108463,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "610fd363bde631d4f8ae27214140a0a5bb628a73",
       "short": "610fd363bde6",
       "subject": "[theory] Shrink PtrTypestate, SepPCM, AlignMath proofs (#4483)",
@@ -108296,6 +108473,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "487101d7a5233982e7bd05a1c76e039073ce1702",
       "short": "487101d7a523",
       "subject": "[anneal][ci] Add 2-tier Miri UB soundness oracle harness and corpus (#4432)",
@@ -108305,6 +108483,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7514fb4046cdcb7eaf0e6243293aebbfab72a971",
       "short": "7514fb4046cd",
       "subject": "[theory] Add Anneal.CanonicalDiode for canonical codecs and filters (#4517)",
@@ -108314,6 +108493,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7a7b49ca71b177bd6834f1c057b8dec42014abef",
       "short": "7a7b49ca71b1",
       "subject": "[theory] Shrink proof terms in Generic.Canaries (#4490)",
@@ -108323,6 +108503,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e4ed041fa86bf118b992e3d827af3ed39568b535",
       "short": "e4ed041fa86b",
       "subject": "[anneal][capture] Emit large bodies' blocks as chunk definitions (#4522)",
@@ -108332,6 +108513,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "34f2900ddb8762bc00e31e714539f816fedccbf8",
       "short": "34f2900ddb87",
       "subject": "[anneal][tests] Split pass_order_sentinel into domain submodules (#4505)",
@@ -108341,6 +108523,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6a0a6cf76eab122a3db0490bba279e483bd02ba3",
       "short": "6a0a6cf76eab",
       "subject": "[anneal][tests] Move store_sim unit tests into a submodule file (#4507)",
@@ -108350,6 +108533,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "abaf43a340bcb4abd3f0f48dcea34dd255c42da6",
       "short": "abaf43a340bc",
       "subject": "[anneal][tests] Move differential verdict tests into a submodule file (#4512)",
@@ -108359,6 +108543,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "717861d62cd3fdd656c3516f9dae09abcd687b65",
       "short": "717861d62cd3",
       "subject": "[anneal][tests] Split sandbox_escape into domain submodules (#4469)",
@@ -108368,6 +108553,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "793e63025add1864fa3823914766c3dad90a4c08",
       "short": "793e63025add",
       "subject": "[anneal][tests] Split itree-diff corpus fixtures into submodules (#4514)",
@@ -108377,6 +108563,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4509175791615a8cefcf31353abe9b365c5cbc9c",
       "short": "450917579161",
       "subject": "[cargo-anneal] Allow rust-toolchain manifests in --manifest-path (#4525)",
@@ -108386,6 +108573,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "a72965b34f548473b28d06cf9008a7c85208ad85",
       "short": "a72965b34f54",
       "subject": "[theory] Add signed shift-amount lemmas to MirWp.Scalars (#4521)",
@@ -108395,6 +108583,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "344271d660483ba705d775b9d8f63962588b7adf",
       "short": "344271d66048",
       "subject": "[anneal][tests] Split cargo-anneal inspect tests into domain submodules (#4463)",
@@ -108404,6 +108593,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "2a7f47dfed097e4dc0d6e5cae811b26d556e7a4d",
       "short": "2a7f47dfed09",
       "subject": "[anneal][tests] Split ndjson_comparator_e2e into domain submodules (#4464)",
@@ -108413,6 +108603,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "61d78e2651a182cea460fc3754fb65ef9ddd3193",
       "short": "61d78e2651a1",
       "subject": "[anneal][ci] Split test_mir_ast_schema into domain test modules (#4540)",
@@ -108422,6 +108613,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ed969d25ae1d0e1dd2022e9c8cd4014a5364fb66",
       "short": "ed969d25ae1d",
       "subject": "[anneal][ci] Split test_verify_anneal_spec_zerocopy into domain modules (#4543)",
@@ -108431,6 +108623,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "324c3973112f82fa19130499d230ad8ce4c84ae0",
       "short": "324c3973112f",
       "subject": "[anneal][ci] Split test_workflow_yaml into domain test modules (#4545)",
@@ -108440,6 +108633,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "aae3a27312b2b546676c196a111075fae989653d",
       "short": "aae3a27312b2",
       "subject": "[anneal][ci] Split test_trusted_boundary_claim_sync into domain modules (#4550)",
@@ -108449,6 +108643,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "527668fa73609bd378d722a96622d26ddcbd32b8",
       "short": "527668fa7360",
       "subject": "[anneal][ci] Split test_ci_workflow into modules (#4546)",
@@ -108458,6 +108653,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "1badaca1c11e1f7c65d9b7a061888bbbacc50afe",
       "short": "1badaca1c11e",
       "subject": "[anneal][ci] Split test_miri_ub_oracle into domain test modules (#4547)",
@@ -108467,6 +108663,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b232d94703248c03bf6e63a651243ab748df7a94",
       "short": "b232d9470324",
       "subject": "[anneal][audit] Admit one scoped local semireducible attribute in theory (#4443)",
@@ -108476,6 +108673,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f2e231357bb59c43839045911b6639e57cc1225e",
       "short": "f2e231357bb5",
       "subject": "[theory] Shrink Generic.Erasure proof terms (#4462)",
@@ -108485,6 +108683,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7ed0d5b2401dfdd526ccaf1ff93d2d48ea93bdb4",
       "short": "7ed0d5b2401d",
       "subject": "[theory] Shrink proof terms in SpecCut (#4466)",
@@ -108494,6 +108693,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "81d657336f447a2be62881ed9d3e4acbdd17dc99",
       "short": "81d657336f44",
       "subject": "[anneal][ci] Split test_perf_tracking into domain test modules (#4570)",
@@ -108503,6 +108703,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6d47a4b8271061d17ee2229ae60e225edf095c7e",
       "short": "6d47a4b82710",
       "subject": "[anneal-mir-eval] Evaluate Profile v2 Option values and checked arithmetic (#4561)",
@@ -108512,6 +108713,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "8414b5480688dc525dd14d187fc68227d6f29ee7",
       "short": "8414b5480688",
       "subject": "[anneal] Add Profile v2 lean-miri 10-point canary correspondence suite (#4414)",
@@ -108521,6 +108723,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "45f9fe9263e6c1657d033da8ccd647354785449b",
       "short": "45f9fe9263e6",
       "subject": "[theory] Prove Nat.bitwise unfolding without Quot.sound (#4444)",
@@ -108530,6 +108733,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b01f83e577589ab7611b096cd21294d7f368e016",
       "short": "b01f83e57758",
       "subject": "[zerocopy] Verify must_use over Profile v2 aggregates (#4529)",
@@ -108539,6 +108743,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ed00a525cdc926a78d7379fa8af51cb8e2e12646",
       "short": "ed00a525cdc9",
       "subject": "[theory] Force each state in symRunSteps (#4539)",
@@ -108548,6 +108753,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "3b9a4078672f684051cf4073740938860de66a1f",
       "short": "3b9a4078672f",
       "subject": "[theory] Add Anneal.Backend for e-graph translation validation (#4590)",
@@ -108557,6 +108763,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e51028fae15b8ad7d9c7864c3ddd7a0910ef04f9",
       "short": "e51028fae15b",
       "subject": "[anneal] Generate identity-keyed proof scaffolds (#4460)",
@@ -108566,6 +108773,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "33b5df4c1d2f2ac11e85e789af11cfab01d5d652",
       "short": "33b5df4c1d2f",
       "subject": "[anneal][cargo-anneal] Accept cache roots beside the default from HOME (#4568)",
@@ -108575,6 +108783,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "a9fc061cd2bfea5288825569021c4e5314a0b068",
       "short": "a9fc061cd2bf",
       "subject": "[anneal] Expand MIR semantics and rustc-capture guard-mutation coverage (#4287)",
@@ -108584,6 +108793,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f84610f0bd55f864d75fbc55465bb68a1badd8ad",
       "short": "f84610f0bd55",
       "subject": "[ci] Decouple authentic Gate 2 verdicts from legacy Codex summaries (#4589)",
@@ -108593,6 +108803,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9290fbbefeb46bc086421e79563cb581d3e7acc4",
       "short": "9290fbbefeb4",
       "subject": "[theory] Add ELF64 PT_LOAD, zero-syscall, and DOITM/FEAT_DIT gates (#4528)",
@@ -108602,6 +108813,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d500583efda5368c0ac4f28e656ff4841b1fa70f",
       "short": "d500583efda5",
       "subject": "[anneal][cargo-anneal] Add --child-timeout-secs to verify (#4569)",
@@ -108611,6 +108823,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7c02b8aa0e3bce7f3b949bea2109b67ce18bff97",
       "short": "7c02b8aa0e3b",
       "subject": "[anneal][ci] Allow conditional delta Gate 2 reviews (#4556)",
@@ -108620,6 +108833,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "701ff2094a3e2b4ddb5f8f33ecc3f26e3db9484e",
       "short": "701ff2094a3e",
       "subject": "[anneal][docs] Skip the local review round on fix-only re-pushes (#4549)",
@@ -108629,6 +108843,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9e0a67b8e5c141eb644c5b7fecb9f0580e7ae4b5",
       "short": "9e0a67b8e5c1",
       "subject": "[anneal][ci] Add 0-TCB dual-polar spec adequacy harness (#4527)",
@@ -108638,6 +108853,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "c1b6971d95a3039af8f56c97ca8e7715601956af",
       "short": "c1b6971d95a3",
       "subject": "[theory] Add ExtGateKit builders and out-of-tree quickstart (#4643)",
@@ -108647,6 +108863,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "0cc4a667659d54aab96a2bd46d58afc7d7a2ffff",
       "short": "0cc4a667659d",
       "subject": "[audit] Harden autoParam, term-macro, library, and namespace checks (#4492)",
@@ -108656,6 +108873,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4ab16a5748d4d35fc8242010f4d709f09bbf138e",
       "short": "4ab16a5748d4",
       "subject": "[trusted] Add cross-language stub discharge spine (#4571)",
@@ -108665,6 +108883,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "319aae4807ed0499e43369a8d0adcb0d306bc19f",
       "short": "319aae4807ed",
       "subject": "[anneal] Split spec preflight parse-tree test (#4562)",
@@ -108674,6 +108893,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "3625c0c32072174b12da3d6cae6ede2d3d5c88ae",
       "short": "3625c0c32072",
       "subject": "[trusted] Bound name memory in the NDJSON comparator (#4520)",
@@ -108683,6 +108903,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b24113c67c6c98771224470865bc88c5e896eb74",
       "short": "b24113c67c6c",
       "subject": "[tools] Add C11 and C++20 capture and SSENF lowering pipeline (#4597)",
@@ -108692,6 +108913,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "471e16d2ccd62dc9ff2dfa8e65be212920ae4c08",
       "short": "471e16d2ccd6",
       "subject": "[anneal][tests] Split the itree mir-eval adapter into modules (#4654)",
@@ -108701,6 +108923,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4adced16ecf9e019ddb5155cc49900e36ca14744",
       "short": "4adced16ecf9",
       "subject": "[anneal][tests] Split itree_diff rustc toolchain discovery (#4660)",
@@ -108710,6 +108933,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4d1804537b5c84146689e8dca6294cddd3c65874",
       "short": "4d1804537b5c",
       "subject": "[anneal][tests] Split the testkit support regressions into modules (#4665)",
@@ -108719,6 +108943,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "c14508be497a9782203fb14be0533bcb1151b1b7",
       "short": "c14508be497a",
       "subject": "[theory] Add IEEE-754 exact-int fast path (#4666)",
@@ -108728,6 +108953,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7f95247d75443a9add42a368c47e6b713831ff4d",
       "short": "7f95247d7544",
       "subject": "[anneal][tests] Split the CLI sharding and limit tests into modules (#4662)",
@@ -108737,6 +108963,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "52e52c1e44b24992a5a143e920f141d1197812c7",
       "short": "52e52c1e44b2",
       "subject": "[anneal][tests] Split bundle_parity_and_dag tests into modules (#4671)",
@@ -108746,6 +108973,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b305110559ccda0701add0344d34030cc4df7911",
       "short": "b305110559cc",
       "subject": "[anneal-mir-eval] Split the CLI integration tests into modules (#4679)",
@@ -108755,6 +108983,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4feaf381b3def700e4ca0bf64faae71a32414b92",
       "short": "4feaf381b3de",
       "subject": "[anneal][tests] Split the CLI artifacts and overwrite tests (#4676)",
@@ -108764,6 +108993,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d23a51e24f08a7c075c7a475feb79eeebb6e6103",
       "short": "d23a51e24f08",
       "subject": "[anneal][tests] Split the audit correspondence DSL into submodules (#4680)",
@@ -108773,6 +109003,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "124a79baaa97e6830916dd25e1161512f7eeeb66",
       "short": "124a79baaa97",
       "subject": "[anneal][tests] Split the inspect artifacts and diff test (#4681)",
@@ -108782,6 +109013,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "938fe39e7a04f92e1c15bd6ffd315526b62a9e07",
       "short": "938fe39e7a04",
       "subject": "[anneal][tests] Split itree_diff trace observer into submodules (#4690)",
@@ -108791,6 +109023,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "65258a588cdcad3cf24ab0c8f131e02347548597",
       "short": "65258a588cdc",
       "subject": "[theory] Add Anneal.RepAlgebra object-geometry and overlap core (#4691)",
@@ -108800,6 +109033,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e53ceef1e2f3f71f61f98df20c3e0ea51d002e27",
       "short": "e53ceef1e2f3",
       "subject": "[theory] Add FFI boundary trampolines, region epochs, and handle borrows (#4655)",
@@ -108809,6 +109043,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7de397e046910e794e9735c9c9bf7a13f5210e1d",
       "short": "7de397e04691",
       "subject": "[anneal][tests] Split pass1_tiers_and_theory.rs into submodules (#4700)",
@@ -108818,6 +109053,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "515d19cab1da4ab569fb3f3839b97e54af02ebb1",
       "short": "515d19cab1da",
       "subject": "[anneal][spec] Split obligations unit tests into submodules (#4697)",
@@ -108827,6 +109063,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "8610999e1f88d414bc800de256acb4c9a364c18a",
       "short": "8610999e1f88",
       "subject": "[anneal][tests] Split testkit process.rs into submodules (#4701)",
@@ -108836,6 +109073,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4c9c8fb32d901aeab09f5a3707c19da7593ac10d",
       "short": "4c9c8fb32d90",
       "subject": "[anneal] Support Profile v2 structs and calls; add --exclude-trait (#4584)",
@@ -108845,6 +109083,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f21ea4b8a129022302f15a00d31cd6a08ff73232",
       "short": "f21ea4b8a129",
       "subject": "[anneal] Split the anneal-obligations library root (#4709)",
@@ -108854,6 +109093,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "661ad386dcb036d237d3f5c640ba659d3998096b",
       "short": "661ad386dcb0",
       "subject": "[anneal][tests] Split the inspect pure core I/O scan helpers (#4713)",
@@ -108863,6 +109103,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "766123e770933d818d807fbee3004e1482fc3e18",
       "short": "766123e77093",
       "subject": "[anneal][tests] Split the Pass 2 module isolation audit tests (#4715)",
@@ -108872,6 +109113,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e8124d7ab09b22fe13f5db680815f808ef6136b5",
       "short": "e8124d7ab09b",
       "subject": "[anneal][docs] Refresh README, trust guide, and cargo-anneal docs (#4661)",
@@ -108881,6 +109123,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "cd21fb1e2d5bc862664092fd468556631e40f63a",
       "short": "cd21fb1e2d5b",
       "subject": "[anneal][tests] Avoid an ETXTBSY race when relocating the CLI binary (#4719)",
@@ -108890,6 +109133,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "509ebd55214a24f39642880d40f2bc5e6a7630fe",
       "short": "509ebd55214a",
       "subject": "[anneal][tests] Split itree_diff rustc_runner.rs run-output parsers (#4725)",
@@ -108899,6 +109143,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "093a02d826ac8ce196858043576b0d59a98ecf93",
       "short": "093a02d826ac",
       "subject": "[anneal][tests] Split the suite host and stage security tests (#4726)",
@@ -108908,6 +109153,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d36e80ddc7b2cdd63b1b30d062790220ef7237bf",
       "short": "d36e80ddc7b2",
       "subject": "[anneal][tests] Split cli init_and_receipt_output.rs into submodules (#4729)",
@@ -108917,6 +109163,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "2f633fc46e357f4e9b4f4510877b2199233b015c",
       "short": "2f633fc46e35",
       "subject": "[anneal][tests] Split the suite e2e and Profile v2 lint tests (#4730)",
@@ -108926,6 +109173,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f14f4dc5cc9b71c59d86c0cd3807e606d891085a",
       "short": "f14f4dc5cc9b",
       "subject": "[anneal] Split the anneal-obligations argument parser (#4732)",
@@ -108935,6 +109183,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4824c441c52c26e656abc77964b962c2e3cf2548",
       "short": "4824c441c52c",
       "subject": "[anneal][spec] Split obligations tests/matching.rs into submodules (#4734)",
@@ -108944,6 +109193,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "eac11d03ba2f7c2a7d7af58356629c7f767e08c2",
       "short": "eac11d03ba2f",
       "subject": "[anneal] Split the anneal-obligations instantiation tests (#4736)",
@@ -108953,6 +109203,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "92a48ed0905e5383d4fc7777d2deccf2f9736cba",
       "short": "92a48ed0905e",
       "subject": "[anneal][itree] Split mir_eval_adapter/protocol.rs into submodules (#4741)",
@@ -108962,6 +109213,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d3b9db0913af238d5710b343d9c95a16cfdd0894",
       "short": "d3b9db0913af",
       "subject": "[audit] Split boundary_audit parallel_dag tests into submodules (#4743)",
@@ -108971,6 +109223,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "dd9449a3c920b854e51339f44640421a1218b5cd",
       "short": "dd9449a3c920",
       "subject": "[anneal][audit] Split target_audit term_vectors.rs into submodules (#4746)",
@@ -108980,6 +109233,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6a306e5f089b22aa137243d6c6293d634140c8c7",
       "short": "6a306e5f089b",
       "subject": "[anneal] Add modular Phase-0 tripwire CI and Git-history checker (#4759)",
@@ -108989,6 +109243,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "c603767b6e8421cbf8ed154a94be6338c20acddd",
       "short": "c603767b6e84",
       "subject": "[anneal][tests] Split the testkit case_runner module (#4748)",
@@ -108998,6 +109253,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5fe3b04b8f15ca514c6ef9565ce1c05b63a87bee",
       "short": "5fe3b04b8f15",
       "subject": "[anneal][tests] Split the suite capture and Cargo isolation tests (#4750)",
@@ -109007,6 +109263,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7f91ae180bc331bc4f975a2250ce71c998e5a2ec",
       "short": "7f91ae180bc3",
       "subject": "[zerocopy] Tighten str UTF-8 and DstLayout proofs with theory codecs (#4766)",
@@ -109016,6 +109273,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d49e1bcbf8f4fc8f62a5aa335d35c156518f6eec",
       "short": "d49e1bcbf8f4",
       "subject": "[anneal][cpp] Split lower-cpp raw.rs into cohesive submodules (#4756)",
@@ -109025,6 +109283,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4b796024f0380bdca81f24e1fc5f1da46492de0e",
       "short": "4b796024f038",
       "subject": "[anneal] Split `cfg_expansion_and_o1a_dual` sentinel tests (#4772)",
@@ -109034,6 +109293,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "425cb29c3680ff3939320294abdb31c1b5890456",
       "short": "425cb29c3680",
       "subject": "[theory] Add log-depth DAG certificate checker (#4797)",
@@ -109043,6 +109303,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ed0b4d7e817bf7258c967fbc3a24512891d12399",
       "short": "ed0b4d7e817b",
       "subject": "[anneal][testkit] Split store_sim ELF helpers (#4778)",
@@ -109052,6 +109313,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b60993ba3430c20fac1234375f5111a721d0f249",
       "short": "b60993ba3430",
       "subject": "[anneal][diff] Split miri_runner/parse.rs into submodules (#4791)",
@@ -109061,6 +109323,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ab580cb6cc0b3de7a5079b29bd7d9645e7a02539",
       "short": "ab580cb6cc0b",
       "subject": "[anneal][audit] Split forged subsumesInfo replay tests (#4794)",
@@ -109070,6 +109333,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "53e8947e607d5a89fa1e3bcaec4da3c31c1f21a7",
       "short": "53e8947e607d",
       "subject": "[anneal] Split `module_headers::import_probe` audit probe (#4782)",
@@ -109079,6 +109343,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e825a307dd20f2aa702ac713b2289a514c567c57",
       "short": "e825a307dd20",
       "subject": "[anneal][itree-diff] Split trace_observer capture impls (#4783)",
@@ -109088,6 +109353,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ea009ce133b698575e95299d890e4ec2a6798e1f",
       "short": "ea009ce133b6",
       "subject": "[anneal][tests] Split suite sharded_capture_and_cache.rs (#4786)",
@@ -109097,6 +109363,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "bb6bee506446602e4875db4a65c502439581b1e3",
       "short": "bb6bee506446",
       "subject": "[zerocopy] Verify array metadata and trailing slice bounds (#4810)",
@@ -109106,6 +109373,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ea7dcec83df4d15d37a20c85f0afbfff1023b3f2",
       "short": "ea7dcec83df4",
       "subject": "[anneal][profile-v2] Add core scalar, slice, and mem::size_of ops (#4484)",
@@ -109115,6 +109383,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "282904816ce8ef3a04de1ad41bdc2d4f3fded306",
       "short": "282904816ce8",
       "subject": "[anneal][itree-diff] Split RustcRunner discovery and execution (#4788)",
@@ -109124,6 +109393,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "70d8930eab4d2c38fa8d143b030e1d064d962d79",
       "short": "70d8930eab4d",
       "subject": "[anneal][audit] Split sysroot_alternate_order.rs into submodules (#4789)",
@@ -109133,6 +109403,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "09aa75086cb39e7a857d38352e57aa530c115133",
       "short": "09aa75086cb3",
       "subject": "[anneal][cargo-anneal] Split symlink and manifest security tests (#4800)",
@@ -109142,6 +109413,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6fc6c3e7dc8af443ecff1526a841be3e8797945b",
       "short": "6fc6c3e7dc8a",
       "subject": "[anneal][ndjson] Split v435_preflight_and_gates.rs into submodules (#4801)",
@@ -109151,6 +109423,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6a343a73ad93ec103f4adeec45a570aaa6dda16b",
       "short": "6a343a73ad93",
       "subject": "[anneal][audit] Split boundary_audit bundled_resources module (#4807)",
@@ -109160,6 +109433,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "fab3efee01d2e680a5254886844fe754954af1b7",
       "short": "fab3efee01d2",
       "subject": "[theory] Split Anneal.Generic.Erasure into four submodules (#4839)",
@@ -109169,6 +109443,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) 6973P-C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ebf1cb868d283d31247be29f47878fe14abf6197",
       "short": "ebf1cb868d28",
       "subject": "[anneal][audit] Split boundary_audit non-backsliding claims module (#4811)",
@@ -109178,6 +109453,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "fe18d803563c01222213f29a5ba343a09d1bfe59",
       "short": "fe18d803563c",
       "subject": "[anneal][tests] Split itree_diff rustc_runner invocation module (#4812)",
@@ -109187,6 +109463,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "240feba087c4d32458978431adc1dff06f441005",
       "short": "240feba087c4",
       "subject": "[anneal][audit] Split target_audit spec_preflight_parse_tree module (#4815)",
@@ -109196,6 +109473,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "1f91dc35deb410cc479d1fde0336e01eb77e4eb0",
       "short": "1f91dc35deb4",
       "subject": "[anneal][audit] Split boundary_audit pass2_compilation tests (#4820)",
@@ -109205,6 +109483,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "fef8b38fa94b9d5259fcf0ba97969ec46f4e6a1d",
       "short": "fef8b38fa94b",
       "subject": "[anneal][ndjson] Split scalar_and_adversarial_proofs.rs into submodules (#4821)",
@@ -109214,6 +109493,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e7955a97bd13f4bc10efc1605cf5a8b0b87e40e3",
       "short": "e7955a97bd13",
       "subject": "[anneal][tests] Split suite/helpers.rs into submodules (#4825)",
@@ -109223,6 +109503,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "95ea572ad24d8c5170b12a2540e74ce5ca35e78e",
       "short": "95ea572ad24d",
       "subject": "anneal: Split cargo-anneal harness tests into cohesive submodules (#4827)",
@@ -109232,6 +109513,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "14400d6d6e722b7c4666fa53d672826bb6d2d041",
       "short": "14400d6d6e72",
       "subject": "[anneal] Deduplicate InitLemmas boilerplate in unbundled theory modules (#4885)",
@@ -109241,6 +109523,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "83c17e155fb80a53fab1081ffdb6a12337656a9a",
       "short": "83c17e155fb8",
       "subject": "[anneal][itree-diff] Split outcome/authority_and_ub UB classification (#4830)",
@@ -109250,6 +109533,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4d39be7cd239c70aa6eb381507b52f5163471058",
       "short": "4d39be7cd239",
       "subject": "[anneal][itree-diff] Split MirEvalAdapter eval helpers into probe::eval (#4836)",
@@ -109259,6 +109543,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) 6973P-C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "467b054f8f8cbca8fd48060cad6526f4e94f0780",
       "short": "467b054f8f8c",
       "subject": "[anneal][diff] Extract miri_runner batch and bisect unit tests (#4837)",
@@ -109268,6 +109553,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "873360cf7be576df0f15222c42ca3292d4a6ec3d",
       "short": "873360cf7be5",
       "subject": "[anneal][profile-v2] Model split_at_mut panic-abort and disjoint spans (#4485)",
@@ -109277,6 +109563,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e0f661b06804dbb82046436e135928288ab148c3",
       "short": "e0f661b06804",
       "subject": "[anneal][diff] Extract shrinker nonmonotonic and deadline unit tests (#4842)",
@@ -109286,6 +109573,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "c639c17abb4f54c8946cde58f1443e7cd832db09",
       "short": "c639c17abb4f",
       "subject": "[anneal][itree-diff] Extract workspace root and corpus loading helpers (#4844)",
@@ -109295,6 +109583,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "2ddf5dd351de9e14e4e02334752e6c37b76228ee",
       "short": "2ddf5dd351de",
       "subject": "[anneal] Deduplicate remaining marker proof units via MarkerCrate (#4924)",
@@ -109304,6 +109593,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "806b82a5ce0f80c0452eeb078c064f760f3dadc6",
       "short": "806b82a5ce0f",
       "subject": "[anneal][itree-diff] Extract capture, provenance, and Miri framing tests (#4848)",
@@ -109313,6 +109603,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b1a7f193c1593c729e7138e025e91382e5e604d0",
       "short": "b1a7f193c159",
       "subject": "[anneal] Scope unused_spec_binding to SpecPreflight declarations (#4480)",
@@ -109322,6 +109613,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "dda4eee6cc69470a5e084b8b2cada0d58a8efc1d",
       "short": "dda4eee6cc69",
       "subject": "[anneal][scaffold] Split scaffold CLI integration tests (#4852)",
@@ -109331,6 +109623,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "0ffc705c0f6dca684ea2cfc4873eea376c56cb7a",
       "short": "0ffc705c0f6d",
       "subject": "[anneal][sandbox] Split sandbox_escape root tests into submodules (#4853)",
@@ -109340,6 +109633,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b64c5d8ca2d1a8fc917cd59cdb3189465fd176c4",
       "short": "b64c5d8ca2d1",
       "subject": "[anneal][rustc-capture] Split feature_allowlist sentinel tests (#4857)",
@@ -109349,6 +109643,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "03311c5fc99d988516c4b070a897a0d1458cb693",
       "short": "03311c5fc99d",
       "subject": "[anneal][lower-cpp] Extract C11, static-local, and jump gap tests (#4860)",
@@ -109358,6 +109653,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "2f340b4a4a05e3f87c585e36b7bbae0c2d78a73b",
       "short": "2f340b4a4a05",
       "subject": "[anneal][lower-cpp] Extract raw function parser into submodule (#4864)",
@@ -109367,6 +109663,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "de4fad0929391e006e589d0879cc25dde6f3b341",
       "short": "de4fad092939",
       "subject": "[anneal-mir-eval] Split top 5 canary tests out of semantics.rs (#4868)",
@@ -109376,6 +109673,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "d633d6be90c9699564b24e856b1d51b4bcbe8f47",
       "short": "d633d6be90c9",
       "subject": "[anneal][itree-diff] Split lean_trace_runner invocations module (#4874)",
@@ -109385,6 +109683,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "f21239b3571006a065df300f138738febf7966de",
       "short": "f21239b35710",
       "subject": "[anneal][itree-diff] Extract protocol fault outcome parser (#4875)",
@@ -109394,6 +109693,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ec9b138638b42331353aade514fa8494dde33294",
       "short": "ec9b138638b4",
       "subject": "[anneal][cargo-anneal] Extract split_store_bwrap fixture helpers (#4878)",
@@ -109403,6 +109703,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "31c9c9c9237927b3c627a0ec7bffeae8e5be3adb",
       "short": "31c9c9c92379",
       "subject": "[anneal][tests] Split inspect spec-warnings and provenance (#4883)",
@@ -109412,6 +109713,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "fcc9555633a6527d55081836bf8bdaabc95dda33",
       "short": "fcc9555633a6",
       "subject": "anneal-mir-eval: split schema_v5_golden index/metadata tests (#4888)",
@@ -109421,6 +109723,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b60d659a82417e687f7b240d2de900bd08769e0e",
       "short": "b60d659a8241",
       "subject": "[anneal][tests] Split ancestor and cargo-home toolchain checks (#4893)",
@@ -109430,6 +109733,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "cbf6a00928309e39e338a76c5f893414720acb23",
       "short": "cbf6a0092830",
       "subject": "[anneal][tests] Add ABI and bundle guard tests in lower-cpp (#4894)",
@@ -109439,6 +109743,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "adb8583db9aad1217a784175e1dc8ae779570857",
       "short": "adb8583db9aa",
       "subject": "[anneal][itree_diff] Test rustc invocation flags and env forwarding (#4897)",
@@ -109448,6 +109753,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "dbde77a117b82c7cb584739b32f6ad7db8af1c9d",
       "short": "dbde77a117b8",
       "subject": "[anneal][itree-diff] Test cache-dir and env corpus-dir collisions (#4900)",
@@ -109457,6 +109763,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "362aca49d9acbb84d34292cefab03babfdd60b28",
       "short": "362aca49d9ac",
       "subject": "[ci] Verify base advances on fail-closed Tier 0/1 delta reviews (#4768)",
@@ -109466,6 +109773,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5b5d2e6d29a2eee3200cc2516ae27cf4c97fe319",
       "short": "5b5d2e6d29a2",
       "subject": "[ci] Add pre-push pull request preflight runner (#4954)",
@@ -109475,6 +109783,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "a0c6d3d65a7b872272707293fcf06e6f98542be4",
       "short": "a0c6d3d65a7b",
       "subject": "[ci] Bump ci-core plan timeout pin to 2f8b27b6 (#5081)",
@@ -109484,6 +109793,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ed9beff3fa1109d9e1ef916480c1d0a929205e8c",
       "short": "ed9beff3fa11",
       "subject": "[anneal] Admit owned heap data and recursive structs in Profile v2 (#4737)",
@@ -109493,6 +109803,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "cc37c194feea86400ac1792d8639d0581dd0360f",
       "short": "cc37c194feea",
       "subject": "[ci] Bump ci-core pin to v0.1.8 engine (edabd09c) (#5089)",
@@ -109502,6 +109813,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "c43145cfd23a7ad7531b4b522be93060d48a0400",
       "short": "c43145cfd23a",
       "subject": "test(cli): harden `--artifacts` preflight rejection checks (#5095)",
@@ -109511,6 +109823,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "73f95a9b854c1b2dd9fb3d4ad4f547813d2a9563",
       "short": "73f95a9b854c",
       "subject": "anneal/tests: harden CLI sharding and guard tests (#5106)",
@@ -109520,6 +109833,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "fed7caa1898f9c881542b119741070b8ef0328a8",
       "short": "fed7caa1898f",
       "subject": "test(cli): harden `verify` output format and color precedence checks (#5100)",
@@ -109529,6 +109843,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "03e1fee027127baae85b17a41d8a451894c93e6b",
       "short": "03e1fee02712",
       "subject": "[anneal] Add Profile v2 framing and byte-level facts for Vec (#5105)",
@@ -109538,6 +109853,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "9d01d951b03128f06b08a24457fc45df414589db",
       "short": "9d01d951b031",
       "subject": "[anneal] Harden Tier 1 and Tier 2 seccomp and Landlock isolation tests (#5123)",
@@ -109547,6 +109863,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "094fb28e9c8a97daf3688c83b1f20399e110c786",
       "short": "094fb28e9c8a",
       "subject": "[tests] Harden CLI tool-path and setup error tests (#5121)",
@@ -109556,6 +109873,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "864b0ecbf5201628964db0c108737db7ffe39bee",
       "short": "864b0ecbf520",
       "subject": "anneal: harden Cargo config syntax and workspace LCA suite tests (#5127)",
@@ -109565,6 +109883,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6eb1fada58260175e7bb2c7702b1204782f3ad1f",
       "short": "6eb1fada5826",
       "subject": "[cargo-anneal] Test inspect --max-receipt-bytes (#5109)",
@@ -109574,6 +109893,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "7342c059fe4d32e50fe9f9aa8897cd9f039a0f22",
       "short": "7342c059fe4d",
       "subject": "[anneal] Test --overwrite-artifacts input, alias, and refusal guards (#5101)",
@@ -109583,6 +109903,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b52663d8a27d57ba3233263b5984696145b1ce04",
       "short": "b52663d8a27d",
       "subject": "[cargo-anneal] Harden CLI fast-check dev-mode tests (#5094)",
@@ -109592,6 +109913,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "4ec65126e6823e25afd4418630ffff28374c7b3c",
       "short": "4ec65126e682",
       "subject": "tests(sandbox): cover custom-prefix sibling hiding and lib checks (#5132)",
@@ -109601,6 +109923,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "464f19139be0d259249d33ebef85e703d9c7e537",
       "short": "464f19139be0",
       "subject": "[cargo-anneal] Harden correspondence provenance inspect tests (#5086)",
@@ -109610,6 +109933,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "52f57d16cab0c7265fe6c2126e6eb25357af1a4e",
       "short": "52f57d16cab0",
       "subject": "[anneal][cli] Test sharding bounds, plan drift, and manifest checks (#5078)",
@@ -109619,6 +109943,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "af49882b9be6eddabb6734fb376842fc2419dd53",
       "short": "af49882b9be6",
       "subject": "[anneal] Pin Lean v4.35.0 and its runtime libraries on every triple (#4646)",
@@ -109628,6 +109953,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "29754195bad7a2cec94254b2d936f2308f13717a",
       "short": "29754195bad7",
       "subject": "[itree-diff] Add unit tests for KnownBugsExport (#5076)",
@@ -109637,6 +109963,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5c444cd8c3c4638cb6f8733aebbdd91b04f03094",
       "short": "5c444cd8c3c4",
       "subject": "[anneal] Allow zero-sized mutable references to immutable allocations (#4816)",
@@ -109646,6 +109973,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ba06e82e9d2f1345cdde81343ac18e7888b76135",
       "short": "ba06e82e9d2f",
       "subject": "tests(sandbox): cover Tier 1 seccomp/rootfs and Tier 2 syscall filters (#5136)",
@@ -109655,6 +109983,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "750adfbec0d2dfd3f1a2c224f42e5c9fe22b75ab",
       "short": "750adfbec0d2",
       "subject": "cargo-anneal: harden toolchain-file and Cargo probe boundary tests (#5145)",
@@ -109664,6 +109993,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "91119c5734a6cc1e2d6da2eda57998396c09f10a",
       "short": "91119c5734a6",
       "subject": "[tests] Harden sandbox inspector_headers coverage (#5143)",
@@ -109673,6 +110003,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "6dc0a34a3d4ed73673eeaa5632cd2bc0005a2ddc",
       "short": "6dc0a34a3d4e",
       "subject": "[anneal][differential] Test shrink rank, narrowing, and literals (#5073)",
@@ -109682,6 +110013,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "482682ebc4fbe45b6eddf96ff490fcfcb9a5985e",
       "short": "482682ebc4fb",
       "subject": "[anneal][scaffold] Test CLI help, exit codes, and module validation (#5069)",
@@ -109691,6 +110023,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "8ac87c36a218e320b8c8bacf71fe097f002b4f50",
       "short": "8ac87c36a218",
       "subject": "anneal/tests: harden CLI failure-hint and card tests (#5114)",
@@ -109700,6 +110033,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "a6cfc73c6807204c2bc306290c4c2f03da5ec578",
       "short": "a6cfc73c6807",
       "subject": "[anneal][differential] Test Miri runner validation and batch parser (#5066)",
@@ -109709,6 +110043,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "e5efac3b090edb7d469e036922cf6859ebb267f8",
       "short": "e5efac3b090e",
       "subject": "anneal-spec: support byte literals, as casts, and ensures |ret| hint (#5155)",
@@ -109718,6 +110053,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "b87104b5f4f732ad7e8338cd972067968e7b8d10",
       "short": "b87104b5f4f7",
       "subject": "[anneal] Refuse ambient CTFE caller-location and macro channels (#4495)",
@@ -109727,6 +110063,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "5f1ed734191a7bf3d8f619eb7e20f6cae9d063a1",
       "short": "5f1ed734191a",
       "subject": "[anneal][diff] Add unit tests for mir-eval JSON value and arg codecs (#5062)",
@@ -109736,6 +110073,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "63b223817bea78293a1c978db54f8038830789d1",
       "short": "63b223817bea",
       "subject": "[anneal][differential] Add report passing-gate and SHA-256 unit tests (#5060)",
@@ -109745,6 +110083,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "3b7a1d4b6cdbdec064ee40330ecb2a2fa855ff93",
       "short": "3b7a1d4b6cdb",
       "subject": "[anneal] Require the NDJSON comparator for pinned verdicts (#4647)",
@@ -109754,6 +110093,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "dee819a4f427a5af41a3b5c8b39fd2379f322ac9",
       "short": "dee819a4f427",
       "subject": "[anneal][differential] Add mir-eval executable and path filter tests (#5059)",
@@ -109763,6 +110103,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "57e713b270d627183b65b7e2c2f86509e013b3d7",
       "short": "57e713b270d6",
       "subject": "[anneal][testkit] Add MirWpFixtureSpec render and override unit tests (#5054)",
@@ -109772,6 +110113,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "8eabc89a4caa7f3254b0b84ce242a3718c48f55f",
       "short": "8eabc89a4caa",
       "subject": "[anneal][diff] Add unit tests for verdict scalar and outcome helpers (#5053)",
@@ -109781,6 +110123,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "57c89ce078fc124e9322c64b9642938f4d1ad7f9",
       "short": "57c89ce078fc",
       "subject": "anneal-audit: harden target-audit replay and origin tests (#5159)",
@@ -109790,6 +110133,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "ff5ffe037ae856717cf14ce20cdd299b7180c312",
       "short": "ff5ffe037ae8",
       "subject": "[tests] Harden target audit module headers coverage (#5169)",
@@ -109799,6 +110143,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "67a8d1dbbe5a6d0dbed346a78126561d7489c871",
       "short": "67a8d1dbbe5a",
       "subject": "[anneal] Add unit tests for TraceVerdict classification (#5177)",
@@ -109808,6 +110153,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/zerocopy",
       "sha": "a7555c45309e65d3d7618c5400cd45cab25c31b0",
       "short": "a7555c45309e",
       "subject": "[anneal] Harden theory_manifest and scan_lean_tree tests (#5182)",
@@ -109817,6 +110163,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "688df594ec96ca86103acfe9d3554d9233417992",
       "short": "688df594ec96",
       "subject": "[trusted] Support Lean 4.35 and 4.37-pre audit and MIR APIs (#643)",
@@ -109826,6 +110173,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "edc64e88e487212d55401167323ed26e5a87d94e",
       "short": "edc64e88e487",
       "subject": "[anneal-cpp] Lift fixed vtables, variadics, and JNIEnv* provenance (#709)",
@@ -109835,6 +110183,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "58b993fa3b74e0a6515250692c76f4c64f949c59",
       "short": "58b993fa3b74",
       "subject": "[itree-diff] Test rustc probe, sysroot, and exec edges (#708)",
@@ -109844,6 +110193,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "dbb2ae53ac1d429095f0df348d4aa341843cf682",
       "short": "dbb2ae53ac1d",
       "subject": "[differential] Test Miri parsing, sysroot, and fuzz batch edges (#714)",
@@ -109853,6 +110203,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "8affaae2f51f7da6cc64b2fd1ad20479ba93f36b",
       "short": "8affaae2f51f",
       "subject": "[differential] Test LeanSession group and WP edges (#716)",
@@ -109862,6 +110213,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "1a60949aad8080f5d083aabd2edeacfe0d39078d",
       "short": "1a60949aad80",
       "subject": "[differential] Test CARGO_HOME and rustup edge paths (#721)",
@@ -109871,6 +110223,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "cf1cd6e064db3ee9037c393c3be01a17510632f1",
       "short": "cf1cd6e064db",
       "subject": "[anneal-statement] Test render unsafe-signature and kernel meta edges (#724)",
@@ -109880,6 +110233,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "4e4df15ba6175754c3148148156db632e8e8d2dd",
       "short": "4e4df15ba617",
       "subject": "[theory] Add zero-TCB Anneal.Stdlib models and intrinsic registry (#702)",
@@ -109889,6 +110243,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "474446efe3da130aa7e2d0d7d145bf4f3f9e48e9",
       "short": "474446efe3da",
       "subject": "corpus-scan: add compile-time evaluation hooks and CTFE audit (#234)",
@@ -109898,6 +110253,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "ac6e47be2d8ae0f843b7a95769efe22d3cb0b209",
       "short": "ac6e47be2d8a",
       "subject": "[anneal-spec] Invert facade MSRV and lower proof hints to Hints.lean (#613)",
@@ -109907,6 +110263,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "fc272e33f037588ccd81b6a528bda26e38185a3f",
       "short": "fc272e33f037",
       "subject": "corpus-scan: classify MIR local types, generics, and box dereferences (#240)",
@@ -109916,6 +110273,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "4ad81da4274cfa6a285a2e252c49d772bfba9c10",
       "short": "4ad81da4274c",
       "subject": "[ci] Shard ws-test heavy groups, ws-meta, and dogfood-full (#735)",
@@ -109925,6 +110283,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "7eb629ad3be3a25e7f8be214e408ddc564ae95c0",
       "short": "7eb629ad3be3",
       "subject": "Split Step.lean into 7 clusters and decouple leaf guard refutations (#176)",
@@ -109934,6 +110293,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "65b5d332dff8180c774115256f33e5edd9d2fa85",
       "short": "65b5d332dff8",
       "subject": "corpus-scan: walk MIR statements, places, rvalues, casts, and drops (#243)",
@@ -109943,6 +110303,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "8b73d98158e8fe0863777855ca01f4c4721d0364",
       "short": "8b73d98158e8",
       "subject": "[anneal] Add Profile v2 byte, zeroed, size_of_val, str, and cast ops (#648)",
@@ -109952,6 +110313,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "1fc7916ea734776897e2d88c4ea8699b00b9f8fc",
       "short": "1fc7916ea734",
       "subject": "ci: parallelize ci-tests and balance ws-test critical path (#757)",
@@ -109961,6 +110323,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "cec325f2be592618a664162322e15ec1949a382b",
       "short": "cec325f2be59",
       "subject": "corpus-scan: validate compound and read-only memory constants (#245)",
@@ -109970,6 +110333,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "38efa2133c9329d7cda3b44a597cbd823c4a6bfb",
       "short": "38efa2133c93",
       "subject": "audit: look up Program and Body fields from kernel constructor metadata (#763)",
@@ -109979,6 +110343,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "ff22413a78ec48249db18d1661274e58385d6e88",
       "short": "ff22413a78ec",
       "subject": "ci: add per-module Merkle-DAG .olean cache and main-base slot (#759)",
@@ -109988,6 +110353,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "e155395b3d1103a7fa9c0d29cfb58799b585cd1a",
       "short": "e155395b3d11",
       "subject": "Add zero-TCB Anneal.Stdlib.Char proof module (#760)",
@@ -109997,6 +110363,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "f1cf67b0030c01e4b49e1f1137ba7cde6f8c392f",
       "short": "f1cf67b0030c",
       "subject": "[differential] Add provenance-tagged scalar and pointer-splice probes (#765)",
@@ -110006,6 +110373,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "25ac754588dfb49216862d2c26dcdfbee9afc019",
       "short": "25ac754588df",
       "subject": "[theory] Split Anneal.MirSymExec.V2.Canaries into 7 cohesive submodules (#767)",
@@ -110015,6 +110383,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "7fd2065dcb2ae998fdb57c22715aa020da6a9d77",
       "short": "7fd2065dcb2a",
       "subject": "ci: check semantic parity between corpus scanner, capture, and Lean (#262)",
@@ -110024,6 +110393,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "40966d3dda325c5e85a8eacc7f4e8f911342c010",
       "short": "40966d3dda32",
       "subject": "Add zero-TCB Anneal.Stdlib.Cmp proof module (#769)",
@@ -110033,6 +110403,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "79316f9191c6e6eb76ce5c42a8b4c160a98543ff",
       "short": "79316f9191c6",
       "subject": "[ci] Add local 0-TCB MIR op/type scaffolder and unit tests (#770)",
@@ -110042,6 +110413,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "4f78dcd391b9920ce5b36963b337ec7e175d91d8",
       "short": "4f78dcd391b9",
       "subject": "Add zero-TCB Anneal.Stdlib.Try proof module (#776)",
@@ -110051,6 +110423,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "4adaa66f0e9103e68629f15c0b4995777d73946f",
       "short": "4adaa66f0e91",
       "subject": "[theory] Split MirSymExec.V2.{Exec,Soundness} into cohesive submodules (#779)",
@@ -110060,6 +110433,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "3df508b68d5c649cf08fd4f55c7a0534ae5b9fe9",
       "short": "3df508b68d5c",
       "subject": "Add wrapping_sub, ne_bytes, and leading_zeros to Anneal.Stdlib.Num (#777)",
@@ -110069,6 +110443,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "30fe4e36a33fb104d27a0a639a5c51639bd9e270",
       "short": "30fe4e36a33f",
       "subject": "[tests] Add Profile v2 CTFE raw-ptr and AddressOf litmus suite (#781)",
@@ -110078,6 +110453,7 @@
     {
       "cpu_model": "AMD EPYC 9V45 96-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "0e5d48aaa1c225ba50f7fb1eb4e92c0f6cf003e1",
       "short": "0e5d48aaa1c2",
       "subject": "[rustc-capture] Split ir/tests.rs into cohesive submodules (#784)",
@@ -110087,6 +110463,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "90f72812e9ecbf5d99a51bf938c1e48e11396789",
       "short": "90f72812e9ec",
       "subject": "Add zero-TCB Anneal.Stdlib.Default proof module (#778)",
@@ -110096,6 +110473,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "81134003aca7422583eb29fa2824dd0ebad91801",
       "short": "81134003aca7",
       "subject": "[ci] Give balances_large_captured_lists the 240s nextest budget (#788)",
@@ -110105,6 +110483,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "1d034f122dfc1e295e544566f40c9d885d2a72ed",
       "short": "1d034f122dfc",
       "subject": "Add zero-TCB Anneal.Stdlib.Str proof module (#780)",
@@ -110114,6 +110493,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "ac080459051ffde9744eb73fd157e488449653ac",
       "short": "ac080459051f",
       "subject": "Add zero-TCB Anneal.Stdlib.Clone proof module (#783)",
@@ -110123,6 +110503,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "18207a659ce46745954e6451c6f06fcbd8cff261",
       "short": "18207a659ce4",
       "subject": "Add zero-TCB Anneal.Stdlib.Array proof module (#785)",
@@ -110132,6 +110513,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "ba6d4f8c8fe3c66aca740b43d4393bb2c645ca2f",
       "short": "ba6d4f8c8fe3",
       "subject": "[theory] Split MirWp.V2Memory and MirSymExec into submodules (#773)",
@@ -110141,6 +110523,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "4b931004e6932817a25a83966fd0a18c973baa63",
       "short": "4b931004e693",
       "subject": "Add zero-TCB Anneal.Stdlib.Ptr proof module (#787)",
@@ -110150,6 +110533,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "dcb3468d12c794dd0ad63b5efc32c0367e0feaf7",
       "short": "dcb3468d12c7",
       "subject": "[audit] Modularize TrustedBoundary.lean into 6 submodules (#775)",
@@ -110159,6 +110543,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "ad510cf9fc418b74d436be7c4ed1df1599a9bd54",
       "short": "ad510cf9fc41",
       "subject": "Add zero-TCB Anneal.Stdlib.NonZero proof module (#789)",
@@ -110168,6 +110553,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "1ef65c49fa1d396f0c2b9567a051697fc1e493b8",
       "short": "1ef65c49fa1d",
       "subject": "Add zero-TCB Anneal.Stdlib.NumAlign proof module (#790)",
@@ -110177,6 +110563,7 @@
     {
       "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "496c741098c40d92a7f84086f718f7b0c77388f0",
       "short": "496c741098c4",
       "subject": "rustc-capture: elide -Cpanic=abort cleanup blocks and !needs_drop Drop (#796)",
@@ -110186,6 +110573,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "b0b3b4be2af9d82caac835d53f0e1dfed9dd1ba9",
       "short": "b0b3b4be2af9",
       "subject": "Widen PtrToPtr slice casts, usize BinOp::Offset, and unchecked shifts (#797)",
@@ -110195,6 +110583,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "94d707e2fe73427c524859f33a9559d3d71c1402",
       "short": "94d707e2fe73",
       "subject": "Add zero-TCB Anneal.Stdlib.SysrootNum proof module (#792)",
@@ -110204,6 +110593,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) 6973P-C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "3fee1b17bd6c9e1630b85ab582a5acaf36d1b7bf",
       "short": "3fee1b17bd6c",
       "subject": "Admit nested wide refs and owned primitive tuples in Profile v2 (#794)",
@@ -110213,6 +110603,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "6892754c53fa72e135606c6ba9087450d0a8d9af",
       "short": "6892754c53fa",
       "subject": "Split RvalueStep.lean into 8 acyclic submodules behind a facade (#801)",
@@ -110222,6 +110613,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "1e77253db18a6e58c5f87c7c5fa3dd5d19ef59e6",
       "short": "1e77253db18a",
       "subject": "rustc-capture: admit SHA-256-pinned --extern crates in --select captures (#803)",
@@ -110231,6 +110623,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "bff1b612996cc68246c1cf0113566111a9d352ef",
       "short": "bff1b612996c",
       "subject": "rustc-capture: lower static non-escaping closures to direct calls (#811)",
@@ -110240,6 +110633,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "25b3c7c80a4945b7175080ce6051721dff94d72f",
       "short": "25b3c7c80a49",
       "subject": "rustc-capture: abort on literal-message panics under -Cpanic=abort (#814)",
@@ -110249,6 +110643,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "72775fbb111c91399cf811f1c76bf31a94701461",
       "short": "72775fbb111c",
       "subject": "rustc-capture: admit concrete instantiations of generic local ADTs (#819)",
@@ -110258,6 +110653,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "3c9511de6d493394f61461f99226095c4819c1d4",
       "short": "3c9511de6d49",
       "subject": "rustc-capture: admit closed where-clauses on non-generic definitions (#818)",
@@ -110267,6 +110663,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) 6973P-C",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "86aa5f9da8373ebb88a7f14ed18337c1def6224a",
       "short": "86aa5f9da837",
       "subject": "[ci] Add post-mortem stall localizer to anneal-lsp (#483)",
@@ -110276,6 +110673,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "7d435983245849472c7865ac3924acf5c685e403",
       "short": "7d4359832458",
       "subject": "Pin Lean trust tiers to cartridges and flag candidate tiers in receipts (#807)",
@@ -110285,6 +110683,7 @@
     {
       "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "4109018be3c958a89f4715cd95eddb1abad30015",
       "short": "4109018be3c9",
       "subject": "Leave candidate trusted code unowned and gate fork PRs (#806)",
@@ -110294,6 +110693,7 @@
     {
       "cpu_model": "AMD EPYC 7763 64-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "30a1cea5f087a6486ef39bf4e0ddf11499b31957",
       "short": "30a1cea5f087",
       "subject": "theory/Backend/Core: prove OR-to-add alignment rules for zerocopy (#823)",
@@ -110303,6 +110703,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": true,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "ae688ab6cedded0d482937f2df24f300a2544553",
       "short": "ae688ab6cedd",
       "subject": "rustc-capture: admit f32 and f64 as opaque bit patterns (#824)",
@@ -110312,6 +110713,7 @@
     {
       "cpu_model": "AMD EPYC 9V74 80-Core Processor",
       "hw_changed": false,
+      "repo_url": "https://github.com/google/anneal",
       "sha": "6cc1e1ed4c869c8738be59a186abb06b6e5ddd11",
       "short": "6cc1e1ed4c86",
       "subject": "theory/Stdlib: add Anneal.Stdlib.SignedSaturating proof module (#827)",
