@@ -460,16 +460,15 @@ pub(super) fn rvalue<'tcx>(
                 let enum_raw = ty::Ty::new_adt(tcx, tcx.adt_def(*adt_did), substs);
                 adt_enum_aggregate(tcx, typing_env, enum_raw, *variant, &ops.raw)?
             }
-            // A variant of a crate-local fieldless enum (`ty` admits it as
-            // `ir::Ty::Enum` only when no variant has fields, see above). Its
-            // aggregate has no operands, and its value is the variant itself
-            // (`Trusted.MirSemantics.evalFieldlessEnumAggregateV2`), whose
-            // discriminant becomes the tag only when the value is stored.
+            // A variant of a crate-local fieldless enum (`ty` lowers it to
+            // `ir::Ty::Enum` when its layout matches its tag, or to
+            // `ir::Ty::AdtEnum` when overaligned via `#[repr(align(N))]`). Its
+            // aggregate has no operands, and its value is the variant itself.
             mir::AggregateKind::Adt(adt_did, variant, substs, _, None)
                 if adt_did.is_local() && tcx.adt_def(*adt_did).is_enum() && substs.is_empty() =>
             {
                 let enum_ir = ty(tcx, ty::Ty::new_adt(tcx, tcx.adt_def(*adt_did), substs))?;
-                if !matches!(enum_ir, ir::Ty::Enum(_)) || !ops.is_empty() {
+                if !matches!(enum_ir, ir::Ty::Enum(_) | ir::Ty::AdtEnum(_)) || !ops.is_empty() {
                     return Err(format!("unsupported fieldless enum aggregate: {value:?}"));
                 }
                 ir::Rvalue::AggregateAdtEnum {

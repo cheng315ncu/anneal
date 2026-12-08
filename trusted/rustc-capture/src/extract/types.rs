@@ -107,21 +107,50 @@ fn empty_enum_ty<'tcx>(
     let layout = tcx
         .layout_of(TypingEnv::fully_monomorphized().as_query_input(t))
         .map_err(|err| format!("failed to compute enum layout for {t:?}: {err}"))?;
-    if !layout.is_uninhabited()
-        || !matches!(layout.variants, Variants::Empty)
-        || layout.size.bytes() != 0
-        || layout.align.abi.bytes() != 1
+    if layout.is_uninhabited()
+        && matches!(layout.variants, Variants::Empty)
+        && layout.size.bytes() == 0
+        && layout.align.abi.bytes() == 1
     {
-        return Err(format!(
-            "zero-variant enum layout (size {}, align {}, variants {:?}, uninhabited {}) \
-             disagrees with uninhabited 1-aligned ZST: {t:?}",
-            layout.size.bytes(),
-            layout.align.abi.bytes(),
-            layout.variants,
-            layout.is_uninhabited(),
-        ));
+        return Ok(ir::Ty::Never);
     }
-    Ok(ir::Ty::Never)
+    // Overaligned crate-local zero-variant enums (`#[repr(align(N))] enum E`)
+    // carry alignment > 1, so lowering them to 1-aligned `MirTy.never` would
+    // lose pointer/access alignment. Lower them to `MirTy.adtEnum` with
+    // `AdtTagEncoding::Empty` and exact `align_log2`.
+    if adt.did().is_local()
+        && !adt.repr().packed()
+        && layout.is_uninhabited()
+        && matches!(layout.variants, Variants::Empty)
+        && layout.size.bytes() == 0
+    {
+        let discr = int_ty(t.discriminant_ty(tcx))
+            .map_err(|err| format!("unsupported enum discriminant type for {t:?}: {err}"))?;
+        let align_log2 = layout.align.abi.bytes().trailing_zeros();
+        let aty = ir::AdtEnumTy::try_new(
+            enum_id(tcx, adt.did()),
+            true,
+            0,
+            align_log2,
+            discr,
+            Vec::new(),
+            0,
+            IntTy { width: IntWidth::I8, signed: false },
+            (0, 0),
+            ir::AdtTagEncoding::Empty,
+            Vec::new(),
+        )
+        .map_err(|reason| format!("{reason}: {t:?}"))?;
+        return Ok(ir::Ty::AdtEnum(Box::new(aty)));
+    }
+    Err(format!(
+        "zero-variant enum layout (size {}, align {}, variants {:?}, uninhabited {}) \
+         disagrees with uninhabited 1-aligned ZST: {t:?}",
+        layout.size.bytes(),
+        layout.align.abi.bytes(),
+        layout.variants,
+        layout.is_uninhabited(),
+    ))
 }
 
 /// Extract the in-memory tag representation of a fieldless enum from `rustc`'s
@@ -778,7 +807,29 @@ pub(super) fn ty_in<'tcx>(
             // https://github.com/rust-lang/rust/blob/f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1/compiler/rustc_abi/src/lib.rs#L198-L204
             let discr = int_ty(t.discriminant_ty(tcx))
                 .map_err(|err| format!("unsupported enum discriminant type for {t:?}: {err}"))?;
-            let tag_repr = enum_tag_repr(tcx, t, adt.variants().len())?;
+            let tag_repr = match enum_tag_repr(tcx, t, adt.variants().len()) {
+                Ok(tag_repr) => tag_repr,
+                Err(tag_err) => {
+                    // Overaligned fieldless enums (`#[repr(uN, align(N))]`,
+                    // `#[repr(align(N))]`) have a layout size or alignment
+                    // larger than their tag, so Profile v1's padding-free
+                    // `MirTy.enum` cannot model them. Lower them to Profile v2
+                    // `MirTy.adtEnum` with exact size, alignment, tag offset,
+                    // and uninitialized padding bytes.
+                    if adt.repr().align.is_some() {
+                        return adt_enum_ty(
+                            tcx,
+                            t,
+                            adt,
+                            args,
+                            enum_id(tcx, adt.did()),
+                            true,
+                            visiting,
+                        );
+                    }
+                    return Err(tag_err);
+                }
+            };
             // `discriminants` computes explicit and implicit discriminants;
             // it is not safe to substitute the enumeration index here. Record
             // explicit discriminant `AnonConst`s as selected constant roots so
@@ -1118,19 +1169,22 @@ pub(super) fn variant_struct_id(id: u32, vidx: usize) -> u32 {
     u32::from_be_bytes([digest[0], digest[1], digest[2], digest[3]])
 }
 
-/// Translate the payload enum `t` (a crate-local enum, or a concrete
-/// instantiation of a generic one, with a
-/// variant that has fields, `Result<T, E>`, or an `Option<T>` without a
-/// `MirTy.option` layout) into [`ir::Ty::AdtEnum`], reading its tag and
-/// every variant's field offsets from `rustc`'s layout (`Variants::Single`,
-/// or `Variants::Multiple { tag, tag_encoding, tag_field, .. }`).
+/// Translate the payload or overaligned/uninhabited enum `t` (a crate-local
+/// enum, a concrete instantiation of a generic one, `Result<T, E>`,
+/// `ControlFlow<B, C>`, or an `Option<T>` without a `MirTy.option` layout)
+/// into [`ir::Ty::AdtEnum`], reading its tag and every variant's field offsets
+/// from `rustc`'s layout (`Variants::Empty`, `Variants::Single`, or
+/// `Variants::Multiple { tag, tag_encoding, tag_field, .. }`).
 /// https://github.com/rust-lang/rust/blob/f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1/compiler/rustc_abi/src/lib.rs#L1937-L2000
 ///
 /// As for structs ([`struct_ty`]), admission refuses a `Drop` impl, unsafe
 /// fields, interior mutability, `packed` representations, references and raw
-/// pointers in fields, and fields outside the owned data fragment; it also
-/// refuses uninhabited variants and `Variants::Empty`. Each field's model
-/// layout must agree with `rustc`'s layout of its type, and
+/// pointers in fields (other than shared references in `Result<&T, E>`-shaped
+/// enums), and fields outside the owned data fragment. Completely uninhabited
+/// enums lower with [`ir::AdtTagEncoding::Empty`], and uninhabited variants of
+/// inhabited `Variants::Single` and `Variants::Multiple` enums lower via
+/// [`ir::StructTy::try_new_uninhabited_variant`]. Each field's model layout
+/// must agree with `rustc`'s layout of its type, and
 /// [`ir::AdtEnumTy::try_new`] checks the rest of
 /// `Trusted.MirSemantics.adtEnumHeadWfV2` and `adtVariantsWfV2`.
 pub(super) fn adt_enum_ty<'tcx>(
@@ -1158,10 +1212,9 @@ pub(super) fn adt_enum_ty<'tcx>(
     let layout = tcx
         .layout_of(typing_env.as_query_input(t))
         .map_err(|err| format!("failed to compute enum layout for {t:?}: {err}"))?;
-    if layout.is_uninhabited() {
-        return Err(format!("uninhabited enums are unsupported: {t:?}"));
-    }
     let n = adt.variants().len();
+    let uninhabited_enum = layout.is_uninhabited();
+    let all_fieldless = adt.variants().iter().all(|v| v.fields.is_empty());
     let int_tag = |prim: Primitive| -> Result<IntTy> {
         match prim {
             Primitive::Int(integer, signed) => Ok(IntTy {
@@ -1183,55 +1236,90 @@ pub(super) fn adt_enum_ty<'tcx>(
             other => Err(format!("non-integer enum tag primitive {other:?}: {t:?}")),
         }
     };
-    // `Variants::Single { index }` holds one inhabited variant, recorded in
-    // the tag range; its other variants must be uninhabited (checked below
-    // and in [`ir::AdtEnumTy::try_new`]).
-    let single = match &layout.variants {
-        Variants::Single { index } => Some(index.as_usize()),
-        _ => None,
+    // `Variants::Single { index }` on an inhabited enum holds one inhabited
+    // variant, recorded in the tag range; its other variants must be
+    // uninhabited (checked below and in [`ir::AdtEnumTy::try_new`]). An
+    // uninhabited enum (`Variants::Empty`, or `Variants::Single` with
+    // `layout.is_uninhabited()`) lowers to `AdtTagEncoding::Empty`.
+    let single = if uninhabited_enum {
+        None
+    } else {
+        match &layout.variants {
+            Variants::Single { index } => Some(index.as_usize()),
+            _ => None,
+        }
     };
-    let (encoding, tag_offset, tag, tag_valid_range) = match &layout.variants {
-        Variants::Single { index } if index.as_usize() < n => (
-            ir::AdtTagEncoding::Single,
+    let (encoding, tag_offset, tag, tag_valid_range) = if uninhabited_enum {
+        match &layout.variants {
+            Variants::Empty => {}
+            Variants::Single { index } if index.as_usize() < n => {}
+            other => {
+                return Err(format!(
+                    "unsupported uninhabited enum variant layout {other:?}: {t:?}"
+                ));
+            }
+        }
+        (
+            ir::AdtTagEncoding::Empty,
             0,
             IntTy {
                 width: IntWidth::I8,
                 signed: false,
             },
-            (index.as_u32() as u128, index.as_u32() as u128),
-        ),
-        Variants::Multiple {
-            tag,
-            tag_encoding,
-            tag_field,
-            ..
-        } => {
-            let tag_ty = int_tag(tag.primitive())?;
-            let FieldsShape::Arbitrary { offsets, .. } = &layout.fields else {
-                return Err(format!("unexpected enum field layout: {t:?}"));
-            };
-            let tag_offset = offsets
-                .get(*tag_field)
-                .ok_or_else(|| format!("no layout for the tag field of {t:?}"))?;
-            let tag_offset = usize::try_from(tag_offset.bytes())
-                .map_err(|_| format!("enum tag offset overflows usize in {t:?}"))?;
-            let range = tag.valid_range(&tcx);
-            let encoding = match tag_encoding {
-                TagEncoding::Direct => ir::AdtTagEncoding::Direct,
-                TagEncoding::Niche {
-                    untagged_variant,
-                    niche_variants,
-                    niche_start,
-                } => ir::AdtTagEncoding::Niche {
-                    untagged: untagged_variant.as_u32(),
-                    first: niche_variants.start.as_u32(),
-                    last: niche_variants.last.as_u32(),
-                    start: *niche_start,
-                },
-            };
-            (encoding, tag_offset, tag_ty, (range.start, range.end))
+            (0, 0),
+        )
+    } else {
+        match &layout.variants {
+            Variants::Single { index } if index.as_usize() < n => {
+                if all_fieldless && layout.size.bytes() != 0 {
+                    return Err(format!(
+                        "non-zero-sized single-variant fieldless enum layout is unsupported: {t:?}"
+                    ));
+                }
+                (
+                    ir::AdtTagEncoding::Single,
+                    0,
+                    IntTy {
+                        width: IntWidth::I8,
+                        signed: false,
+                    },
+                    (index.as_u32() as u128, index.as_u32() as u128),
+                )
+            }
+            Variants::Multiple {
+                tag,
+                tag_encoding,
+                tag_field,
+                ..
+            } => {
+                let tag_ty = int_tag(tag.primitive())?;
+                let tag_offset = match &layout.fields {
+                    FieldsShape::Arbitrary { offsets, .. } => *offsets
+                        .get(*tag_field)
+                        .ok_or_else(|| format!("no layout for the tag field of {t:?}"))?,
+                    FieldsShape::Primitive if tag_field.as_usize() == 0 => Size::ZERO,
+                    _ => return Err(format!("unexpected enum field layout: {t:?}")),
+                };
+                let tag_offset = usize::try_from(tag_offset.bytes())
+                    .map_err(|_| format!("enum tag offset overflows usize in {t:?}"))?;
+                let range = tag.valid_range(&tcx);
+                let encoding = match tag_encoding {
+                    TagEncoding::Direct => ir::AdtTagEncoding::Direct,
+                    TagEncoding::Niche {
+                        untagged_variant,
+                        niche_variants,
+                        niche_start,
+                    } => ir::AdtTagEncoding::Niche {
+                        untagged: untagged_variant.as_u32(),
+                        first: niche_variants.start.as_u32(),
+                        last: niche_variants.last.as_u32(),
+                        start: *niche_start,
+                    },
+                };
+                (encoding, tag_offset, tag_ty, (range.start, range.end))
+            }
+            other => return Err(format!("unsupported enum variant layout {other:?}: {t:?}")),
         }
-        other => return Err(format!("unsupported enum variant layout {other:?}: {t:?}")),
     };
     let discr = int_ty(t.discriminant_ty(tcx))
         .map_err(|err| format!("unsupported enum discriminant type for {t:?}: {err}"))?;
@@ -1258,22 +1346,40 @@ pub(super) fn adt_enum_ty<'tcx>(
     let cx = rustc_middle::ty::layout::LayoutCx::new(tcx, typing_env);
     let mut variants = Vec::with_capacity(n);
     for (vidx, variant) in adt.variants().iter_enumerated() {
-        let vlayout = layout.for_variant(&cx, vidx);
-        // Only a variant that a `Variants::Single` layout does not hold may be
-        // uninhabited, such as `Ok(Infallible)` of `Result<Infallible, E>`.
-        if vlayout.is_uninhabited() && single.is_none_or(|i| i == vidx.as_usize()) {
-            return Err(format!("uninhabited enum variants are unsupported: {t:?}"));
-        }
-        // An uninhabited variant of a `Variants::Single` enum has the
-        // `uninhabited_variant` layout: its fields all at offset 0
-        // (`FieldsShape::Union`), or none.
-        // https://github.com/rust-lang/rust/blob/f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1/compiler/rustc_abi/src/layout/simple.rs#L128-L139
-        let offsets: Vec<rustc_abi::Size> = match &vlayout.fields {
-            FieldsShape::Arbitrary { offsets, .. } => offsets.iter().copied().collect(),
-            FieldsShape::Union(count) if vlayout.is_uninhabited() => {
-                vec![rustc_abi::Size::ZERO; count.get()]
+        // Never call `layout.for_variant` on `Variants::Empty` (rustc panics).
+        // When the whole enum is uninhabited, every variant is uninhabited and
+        // its unlaid-out fields sit at synthetic offset 0.
+        let (variant_uninhabited, offsets): (bool, Vec<Size>) = if uninhabited_enum {
+            (true, vec![Size::ZERO; variant.fields.len()])
+        } else {
+            let vlayout = layout.for_variant(&cx, vidx);
+            let var_uninhab = vlayout.is_uninhabited();
+            if var_uninhab
+                && (single == Some(vidx.as_usize())
+                    || matches!(
+                        encoding,
+                        ir::AdtTagEncoding::Niche { untagged, .. }
+                            if untagged as usize == vidx.as_usize()
+                    ))
+            {
+                return Err(format!(
+                    "uninhabited variant {} cannot be the untagged variant of {t:?}",
+                    vidx.as_usize()
+                ));
             }
-            _ => return Err(format!("unexpected enum variant field layout: {t:?}")),
+            // An uninhabited variant has `rustc_abi`'s `uninhabited_variant`
+            // layout: its fields all at offset 0 (`FieldsShape::Union`), or
+            // none.
+            // https://github.com/rust-lang/rust/blob/f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1/compiler/rustc_abi/src/layout/simple.rs#L128-L139
+            let offs = match &vlayout.fields {
+                FieldsShape::Arbitrary { offsets, .. } => offsets.iter().copied().collect(),
+                FieldsShape::Union(count) if var_uninhab => {
+                    vec![Size::ZERO; count.get()]
+                }
+                FieldsShape::Primitive if variant.fields.is_empty() => Vec::new(),
+                _ => return Err(format!("unexpected enum variant field layout: {t:?}")),
+            };
+            (var_uninhab, offs)
         };
         if offsets.len() != variant.fields.len() {
             return Err(format!("enum variant layout field count disagrees with {t:?}"));
@@ -1325,13 +1431,33 @@ pub(super) fn adt_enum_ty<'tcx>(
             fields.push(field_ty);
             field_offsets.push(offset);
         }
-        let sty = ir::StructTy::try_new_variant(
-            variant_struct_id(id, vidx.as_usize()),
-            size,
-            align_log2,
-            field_offsets,
-            fields,
-        )
+        // Fail closed if `rustc`'s variant inhabitedness disagrees with the
+        // model's `is_inhabited_v2` predicate (e.g. a field whose model
+        // inhabitedness differs from `rustc`).
+        let model_uninhabited = !fields.iter().all(ir::Ty::is_inhabited_v2);
+        if variant_uninhabited != model_uninhabited {
+            return Err(format!(
+                "enum variant {} inhabitedness disagrees with model in {t:?}",
+                vidx.as_usize()
+            ));
+        }
+        let sty = if variant_uninhabited {
+            ir::StructTy::try_new_uninhabited_variant(
+                variant_struct_id(id, vidx.as_usize()),
+                size,
+                align_log2,
+                field_offsets,
+                fields,
+            )
+        } else {
+            ir::StructTy::try_new_variant(
+                variant_struct_id(id, vidx.as_usize()),
+                size,
+                align_log2,
+                field_offsets,
+                fields,
+            )
+        }
         .map_err(|reason| format!("enum variant {}: {reason}: {t:?}", vidx.as_usize()))?;
         variants.push(ir::Ty::Struct(sty));
     }

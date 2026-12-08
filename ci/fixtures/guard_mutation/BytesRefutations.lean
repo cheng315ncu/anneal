@@ -2266,4 +2266,31 @@ theorem refute_bytes_v2_eval_const_lit_float_width :
       .ok (.scalar ⟨.i32, false, BitVec.ofNat 128 0x7fc00001⟩) :=
   ⟨rfl, rfl⟩
 
+/-- Guard `bytes_adt_empty_decode_none`: `adtDecodeVariantV2` returns `.ok none`
+(faulting `.undefined` in callers) for `.empty`-encoded uninhabited enums. -/
+theorem refute_bytes_adt_empty_decode_none :
+    adtDecodeVariantV2 profileV2TargetEndian
+      ⟨76, 0, 4, .isize, true, [], 0, .i8, false, 0, 0, .empty⟩ [] =
+      .ok none :=
+  rfl
+
+/-- Guard `bytes_adt_uninhabited_variant_decode_none`: decoding an uninhabited
+variant carrying an oversized `FieldsShape::Union` payload (`B(u64, Empty)`
+inside a 4-byte `Direct` enum) returns `.ok none` (UB) rather than failing
+`.unsupported`, while inhabited variant `A(u8)` decodes normally. -/
+theorem refute_bytes_adt_uninhabited_variant_decode_none :
+    let ty : MirTy :=
+      .adtEnum ⟨77, 4, 1, .isize, true, [0, 1, 2], 0, .i8, false, 0, 2,
+          .direct⟩
+        [.struct_ ⟨771, 4, 1, [1]⟩ [.int .i8 false],
+         .struct_ ⟨772, 4, 1, [0, 0]⟩ [.int .i64 false, .never],
+         .struct_ ⟨773, 4, 1, [2]⟩ [.int .i16 false]]
+    decodeValV2 profileV2TargetEndian ty
+      [.init 1 none, .init 0 none, .init 0 none, .init 0 none] =
+      .ok none ∧
+    decodeValV2 profileV2TargetEndian ty
+      [.init 0 none, .init 7 none, .init 0 none, .init 0 none] =
+      .ok (some (.adtVal 0 (.tuple [.scalar ⟨.i8, false, BitVec.ofNat 128 7⟩]))) :=
+  ⟨rfl, rfl⟩
+
 end GuardMutation

@@ -485,6 +485,8 @@ fn stage2_fuzz_campaign_admitted_subset_and_ub_probes_pass_live() {
 // `.config/nextest.toml`.
 #[path = "differential_oracle/drop_cleanup_abort_probes.rs"]
 mod drop_cleanup_abort_probes;
+#[path = "differential_oracle/enum_uninhabited_overaligned_probes.rs"]
+mod enum_uninhabited_overaligned_probes;
 #[path = "differential_oracle/float_scalar_probes.rs"]
 mod float_scalar_probes;
 #[path = "differential_oracle/non_null_probes.rs"]

@@ -1819,3 +1819,35 @@ replacement = """
 fixture_module = "BytesRefutations"
 theorem_name = "refute_bytes_v2_eval_const_lit_float_width"
 sanity_module = "PositiveSanity"
+
+[[guards]]
+guard_id = "bytes_adt_empty_decode_none"
+target_file = "trusted/lean/Trusted/MirSemantics/Bytes.lean"
+target_module = "Trusted/MirSemantics/Bytes"
+description = "adtDecodeVariantV2 returns .ok none for .empty-encoded uninhabited enums"
+anchor = """
+  match l.encoding with
+  | .empty => .ok none
+  | .single => .ok (some l.tagValidStart)"""
+replacement = """
+  match l.encoding with
+  | .empty => .ok (some 0)
+  | .single => .ok (some l.tagValidStart)"""
+fixture_module = "BytesRefutations"
+theorem_name = "refute_bytes_adt_empty_decode_none"
+sanity_module = "PositiveSanity"
+
+[[guards]]
+guard_id = "bytes_adt_uninhabited_variant_decode_none"
+target_file = "trusted/lean/Trusted/MirSemantics/Bytes.lean"
+target_module = "Trusted/MirSemantics/Bytes"
+description = "decodeValNthV2 returns .ok none immediately for uninhabited enum variants"
+anchor = """
+    | 0, t :: _ =>
+      if !isInhabitedV2Ty t then .ok none else decodeValV2 endian t bytes"""
+replacement = """
+    | 0, t :: _ =>
+      if false then .ok none else decodeValV2 endian t bytes"""
+fixture_module = "BytesRefutations"
+theorem_name = "refute_bytes_adt_uninhabited_variant_decode_none"
+sanity_module = "PositiveSanity"

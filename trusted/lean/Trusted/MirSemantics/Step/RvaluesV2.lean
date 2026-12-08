@@ -1795,7 +1795,7 @@ noncomputable def tbReadMemDiscriminant (st : StateTb) (aid base : Nat)
       if !MirTy.beq dstTy (.int l.discrWidth l.discrSigned) then .error .unsupported
       else andThen (readBytes st.mem ⟨aid, base⟩ eLay.size eLay.alignLog2) fun allBytes =>
         let (tagRel, tagSz) :=
-          match l.encoding with | .single => (0, 0) | _ => (l.tagOffset, l.tagWidth.byteSize)
+          match l.encoding with | .single | .empty => (0, 0) | _ => (l.tagOffset, l.tagWidth.byteSize)
         let stRes :=
           if Nat.beq tagSz 0 then .ok st
           else tbAccessMem st (Option.some aid) tagOpt (base + tagRel) tagSz .read

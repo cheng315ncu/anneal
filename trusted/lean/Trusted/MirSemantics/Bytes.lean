@@ -603,6 +603,7 @@ noncomputable def adtDecodeVariantV2 (endian : TargetEndian)
     (l : AdtEnumLayout) (bytes : List AllocByte) :
     Except FaultKind (Option Nat) :=
   match l.encoding with
+  | .empty => .ok none
   | .single => .ok (some l.tagValidStart)
   | enc =>
     let tagBytes := (bytes.drop l.tagOffset).take l.tagWidth.byteSize
@@ -647,7 +648,7 @@ variants outside `first..=last`, which `rustc` cannot represent, have
 none. -/
 noncomputable def adtTagValueV2 (l : AdtEnumLayout) (v : Nat) : Option Nat :=
   match l.encoding with
-  | .single => none
+  | .empty | .single => none
   | .direct =>
     match getElem? l.discriminants v with
     | some d =>
@@ -1184,12 +1185,16 @@ mutual
         | .ok (some v), .ok (some vs) => .ok (some (v :: vs))
     | _, _ => .error .unsupported
 
-  /-- `decodeValV2` of `bytes` at element `i` of `tys`. -/
+  /-- `decodeValV2` of `bytes` at element `i` of `tys`. An uninhabited
+  variant payload returns `.ok none` immediately (faulting `.undefined` in
+  callers, matching `UninhabitedEnumVariantRead`) without decoding its
+  unlaid-out `FieldsShape::Union` fields. -/
   noncomputable def decodeValNthV2 (endian : TargetEndian)
       (bytes : List AllocByte) :
       Nat → List MirTy → Except FaultKind (Option Val)
     | _, [] => .error .unsupported
-    | 0, t :: _ => decodeValV2 endian t bytes
+    | 0, t :: _ =>
+      if !isInhabitedV2Ty t then .ok none else decodeValV2 endian t bytes
     | i + 1, _ :: ts => decodeValNthV2 endian bytes i ts
 end
 

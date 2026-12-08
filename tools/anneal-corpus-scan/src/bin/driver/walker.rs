@@ -78,7 +78,8 @@ pub(super) fn is_const_plain_data<'tcx>(
             if adt.is_enum() {
                 return !adt.variants().is_empty()
                     && adt.variants().iter().all(|v| v.fields.is_empty())
-                    && classify::enum_layout_ok(tcx, t, adt.variants().len());
+                    && classify::adt_enum_layout_ok(tcx, t, adt)
+                    && tcx.layout_of(mono.as_query_input(t)).is_ok_and(|l| !l.is_uninhabited());
             }
             let repr = adt.repr();
             if !adt.is_struct()
@@ -298,6 +299,21 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
         }
     }
 
+    fn adt_enum_downcast_ok(&self, cur: Ty<'tcx>, var: usize) -> bool {
+        match *cur.kind() {
+            ty::Adt(a, al)
+                if a.is_enum()
+                    && !classify::is_core_opt(self.tcx, a.did())
+                    && ((a.did().is_local() && al.is_empty())
+                        || (al.len() == 2
+                            && classify::is_core_result_or_cf(self.tcx, a.did()))) =>
+            {
+                var < a.variants().len() && classify::adt_enum_layout_ok(self.tcx, cur, a)
+            }
+            _ => false,
+        }
+    }
+
     fn place(&mut self, p: &mir::Place<'tcx>, sp: Span, role: Role) {
         use mir::ProjectionElem as PE;
         let mut cur = self.body.local_decls[p.local].ty;
@@ -313,15 +329,21 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
             let opt = self.opt_downcast_inner(cur, 1).is_some()
                 && !self.promoted.contains(&p.local)
                 && matches!(proj, [PE::Downcast(_, v), PE::Field(f, _)] if v.as_usize() == 1 && f.as_usize() == 0);
+            let adt_enum_move = !self.promoted.contains(&p.local)
+                && matches!(proj, [PE::Downcast(_, v), PE::Field(f, _)]
+                    if f.as_usize() == 0
+                        && self.adt_enum_downcast_ok(cur, v.as_usize())
+                        && matches!(*cur.kind(), ty::Adt(a, _) if a.variant(*v).fields.len() == 1));
             let field_chain = matches!(proj.first(), Some(PE::Field(..)))
                 && field_dc
                 && has_v2_layout(self.tcx, self.tenv, cur);
-            if !tup && !tup_nested && !opt && !field_chain {
+            if !tup && !tup_nested && !opt && !adt_enum_move && !field_chain {
                 self.blk(PLACE_B);
             }
         }
         let promoted_ref = self.promoted_box.contains(&p.local);
-        let (mut saw_deref, mut saw_slice, mut saw_dc) = (false, false, false);
+        let (mut saw_deref, mut saw_slice, mut saw_dc, mut saw_opt_dc) =
+            (false, false, false, false);
         for (i, e) in p.projection.iter().enumerate() {
             match e {
                 PE::Deref => {
@@ -345,10 +367,11 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                     }
                 }
                 PE::Field(f, _) if saw_dc => {
-                    if f.as_usize() != 0 {
+                    if saw_opt_dc && f.as_usize() != 0 {
                         self.blk(PLACE_B);
                     }
                     saw_dc = false;
+                    saw_opt_dc = false;
                 }
                 PE::Field(..) if matches!(cur.kind(), ty::Adt(a, _) if a.is_union()) => {
                     self.fail(UnsafeCls::UnionFieldAccess, "ty_union", sp);
@@ -376,27 +399,43 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                 }
                 PE::Downcast(_, v) => {
                     let inner = self.opt_downcast_inner(cur, v.as_usize());
-                    let bad_mem =
-                        (saw_deref || self.promoted.contains(&p.local) || role == Role::Ref)
-                            && (saw_slice
-                                || inner.is_some_and(|it| {
-                                    it.is_bool()
-                                        || it.is_unit()
-                                        || classify::is_vec_ty(self.tcx, it).is_some_and(|ev| {
-                                            !self.layout(ev).is_some_and(|l| {
-                                                !l.is_unsized() && l.size > Size::ZERO
+                    if inner.is_some() {
+                        let bad_mem =
+                            (saw_deref || self.promoted.contains(&p.local) || role == Role::Ref)
+                                && (saw_slice
+                                    || inner.is_some_and(|it| {
+                                        it.is_bool()
+                                            || it.is_unit()
+                                            || classify::is_vec_ty(self.tcx, it).is_some_and(|ev| {
+                                                !self.layout(ev).is_some_and(|l| {
+                                                    !l.is_unsized() && l.size > Size::ZERO
+                                                })
                                             })
-                                        })
-                                }));
-                    if inner.is_none()
-                        || role == Role::Addr
-                        || saw_dc
-                        || (saw_deref && role == Role::Write)
-                        || bad_mem
-                    {
+                                    }));
+                        if role == Role::Addr
+                            || saw_dc
+                            || (saw_deref && role == Role::Write)
+                            || bad_mem
+                        {
+                            self.blk(PLACE_B);
+                        }
+                        saw_dc = true;
+                        saw_opt_dc = true;
+                    } else if self.adt_enum_downcast_ok(cur, v.as_usize()) {
+                        if role == Role::Addr
+                            || saw_dc
+                            || saw_slice
+                            || (saw_deref && role == Role::Write)
+                        {
+                            self.blk(PLACE_B);
+                        }
+                        saw_dc = true;
+                        saw_opt_dc = false;
+                    } else {
                         self.blk(PLACE_B);
+                        saw_dc = true;
+                        saw_opt_dc = false;
                     }
-                    saw_dc = true;
                 }
                 _ => self.blk(PLACE_B),
             }
@@ -628,10 +667,14 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
             }
             ty::Adt(adt, _) if adt.is_enum() => {
                 let Some(l) = self.layout(raw_ty) else { return false };
-                if l.size == Size::ZERO {
+                if l.is_uninhabited() {
+                    false
+                } else if l.size == Size::ZERO {
                     matches!(cv, mir::ConstValue::ZeroSized)
-                } else {
+                } else if classify::enum_layout_ok(self.tcx, raw_ty, adt.variants().len()) {
                     self.decode_scalar_const_bits(l, cv).is_some()
+                } else {
+                    self.decode_rodata_bytes_ok(l, false, cv)
                 }
             }
             ty::Adt(adt, _) if adt.is_struct() => {
@@ -864,10 +907,18 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                             || (did.is_local()
                                 && adt.is_enum()
                                 && args.is_empty()
-                                && ops.is_empty()
                                 && !adt.has_dtor(self.tcx)
-                                && adt.variants().iter().all(|v| v.fields.is_empty())
-                                && adt.variants().get(*var).is_some())
+                                && adt
+                                    .variants()
+                                    .get(*var)
+                                    .is_some_and(|v| v.fields.len() == ops.len()))
+                            || (args.len() == 2
+                                && adt.is_enum()
+                                && classify::is_core_result_or_cf(self.tcx, *did)
+                                && adt
+                                    .variants()
+                                    .get(*var)
+                                    .is_some_and(|v| v.fields.len() == ops.len()))
                             || (args.len() == 1
                                 && var.as_usize() == 0
                                 && classify::is_core_range(self.tcx, *did))
@@ -1084,7 +1135,7 @@ pub(super) fn owned_data_info<'tcx>(
                 };
                 let ok = owned_data_info(tcx, tenv, a, visiting, next).0
                     && owned_data_info(tcx, tenv, b, visiting, next).0
-                    && tcx.layout_of(mono.as_query_input(t)).is_ok_and(|l| !l.is_uninhabited());
+                    && classify::adt_enum_layout_ok(tcx, t, adt);
                 return (ok, ok);
             }
             if args.len() == 1 && adt.is_struct() && classify::is_core_range(tcx, adt.did()) {
@@ -1108,13 +1159,20 @@ pub(super) fn owned_data_info<'tcx>(
             }
             if adt.is_enum() {
                 if adt.variants().is_empty() {
-                    let ok = classify::enum_layout_ok(tcx, t, 0);
-                    return (ok, false);
+                    if classify::enum_layout_ok(tcx, t, 0) {
+                        return (true, false);
+                    }
+                    let ok = classify::adt_enum_layout_ok(tcx, t, adt);
+                    return (ok, ok);
                 }
                 let fieldless = adt.variants().iter().all(|v| v.fields.is_empty());
                 if fieldless {
-                    let ok = classify::enum_layout_ok(tcx, t, adt.variants().len());
+                    let ok = classify::enum_layout_ok(tcx, t, adt.variants().len())
+                        || classify::adt_enum_layout_ok(tcx, t, adt);
                     return (ok, ok);
+                }
+                if !classify::adt_enum_layout_ok(tcx, t, adt) {
+                    return (false, false);
                 }
                 visiting.push(adt.did());
                 let ok = adt.all_fields().all(|f| {
@@ -1122,9 +1180,7 @@ pub(super) fn owned_data_info<'tcx>(
                         return false;
                     };
                     owned_data_info(tcx, tenv, ft, visiting, next).0
-                }) && tcx
-                    .layout_of(mono.as_query_input(t))
-                    .is_ok_and(|l| !l.is_uninhabited());
+                });
                 visiting.pop();
                 return (ok, ok);
             }

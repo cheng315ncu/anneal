@@ -1790,3 +1790,212 @@ fn validate_constant_admits_heap_free_rec_adt_variant_and_refuses_heap_variant()
             .is_ok()
     );
 }
+
+#[test]
+fn adt_enum_try_new_admits_uninhabited_and_overaligned_enums_and_rejects_malformed() {
+    let u8_int = IntTy { width: IntWidth::I8, signed: false };
+    let isize_ty = IntTy { width: IntWidth::Isize, signed: true };
+    let u8_ty = Ty::Int(u8_int);
+    let u16_ty = Ty::Int(IntTy { width: IntWidth::I16, signed: false });
+    let u64_ty = Ty::Int(IntTy { width: IntWidth::I64, signed: false });
+
+    // 0-variant overaligned enum (`#[repr(align(16))] enum AlignEmpty {}`).
+    let align_empty = AdtEnumTy::try_new(
+        950,
+        true,
+        0,
+        4,
+        isize_ty,
+        vec![],
+        0,
+        u8_int,
+        (0, 0),
+        AdtTagEncoding::Empty,
+        vec![],
+    )
+    .unwrap();
+    let align_empty_ty = Ty::AdtEnum(Box::new(align_empty));
+    assert!(!align_empty_ty.is_inhabited_v2());
+    assert_eq!(align_empty_ty.v2_layout(), Some((0, 4)));
+    assert!(validate_constant(&align_empty_ty, &ConstLit::ZeroSized).is_err());
+
+    // 1-variant uninhabited payload enum (`enum OnlyEmpty { A(u64, Empty) }`)
+    // with oversized unlaid-out `u64` field at offset 0.
+    let v_big_empty = Ty::Struct(
+        StructTy::try_new_uninhabited_variant(
+            951,
+            0,
+            0,
+            vec![0, 0],
+            vec![u64_ty.clone(), Ty::Never],
+        )
+        .unwrap(),
+    );
+    let only_empty = AdtEnumTy::try_new(
+        952,
+        true,
+        0,
+        0,
+        isize_ty,
+        vec![0],
+        0,
+        u8_int,
+        (0, 0),
+        AdtTagEncoding::Empty,
+        vec![v_big_empty],
+    )
+    .unwrap();
+    let only_empty_ty = Ty::AdtEnum(Box::new(only_empty));
+    assert!(!only_empty_ty.is_inhabited_v2());
+
+    // `StructTy::try_new_uninhabited_variant` refuses an inhabited field list.
+    assert!(
+        StructTy::try_new_uninhabited_variant(953, 4, 2, vec![0], vec![u8_ty.clone()]).is_err()
+    );
+
+    // `Empty` encoding refuses an inhabited variant.
+    let v_inhab_zst = Ty::Struct(StructTy::try_new(954, 0, 0, vec![], vec![]).unwrap());
+    assert!(
+        AdtEnumTy::try_new(
+            955,
+            true,
+            0,
+            0,
+            isize_ty,
+            vec![0],
+            0,
+            u8_int,
+            (0, 0),
+            AdtTagEncoding::Empty,
+            vec![v_inhab_zst.clone()],
+        )
+        .is_err()
+    );
+
+    // `Direct` encoding with an uninhabited middle variant carrying an
+    // oversized field (`enum ThreeBig { A(u8), B(u64, Empty), C(u16) }`,
+    // size 4, align 2, tag u8 at offset 0).
+    let v_a = Ty::Struct(StructTy::try_new(961, 4, 1, vec![1], vec![u8_ty.clone()]).unwrap());
+    let v_b = Ty::Struct(
+        StructTy::try_new_uninhabited_variant(
+            962,
+            4,
+            1,
+            vec![0, 0],
+            vec![u64_ty.clone(), Ty::Never],
+        )
+        .unwrap(),
+    );
+    let v_c = Ty::Struct(StructTy::try_new(963, 4, 1, vec![2], vec![u16_ty]).unwrap());
+    let three_big = AdtEnumTy::try_new(
+        960,
+        true,
+        4,
+        1,
+        isize_ty,
+        vec![0, 1, 2],
+        0,
+        u8_int,
+        (0, 2),
+        AdtTagEncoding::Direct,
+        vec![v_a, v_b, v_c],
+    )
+    .unwrap();
+    assert!(Ty::AdtEnum(Box::new(three_big)).is_inhabited_v2());
+
+    // `Single` encoding rejects an uninhabited selected variant and admits a
+    // nested uninhabited `AdtEnum` (`only_empty_ty`) as the other variant.
+    let v_uninhab_nested = Ty::Struct(
+        StructTy::try_new_uninhabited_variant(965, 0, 0, vec![0], vec![only_empty_ty]).unwrap(),
+    );
+    assert!(
+        AdtEnumTy::try_new(
+            966,
+            true,
+            0,
+            0,
+            isize_ty,
+            vec![0, 1],
+            0,
+            u8_int,
+            (0, 0),
+            AdtTagEncoding::Single,
+            vec![v_inhab_zst.clone(), v_uninhab_nested.clone()],
+        )
+        .is_ok()
+    );
+    assert!(
+        AdtEnumTy::try_new(
+            967,
+            true,
+            0,
+            0,
+            isize_ty,
+            vec![0, 1],
+            0,
+            u8_int,
+            (1, 1),
+            AdtTagEncoding::Single,
+            vec![v_inhab_zst, v_uninhab_nested],
+        )
+        .is_err()
+    );
+
+    // `Niche` encoding rejects an uninhabited untagged variant.
+    let v_niche_uninhab = Ty::Struct(
+        StructTy::try_new_uninhabited_variant(971, 1, 0, vec![0], vec![Ty::Never]).unwrap(),
+    );
+    let v_niche_unit = Ty::Struct(StructTy::try_new(972, 1, 0, vec![], vec![]).unwrap());
+    assert!(
+        AdtEnumTy::try_new(
+            970,
+            true,
+            1,
+            0,
+            isize_ty,
+            vec![0, 1],
+            0,
+            u8_int,
+            (0, 2),
+            AdtTagEncoding::Niche { untagged: 0, first: 1, last: 1, start: 2 },
+            vec![v_niche_uninhab, v_niche_unit],
+        )
+        .is_err()
+    );
+
+    // Overaligned fieldless enum (`#[repr(u8, align(4))] enum A4 { X, Y }`).
+    let v_empty_4 = || Ty::Struct(StructTy::try_new(981, 4, 2, vec![], vec![]).unwrap());
+    let over_a4 = AdtEnumTy::try_new(
+        980,
+        true,
+        4,
+        2,
+        u8_int,
+        vec![0, 1],
+        0,
+        u8_int,
+        (0, 1),
+        AdtTagEncoding::Direct,
+        vec![v_empty_4(), v_empty_4()],
+    )
+    .unwrap();
+    assert_eq!(Ty::AdtEnum(Box::new(over_a4)).v2_layout(), Some((4, 2)));
+
+    // Alignment above `2^29` is rejected (matching `Nat.ble l.alignLog2 29`).
+    assert!(
+        AdtEnumTy::try_new(
+            985,
+            true,
+            0,
+            30,
+            isize_ty,
+            vec![],
+            0,
+            u8_int,
+            (0, 0),
+            AdtTagEncoding::Empty,
+            vec![],
+        )
+        .is_err()
+    );
+}
