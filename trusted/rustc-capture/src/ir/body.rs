@@ -1700,6 +1700,68 @@ impl Body {
                             Ty::Slice { elem: e } if e.is_sized_no_ref() || e.is_owned_data()
                         ) && dst_ty == usize_ty => {}
                         (
+                            CoreCallOp::SliceAsPtr { elem },
+                            [Ty::Ref {
+                                mutability: Mutability::Shared,
+                                pointee,
+                            }],
+                        ) if elem.is_sized()
+                            && elem.is_supported_v2_pointee()
+                            && matches!(&**pointee, Ty::Slice { elem: e } if **e == *elem)
+                            && dst_ty
+                                == Ty::RawPtr {
+                                    mutability: Mutability::Shared,
+                                    pointee: Box::new(elem.clone()),
+                                } => {}
+                        (
+                            CoreCallOp::SliceAsMutPtr { elem },
+                            [Ty::Ref {
+                                mutability: Mutability::Mut,
+                                pointee,
+                            }],
+                        ) if elem.is_sized()
+                            && elem.is_supported_v2_pointee()
+                            && matches!(&**pointee, Ty::Slice { elem: e } if **e == *elem)
+                            && dst_ty
+                                == Ty::RawPtr {
+                                    mutability: Mutability::Mut,
+                                    pointee: Box::new(elem.clone()),
+                                } => {}
+                        (
+                            CoreCallOp::SliceFromRawParts { elem },
+                            [Ty::RawPtr {
+                                mutability: Mutability::Shared,
+                                pointee,
+                            }, len_ty],
+                        ) if elem.is_sized()
+                            && elem.is_supported_v2_pointee()
+                            && **pointee == *elem
+                            && *len_ty == usize_ty
+                            && dst_ty
+                                == Ty::Ref {
+                                    mutability: Mutability::Shared,
+                                    pointee: Box::new(Ty::Slice {
+                                        elem: Box::new(elem.clone()),
+                                    }),
+                                } => {}
+                        (
+                            CoreCallOp::SliceFromRawPartsMut { elem },
+                            [Ty::RawPtr {
+                                mutability: Mutability::Mut,
+                                pointee,
+                            }, len_ty],
+                        ) if elem.is_sized()
+                            && elem.is_supported_v2_pointee()
+                            && **pointee == *elem
+                            && *len_ty == usize_ty
+                            && dst_ty
+                                == Ty::Ref {
+                                    mutability: Mutability::Mut,
+                                    pointee: Box::new(Ty::Slice {
+                                        elem: Box::new(elem.clone()),
+                                    }),
+                                } => {}
+                        (
                             CoreCallOp::SliceGetUncheckedRangeTo,
                             [Ty::Ref {
                                 mutability: in_mut,
@@ -2498,7 +2560,11 @@ impl Body {
                         | CoreCallOp::PtrCopyNonoverlapping { .. }
                         | CoreCallOp::PtrCopyFromNonoverlapping { .. }
                         | CoreCallOp::NonNullNewUnchecked { .. }
-                        | CoreCallOp::PtrCast { .. } => {
+                        | CoreCallOp::PtrCast { .. }
+                        | CoreCallOp::SliceAsPtr { .. }
+                        | CoreCallOp::SliceAsMutPtr { .. }
+                        | CoreCallOp::SliceFromRawParts { .. }
+                        | CoreCallOp::SliceFromRawPartsMut { .. } => {
                             check_move_definitely_disjoint(args, dst.local)?;
                         }
                         _ => {}
@@ -3153,6 +3219,10 @@ impl Body {
                         | CoreCallOp::SliceIndexRangeFrom { elem: ty, .. }
                         | CoreCallOp::SliceIsEmpty { elem: ty }
                         | CoreCallOp::SliceSplitAt { elem: ty, .. }
+                        | CoreCallOp::SliceAsPtr { elem: ty }
+                        | CoreCallOp::SliceAsMutPtr { elem: ty }
+                        | CoreCallOp::SliceFromRawParts { elem: ty }
+                        | CoreCallOp::SliceFromRawPartsMut { elem: ty }
                         | CoreCallOp::OptionIsSome { inner: ty }
                         | CoreCallOp::OptionIsNone { inner: ty }
                         | CoreCallOp::OptionTake { inner: ty }

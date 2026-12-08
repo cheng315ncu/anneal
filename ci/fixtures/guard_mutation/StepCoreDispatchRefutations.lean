@@ -399,4 +399,77 @@ theorem refute_step_v2_non_null_new_unchecked_guards :
       .error .unsupported :=
   ⟨rfl, rfl, rfl, rfl⟩
 
+private def tbSliceAlloc1 : Allocation :=
+  { allocId := 1
+    alignLog2 := 0
+    mutability := .mut
+    bytes := [AllocByte.init 10 none, AllocByte.init 20 none]
+    live := true }
+
+private def tbSliceAlloc2 : Allocation :=
+  { allocId := 2
+    alignLog2 := 0
+    mutability := .mut
+    bytes := [AllocByte.init 30 none, AllocByte.init 40 none]
+    live := true }
+
+private noncomputable def tbTwoAllocState : StateTb :=
+  let mem : MemoryState := { nextAllocId := 3, allocations := [tbSliceAlloc1, tbSliceAlloc2] }
+  let tb1 := miriInitAllocTree { frames := [], allocTrees := [] } 1 1 2
+  let tb2 := miriInitAllocTree tb1 2 2 2
+  { frames := []
+    nextFrameId := 2
+    nextTag := 3
+    tbState := tb2
+    memTags := []
+    allocRootTags := [(1, 1), (2, 2)]
+    callerMem := ⟨[tbSliceAlloc1, tbSliceAlloc2]⟩
+    mem := mem }
+
+/-- Guard `tb_slice_as_mut_ptr_no_writable`: `sliceAsMutPtr` keeps the returned
+`*mut u8` tag in `Reserved` (not `Unique`), so a subsequent read through the
+parent slice tag (`self.len()`) does not freeze the raw pointer before a write.
+-/
+theorem refute_tb_slice_as_mut_ptr_no_writable :
+    (match execCoreCallTb { implicitWrites := true } 0 { isFreeze := true }
+        tbTwoAllocState (.sliceAsMutPtr (.int .i8 false))
+        [(.ref .mut (.slice (.int .i8 false)), .slicePtr ⟨some 1, 0, .isize⟩ 2)]
+        [.ptrTag (some 1)] (.rawPtr .mut (.int .i8 false)) with
+     | (.ok _ _, ptrTag, st1) =>
+       match tbAccessMem st1 (some 1) (some 1) 0 2 .read with
+       | .ok st2 =>
+         match tbAccessMem st2 (some 1) (tbExtractPtrTag? ptrTag) 0 1 .write with
+         | .ok _ => true
+         | .error _ => false
+       | .error _ => false
+     | _ => false) = true :=
+  rfl
+
+/-- Guard `tb_slice_from_raw_parts_mut_reborrows_tag`: `sliceFromRawPartsMut`
+must reborrow the raw pointer tag into `&mut [T]`, faulting `.undefined` when a
+backed non-empty raw pointer lacks a provenance tag. -/
+theorem refute_tb_slice_from_raw_parts_mut_reborrows_tag :
+    (match execCoreCallTb { implicitWrites := true } 0 { isFreeze := true }
+        tbTwoAllocState (.sliceFromRawPartsMut (.int .i8 false))
+        [(.rawPtr .mut (.int .i8 false), .ptr ⟨some 1, 0, .isize⟩),
+         (.int .isize false, .scalar ⟨.isize, false, BitVec.ofNat 128 1⟩)]
+        [.ptrTag none, .none] (.ref .mut (.slice (.int .i8 false))) with
+     | (.fault .undefined, _, _) => true
+     | _ => false) = true :=
+  rfl
+
+/-- Guard `tb_ptr_copy_nonoverlapping_checks_tb_access`: `execPtrCopyTb` must
+perform Tree Borrows `.read`/`.write` accesses on non-zero copies, faulting
+`.undefined` when the destination pointer carries no provenance tag. -/
+theorem refute_tb_ptr_copy_nonoverlapping_checks_tb_access :
+    (match execCoreCallTb { implicitWrites := true } 0 { isFreeze := true }
+        tbTwoAllocState (.ptrCopyNonoverlapping .shared (.int .i8 false))
+        [(.rawPtr .shared (.int .i8 false), .ptr ⟨some 1, 0, .isize⟩),
+         (.rawPtr .mut (.int .i8 false), .ptr ⟨some 2, 0, .isize⟩),
+         (.int .isize false, .scalar ⟨.isize, false, BitVec.ofNat 128 1⟩)]
+        [.ptrTag (some 1), .ptrTag none, .none] .unit with
+     | (.fault .undefined, _, _) => true
+     | _ => false) = true :=
+  rfl
+
 end GuardMutation

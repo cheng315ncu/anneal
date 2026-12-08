@@ -897,9 +897,13 @@ pub fn bad_dyn_call(d: &dyn DynTr) -> u8 { d.ping() }
 pub fn bad_ext_ffi(x: u32) -> u32 { ext_fn(x) }
 pub unsafe fn bad_ext_div() -> ! { unsafe { ext_div() } }
 pub unsafe fn bad_transmute(p: *const u8) -> usize { unsafe { transmute(p) } }
-pub unsafe fn bad_from_raw(p: *const u8) -> &'static [u8] { unsafe { from_raw_parts(p, 1) } }
-pub unsafe fn bad_from_raw_mut(p: *mut u8) -> &'static mut [u8] { unsafe { from_raw_parts_mut(p, 1) } }
-pub fn bad_slice_as_ptr(s: &[u8]) -> *const u8 { s.as_ptr() } pub fn bad_slice_as_mut_ptr(s: &mut [u8]) -> *mut u8 { s.as_mut_ptr() }
+pub unsafe fn bad_from_raw(p: *const Vec<u8>) -> &'static [Vec<u8>] { unsafe { from_raw_parts(p, 1) } }
+pub unsafe fn bad_from_raw_mut(p: *mut Vec<u8>) -> &'static mut [Vec<u8>] { unsafe { from_raw_parts_mut(p, 1) } }
+pub fn bad_slice_as_ptr(s: &[Vec<u8>]) -> *const Vec<u8> { s.as_ptr() } pub fn bad_slice_as_mut_ptr(s: &mut [Vec<u8>]) -> *mut Vec<u8> { s.as_mut_ptr() }
+pub unsafe fn ok_slice_from_raw_u8(p: *const u8) -> &'static [u8] { unsafe { from_raw_parts(p, 1) } }
+pub unsafe fn ok_slice_from_raw_mut_u8(p: *mut u8) -> &'static mut [u8] { unsafe { from_raw_parts_mut(p, 1) } }
+pub fn ok_slice_as_ptr_u8(s: &[u8]) -> *const u8 { s.as_ptr() }
+pub fn ok_slice_as_mut_ptr_u8(s: &mut [u8]) -> *mut u8 { s.as_mut_ptr() }
 pub fn bad_slice_as_ptr_range(s: &[u8]) -> Range<*const u8> { s.as_ptr_range() } pub fn bad_nonnull_as_ptr(p: NonNull<u8>) -> *mut u8 { p.as_ptr() }
 pub fn bad_maybe_uninit_as_ptr(m: &MaybeUninit<u8>) -> *const u8 { m.as_ptr() } pub fn bad_vec_as_ptr(v: &Vec<u8>) -> *const u8 { v.as_ptr() }
 pub fn bad_ptr_null() -> *const u8 { null() } pub fn bad_atomic() -> AtomicUsize { AtomicUsize::new(0) }
@@ -1028,7 +1032,13 @@ pub fn bad_replace_uninhabited_enum(a: &mut Option<OnlyEmpty>, b: Option<OnlyEmp
     ] {
         assert!(!get(n).transitive_admissible, "{n}: {:?}", get(n));
     }
-    assert!("bad_atomic bad_atomic_as_ptr bad_nonnull_as_ptr bad_maybe_uninit_as_ptr bad_slice_as_ptr_range bad_vec_as_ptr".split_whitespace().all(|n| !has(&get(n).direct_blockers, sb)));
+    assert!("bad_atomic bad_atomic_as_ptr bad_nonnull_as_ptr bad_maybe_uninit_as_ptr bad_slice_as_ptr_range bad_vec_as_ptr ok_slice_from_raw_u8 ok_slice_from_raw_mut_u8 ok_slice_as_ptr_u8 ok_slice_as_mut_ptr_u8".split_whitespace().all(|n| !has(&get(n).direct_blockers, sb)));
+    assert!(
+        uop("ok_slice_from_raw_u8", "term_call_core_slice_ops")
+            && uop("ok_slice_from_raw_mut_u8", "term_call_core_slice_ops")
+            && get("ok_slice_as_ptr_u8").unsafe_ops.is_empty()
+            && get("ok_slice_as_mut_ptr_u8").unsafe_ops.is_empty()
+    );
     assert!(
         !has(&get("bad_atomic").direct_blockers, eb)
             && !has(&get("bad_atomic_as_ptr").direct_blockers, eb)

@@ -238,6 +238,21 @@ fn core_call_supported<'tcx>(
         | "core::slice::<impl [T]>::split_at_mut" => {
             is_sized_no_ref(tcx, ta(0)?, 0).then_some((SL, false))
         }
+        "core::slice::<impl [T]>::as_ptr" | "core::slice::<impl [T]>::as_mut_ptr" => {
+            let elem = ta(0)?;
+            let sized = tcx.layout_of(tenv.as_query_input(elem)).is_ok_and(|l| !l.is_unsized());
+            (sized && !classify::has_ty_blockers(tcx, Ty::new_imm_ptr(tcx, elem)))
+                .then_some((SL, false))
+        }
+        "core::slice::raw::from_raw_parts"
+        | "core::slice::from_raw_parts"
+        | "core::slice::raw::from_raw_parts_mut"
+        | "core::slice::from_raw_parts_mut" => {
+            let elem = gargs.types().next()?;
+            let sized = tcx.layout_of(tenv.as_query_input(elem)).is_ok_and(|l| !l.is_unsized());
+            (sized && !classify::has_ty_blockers(tcx, Ty::new_imm_ptr(tcx, elem)))
+                .then_some((SL, true))
+        }
         "core::slice::<impl [T]>::get_unchecked" => {
             let (e, i) = (ta(0)?, ta(1)?);
             let recv_shared = matches!(

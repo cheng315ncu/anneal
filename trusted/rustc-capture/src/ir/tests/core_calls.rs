@@ -1869,3 +1869,115 @@ fn raw_ptr_core_calls_enforce_move_definitely_disjoint() {
         .is_ok()
     );
 }
+
+#[test]
+fn slice_as_ptr_and_from_raw_parts_ir_validation() {
+    let u8_ty = Ty::Int(IntTy { width: IntWidth::I8, signed: false });
+    let usize_ty = Ty::Int(IntTy { width: IntWidth::Isize, signed: false });
+    let slice_u8 = Ty::Slice { elem: Box::new(u8_ty.clone()) };
+    let ref_slice = |m| Ty::Ref { mutability: m, pointee: Box::new(slice_u8.clone()) };
+    let raw_u8 = |m| Ty::RawPtr { mutability: m, pointee: Box::new(u8_ty.clone()) };
+
+    let mk_tb = |arg_count: usize, local_tys: Vec<Ty>, op: CoreCallOp, args: Vec<Operand>| {
+        Body::try_new_with_mode(
+            arg_count,
+            true,
+            local_tys,
+            vec![
+                Block {
+                    statements: vec![],
+                    terminator: Terminator::CoreCall {
+                        op,
+                        args,
+                        dst: Place { local: 0, projection: vec![] },
+                        target: Some(1),
+                        unwind: UnwindAction::Continue,
+                    },
+                },
+                Block { statements: vec![], terminator: Terminator::Ret },
+            ],
+            "test::slice_raw_parts".into(),
+            BTreeSet::new(),
+            AbiKind::Rust,
+            AliasingMode::TreeBorrowsV3,
+        )
+    };
+
+    assert!(
+        mk_tb(
+            1,
+            vec![raw_u8(Mutability::Shared), ref_slice(Mutability::Shared)],
+            CoreCallOp::SliceAsPtr { elem: u8_ty.clone() },
+            vec![Operand::Copy { local: 1 }],
+        )
+        .is_ok()
+    );
+    assert!(
+        mk_tb(
+            1,
+            vec![raw_u8(Mutability::Mut), ref_slice(Mutability::Mut)],
+            CoreCallOp::SliceAsMutPtr { elem: u8_ty.clone() },
+            vec![Operand::Move { local: 1 }],
+        )
+        .is_ok()
+    );
+    assert!(
+        mk_tb(
+            2,
+            vec![ref_slice(Mutability::Shared), raw_u8(Mutability::Shared), usize_ty.clone()],
+            CoreCallOp::SliceFromRawParts { elem: u8_ty.clone() },
+            vec![Operand::Copy { local: 1 }, Operand::Copy { local: 2 }],
+        )
+        .is_ok()
+    );
+    assert!(
+        mk_tb(
+            2,
+            vec![ref_slice(Mutability::Mut), raw_u8(Mutability::Mut), usize_ty.clone()],
+            CoreCallOp::SliceFromRawPartsMut { elem: u8_ty.clone() },
+            vec![Operand::Copy { local: 1 }, Operand::Copy { local: 2 }],
+        )
+        .is_ok()
+    );
+
+    assert!(
+        mk_tb(
+            1,
+            vec![raw_u8(Mutability::Mut), ref_slice(Mutability::Shared)],
+            CoreCallOp::SliceAsMutPtr { elem: u8_ty.clone() },
+            vec![Operand::Copy { local: 1 }],
+        )
+        .is_err()
+    );
+    assert!(
+        mk_tb(
+            2,
+            vec![ref_slice(Mutability::Mut), raw_u8(Mutability::Shared), usize_ty],
+            CoreCallOp::SliceFromRawPartsMut { elem: u8_ty.clone() },
+            vec![Operand::Copy { local: 1 }, Operand::Copy { local: 2 }],
+        )
+        .is_err()
+    );
+
+    let v2_err = Body::try_new(
+        1,
+        false,
+        vec![raw_u8(Mutability::Shared), ref_slice(Mutability::Shared)],
+        vec![
+            Block {
+                statements: vec![],
+                terminator: Terminator::CoreCall {
+                    op: CoreCallOp::SliceAsPtr { elem: u8_ty },
+                    args: vec![Operand::Copy { local: 1 }],
+                    dst: Place { local: 0, projection: vec![] },
+                    target: Some(1),
+                    unwind: UnwindAction::Continue,
+                },
+            },
+            Block { statements: vec![], terminator: Terminator::Ret },
+        ],
+        "test::slice_as_ptr_v2_refused".into(),
+    )
+    .unwrap_err();
+    assert!(v2_err.contains("mixes reference and raw-pointer locals"), "{v2_err}");
+}

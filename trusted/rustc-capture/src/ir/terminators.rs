@@ -262,6 +262,22 @@ pub enum CoreCallOp {
     NonNullNewUnchecked {
         pointee: Ty,
     },
+    /// `core::slice::<impl [T]>::as_ptr(&self) -> *const T`.
+    SliceAsPtr {
+        elem: Ty,
+    },
+    /// `core::slice::<impl [T]>::as_mut_ptr(&mut self) -> *mut T`.
+    SliceAsMutPtr {
+        elem: Ty,
+    },
+    /// `core::slice::from_raw_parts<'a, T>(data: *const T, len: usize) -> &'a [T]`.
+    SliceFromRawParts {
+        elem: Ty,
+    },
+    /// `core::slice::from_raw_parts_mut<'a, T>(data: *mut T, len: usize) -> &'a mut [T]`.
+    SliceFromRawPartsMut {
+        elem: Ty,
+    },
     UsizeUncheckedSub,
     IntToLeBytes { int_ty: IntTy },
     IntFromLeBytes { int_ty: IntTy },
@@ -550,6 +566,10 @@ impl Terminator {
                     | CoreCallOp::SliceIndexRangeFrom { elem, .. }
                     | CoreCallOp::SliceIsEmpty { elem }
                     | CoreCallOp::SliceSplitAt { elem, .. }
+                    | CoreCallOp::SliceAsPtr { elem }
+                    | CoreCallOp::SliceAsMutPtr { elem }
+                    | CoreCallOp::SliceFromRawParts { elem }
+                    | CoreCallOp::SliceFromRawPartsMut { elem }
                     | CoreCallOp::PtrCopyNonoverlapping { elem, .. }
                     | CoreCallOp::PtrCopyFromNonoverlapping { elem }
                     | CoreCallOp::ArrayEq { elem, .. }

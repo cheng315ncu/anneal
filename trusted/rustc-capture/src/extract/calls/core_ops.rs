@@ -92,12 +92,12 @@ fn verify_pointee_v2_layout<'tcx>(
 /// definition; `ir::Body::try_new` checks argument and destination types,
 /// and `Trusted.MirSemantics` states the operational semantics:
 ///
-/// - `<[T]>::{len, is_empty, split_at, split_at_mut}` and
+/// - `<[T]>::{len, is_empty, split_at, split_at_mut, as_ptr, as_mut_ptr}`,
+///   `core::slice::{from_raw_parts, from_raw_parts_mut}`, and
 ///   `core::ops::index::{Index::index, IndexMut::index_mut}` on `[T]` and
-///   `[T; N]` for `Range<usize>` and `RangeFrom<usize>`
-///   (`< [T] >::as_ptr` / `as_mut_ptr` and `core::slice::from_raw_parts` /
-///   `from_raw_parts_mut` remain refused fail-closed until a pointer aliasing
-///   model lands);
+///   `[T; N]` for `Range<usize>` and `RangeFrom<usize>` (mixing reference and
+///   raw-pointer locals remains refused fail-closed under Profile v2
+///   `NoAliasingV2` and is admitted under opt-in Profile v3 `TreeBorrowsV3`);
 /// - `<[T]>::get_unchecked::<I>`
 ///   (`get_unchecked<I>(&self, index: I) -> &I::Output`), admitted for
 ///   `I = Range<usize>`, `RangeTo<usize>`, `RangeFrom<usize>` (over integer
@@ -308,6 +308,36 @@ pub(in crate::extract) fn core_call_op<'tcx>(
             Ok(ir::CoreCallOp::SliceSplitAt {
                 mutability: ir::Mutability::Mut,
                 elem: ty(tcx, elem_ty)?,
+            })
+        }
+        "core::slice::<impl [T]>::as_ptr" | "core::slice::<impl [T]>::as_mut_ptr" => {
+            let elem_ty = fn_args
+                .first()
+                .and_then(|a| a.as_type())
+                .ok_or_else(|| format!("missing slice element type in {path}"))?;
+            let elem = verify_pointee_v2_layout(tcx, typing_env, elem_ty, &path)?;
+            Ok(if path.ends_with("::as_mut_ptr") {
+                ir::CoreCallOp::SliceAsMutPtr { elem }
+            } else {
+                ir::CoreCallOp::SliceAsPtr { elem }
+            })
+        }
+        "core::slice::raw::from_raw_parts"
+        | "core::slice::from_raw_parts"
+        | "core::slice::raw::from_raw_parts_mut"
+        | "core::slice::from_raw_parts_mut" => {
+            let mut type_args = fn_args.types();
+            let elem_ty = type_args
+                .next()
+                .ok_or_else(|| format!("missing slice element type in {path}"))?;
+            if type_args.next().is_some() {
+                return Err(format!("unexpected extra type arguments in {path}"));
+            }
+            let elem = verify_pointee_v2_layout(tcx, typing_env, elem_ty, &path)?;
+            Ok(if path.ends_with("_mut") {
+                ir::CoreCallOp::SliceFromRawPartsMut { elem }
+            } else {
+                ir::CoreCallOp::SliceFromRawParts { elem }
             })
         }
         "core::ops::index::Index::index" | "core::ops::index::IndexMut::index_mut" => {

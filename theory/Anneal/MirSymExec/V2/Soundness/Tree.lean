@@ -64,6 +64,8 @@ private theorem execCoreCallOpWithMemOutcome_of_pure {m : MemoryState}
   | sliceGetUncheckedRangeTo | sliceGetUncheckedRangeFrom
   | sliceGetUncheckedRange | sliceGetUncheckedIndex | sliceIndexRange _ _
   | sliceIndexRangeFrom _ _ | sliceIsEmpty _ | sliceSplitAt _ _
+  | sliceAsPtr _ | sliceAsMutPtr _
+  | sliceFromRawParts _ | sliceFromRawPartsMut _
   | numIsMultipleOf _ _ | numNextMultipleOf _ _ | numDivCeil _ _
   | numCheckedAdd _ _ | numCheckedMul _ _ | numCheckedSub _ _
   | numCheckedShl _ _ | numSaturatingAdd _ _ | numWrappingShl _ _
@@ -98,6 +100,8 @@ private theorem coreCallOperandsAdmittedV2_of_symSupported
   | sliceGetUncheckedRangeTo | sliceGetUncheckedRangeFrom
   | sliceGetUncheckedRange | sliceGetUncheckedIndex | sliceIndexRange _ _
   | sliceIndexRangeFrom _ _ | sliceIsEmpty _ | sliceSplitAt _ _
+  | sliceAsPtr _ | sliceAsMutPtr _
+  | sliceFromRawParts _ | sliceFromRawPartsMut _
   | numIsMultipleOf _ _ | numNextMultipleOf _ _ | numDivCeil _ _
   | numCheckedAdd _ _ | numCheckedMul _ _ | numCheckedSub _ _
   | numCheckedShl _ _ | numSaturatingAdd _ _ | numWrappingShl _ _

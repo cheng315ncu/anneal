@@ -133,6 +133,19 @@ these constructors only when the callee is the sysroot `core` function below.
 Every other external `Call` remains `.unsupported`.
 
 - `.sliceLen` is `core::slice::<impl [T]>::len` (`execCoreCallOp`).
+- `.sliceAsPtr elem` and `.sliceAsMutPtr elem` are
+  `core::slice::<impl [T]>::as_ptr` and `core::slice::<impl [T]>::as_mut_ptr`
+  (`library/core/src/slice/mod.rs:722-760`, `rust-lang/rust`
+  `f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1`), stripping slice length metadata
+  into a thin `*const T` / `*mut T` preserving provenance (with
+  `#[rustc_no_writable]` on `as_mut_ptr` under Tree Borrows).
+- `.sliceFromRawParts elem` and `.sliceFromRawPartsMut elem` are
+  `core::slice::from_raw_parts` and `core::slice::from_raw_parts_mut`
+  (`library/core/src/slice/raw.rs:124-196`, same pin), validating non-null,
+  alignment, `len * size_of::<T>() <= isize::MAX`, single live allocation
+  bounds, mutability, and initialized valid elements (`refValidInMem`), and
+  reborrowing the raw pointer tag into a shared `&[T]` / mutable `&mut [T]`
+  under Tree Borrows (`execCoreCallTb`).
 - `.sliceGetUncheckedRangeTo`, `.sliceGetUncheckedRangeFrom`,
   `.sliceGetUncheckedRange`, and `.sliceGetUncheckedIndex` are
   `core::slice::<impl [T]>::get_unchecked` with `core::ops::RangeTo<usize>`,
@@ -259,6 +272,10 @@ inductive CoreCallOp where
   | sliceIndexRangeFrom (mutability : Mutability) (elem : MirTy)
   | sliceIsEmpty (elem : MirTy)
   | sliceSplitAt (mutability : Mutability) (elem : MirTy)
+  | sliceAsPtr (elem : MirTy)
+  | sliceAsMutPtr (elem : MirTy)
+  | sliceFromRawParts (elem : MirTy)
+  | sliceFromRawPartsMut (elem : MirTy)
   | numIsMultipleOf (width : IntWidth) (signed : Bool)
   | numNextMultipleOf (width : IntWidth) (signed : Bool)
   | numDivCeil (width : IntWidth) (signed : Bool)

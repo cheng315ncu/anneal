@@ -745,6 +745,22 @@ fn core_call_op(tys: &TyDefs, op: &CoreCallOp, indent: usize) -> String {
             mutability.lean_name(),
             ty_at(tys, elem, indent)
         ),
+        CoreCallOp::SliceAsPtr { elem } => format!(
+            "(Trusted.MirAst.CoreCallOp.sliceAsPtr {})",
+            ty_at(tys, elem, indent)
+        ),
+        CoreCallOp::SliceAsMutPtr { elem } => format!(
+            "(Trusted.MirAst.CoreCallOp.sliceAsMutPtr {})",
+            ty_at(tys, elem, indent)
+        ),
+        CoreCallOp::SliceFromRawParts { elem } => format!(
+            "(Trusted.MirAst.CoreCallOp.sliceFromRawParts {})",
+            ty_at(tys, elem, indent)
+        ),
+        CoreCallOp::SliceFromRawPartsMut { elem } => format!(
+            "(Trusted.MirAst.CoreCallOp.sliceFromRawPartsMut {})",
+            ty_at(tys, elem, indent)
+        ),
         CoreCallOp::NumIsMultipleOf(ity) => format!(
             "(Trusted.MirAst.CoreCallOp.numIsMultipleOf Trusted.MirAst.IntWidth.{} {})",
             ity.width.lean_name(),
