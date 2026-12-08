@@ -1208,3 +1208,81 @@ fixture_module = "StepRvaluesRefutations"
 theorem_name = "refute_step_v2_unsize_raw_dyn_to_dyn_vtable"
 sanity_module = "StepRvaluesSanity"
 needs_wf_helper = false
+
+[[guards]]
+guard_id = "step_v2_float_neg_dst_ty"
+target_file = "trusted/lean/Trusted/MirSemantics/Step/RvaluesV2.lean"
+target_module = "Trusted/MirSemantics/Step/RvaluesV2"
+description = "evalFloatUnOpRvalueV2 requires dstTy to match the negated float type"
+anchor = '''
+      | some w =>
+        if !MirTy.beq dstTy (.float w) then
+          .error .unsupported'''
+replacement = '''
+      | some w =>
+        if false then
+          .error .unsupported'''
+fixture_module = "StepRvaluesRefutations"
+theorem_name = "refute_step_v2_float_neg_dst_ty"
+sanity_module = "StepRvaluesSanity"
+needs_wf_helper = false
+
+[[guards]]
+guard_id = "step_v2_float_cmp_width_mismatch"
+target_file = "trusted/lean/Trusted/MirSemantics/Step/RvaluesV2.lean"
+target_module = "Trusted/MirSemantics/Step/RvaluesV2"
+description = "evalFloatBinOpRvalueV2 requires matching float widths on both comparison operands"
+anchor = '''
+            | some rw =>
+              if !FloatWidth.beq lw rw then
+                .error .unsupported'''
+replacement = '''
+            | some rw =>
+              if false then
+                .error .unsupported'''
+fixture_module = "StepRvaluesRefutations"
+theorem_name = "refute_step_v2_float_cmp_width_mismatch"
+sanity_module = "StepRvaluesSanity"
+needs_wf_helper = false
+
+[[guards]]
+guard_id = "step_v2_float_cmp_dst_bool"
+target_file = "trusted/lean/Trusted/MirSemantics/Step/RvaluesV2.lean"
+target_module = "Trusted/MirSemantics/Step/RvaluesV2"
+description = "evalFloatBinOpRvalueV2 requires a comparison operator and bool destination type"
+anchor = '''
+noncomputable def evalFloatBinOpRvalueV2 (bodyLocals : List MirTy)
+    (locals : List LocalSlot) (mem : MemoryState) (dstTy : MirTy)
+    (op : BinOp) (lhs rhs : Operand) :
+    Except FaultKind (Val × List LocalSlot × MemoryState) :=
+  if !isFloatCmpBinOp op || !MirTy.beq dstTy .bool then
+    .error .unsupported'''
+replacement = '''
+noncomputable def evalFloatBinOpRvalueV2 (bodyLocals : List MirTy)
+    (locals : List LocalSlot) (mem : MemoryState) (dstTy : MirTy)
+    (op : BinOp) (lhs rhs : Operand) :
+    Except FaultKind (Val × List LocalSlot × MemoryState) :=
+  if false then
+    .error .unsupported'''
+fixture_module = "StepRvaluesRefutations"
+theorem_name = "refute_step_v2_float_cmp_dst_bool"
+sanity_module = "StepRvaluesSanity"
+needs_wf_helper = false
+
+[[guards]]
+guard_id = "tb_float_neg_dst_ty"
+target_file = "trusted/lean/Trusted/MirSemantics/Step/RvaluesV2.lean"
+target_module = "Trusted/MirSemantics/Step/RvaluesV2"
+description = "evalFloatUnOpRvalueTb requires dstTy to match the negated float type under Tree Borrows"
+anchor = '''
+      | Option.some w =>
+        if !MirTy.beq dstTy (.float w) then
+          .error .unsupported'''
+replacement = '''
+      | Option.some w =>
+        if false then
+          .error .unsupported'''
+fixture_module = "StepRvaluesRefutations"
+theorem_name = "refute_tb_float_neg_dst_ty"
+sanity_module = "StepRvaluesSanity"
+needs_wf_helper = false

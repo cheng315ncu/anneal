@@ -434,7 +434,8 @@ pub fn bad_ref_ref_str<'a>(s: &'a &'a str) -> usize { s.len() }
 pub fn bad_ref_ref_mut_str<'a>(s: &'a &'a mut str) -> usize { s.len() }
 pub fn bad_ref_ref_slice<'a>(s: &'a &'a [u8]) -> usize { s.len() }
 pub fn bad_ref_ref_float_slice<'a>(s: &'a &'a [f64]) -> usize { s.len() }
-pub fn bad_float_neg(x: f32) -> f32 { -x }
+pub fn ok_float_neg(x: f32) -> f32 { -x }
+pub fn bad_float_add(x: f32) -> f32 { x + x }
 pub fn bad_ref_ref_raw_dyn_slice<'a>(s: &'a &'a [*const dyn Debug]) -> usize { s.len() }
 "#;
     let x = Ctx::new("ty");
@@ -474,11 +475,12 @@ pub fn bad_ref_ref_raw_dyn_slice<'a>(s: &'a &'a [*const dyn Debug]) -> usize { s
         "ok_generic_mut_ref_struct",
         "ok_generic_raw_ptr_struct",
         "ok_arr_ref_struct",
+        "ok_float_neg",
     ] {
         assert!(blk_of(ok).is_empty(), "{ok}: {:?}", blk_of(ok));
     }
     for (b, ns) in [
-        ("ty_floats", &["bad_float_neg"][..]),
+        ("ty_floats", &["bad_float_add"][..]),
         ("ty_union", &["bad_union"]),
         (
             "ty_enum_with_payload_or_uninhabited_or_overaligned",
@@ -638,9 +640,10 @@ pub fn bad_drop_impl(_w: WrapDrop) {} pub fn bad_drop_enum(_e: DropEnum) {} pub 
 pub fn bad_rec_drop(_n: Option<Box<Node>>) {} pub fn bad_proj_drop(mut t: (Box<u8>, u8)) { t.0 = Box::new(2); }
 pub fn bad_drop_pay(_b: Box<DropPay>) {} pub fn bad_drop_range(_r: Box<core::ops::Range<WithDrop>>) {} pub fn bad_drop_zarr(_a: Box<[ManuallyDrop<Box<u8>>; 0]>) {}
 pub trait Lending<'a> { type Item; }
-pub fn bad_drop_lending<'a>(x: <u8 as Lending<'a>>::Item) -> bool where u8: Lending<'a> { { let _y = x; } 1.0_f64 < 2.0_f64 }
-pub fn bad_float_cmp(a: f64, b: f64) -> bool { a < b } pub fn bad_float_lit(x: f64) -> f64 { x + 1.0 }
-pub fn bad_float_const_cmp() -> bool { 1.0_f64 < 2.0_f64 } pub fn bad_float_cast(x: u32) -> f32 { x as f32 }
+pub fn bad_drop_lending<'a>(x: <u8 as Lending<'a>>::Item) -> bool where u8: Lending<'a> { { let _y = x; } (1.0_f64 + 2.0_f64) < 4.0_f64 }
+pub fn ok_float_cmp(a: f64, b: f64) -> bool { a < b } pub fn bad_float_lit(x: f64) -> f64 { x + 1.0 }
+pub fn ok_float_const_cmp() -> bool { 1.0_f64 < 2.0_f64 } pub fn bad_float_const_add() -> f64 { 1.0_f64 + 2.0_f64 }
+pub fn bad_float_cast(x: u32) -> f32 { x as f32 }
 pub unsafe fn bad_ptr_upgrade(p: *const u8) -> *mut u8 { p as *mut u8 } pub unsafe fn bad_isize_ptr(x: isize) -> *const u8 { x as *const u8 }
 pub unsafe fn bad_expose(p: *const u8) -> usize { p as usize } pub unsafe fn bad_transmute(p: *const u8) -> usize { unsafe { transmute(p) } }
 pub fn bad_ptr_eq(p: *const u8, q: *const u8) -> bool { p == q } pub fn bad_subslice(s: &[u8]) -> usize { match s { [_, m @ .., _] => m.len(), _ => 0 } }
@@ -665,6 +668,8 @@ pub unsafe fn bad_asm() { unsafe { core::arch::asm!("") } } #[unsafe(naked)] pub
         "ok_tup_opt_u32_vec",
         "ok_enum_agg",
         "ok_place_mention",
+        "ok_float_cmp",
+        "ok_float_const_cmp",
     ]
     .into_iter()
     .for_each(ok);
@@ -681,7 +686,7 @@ pub unsafe fn bad_asm() { unsafe { core::arch::asm!("") } } #[unsafe(naked)] pub
     for (b, ns) in [
         (db, "bad_drop_impl bad_drop_enum bad_md_drop bad_rec_drop"),
         (db, "bad_proj_drop bad_drop_pay bad_drop_range bad_drop_zarr bad_drop_lending"),
-        ("ty_floats", "bad_float_cmp bad_float_lit bad_float_const_cmp"),
+        ("ty_floats", "bad_float_lit bad_float_const_add"),
         (cb, "bad_static_const bad_tuple_const bad_indirect_ref"),
         ("cast_transmute_and_box_as_raw_ptr", "bad_ptr_upgrade bad_transmute bad_isize_ptr"),
         ("cast_fnptr_and_coercions", "bad_fn_cast bad_unsize_wrap"),
@@ -699,9 +704,10 @@ pub unsafe fn bad_asm() { unsafe { core::arch::asm!("") } } #[unsafe(naked)] pub
     ] {
         assert!(ns.split_whitespace().all(|n| has(&get(n).direct_blockers, b)), "{b}");
     }
-    assert!(!has(&get("bad_float_cmp").direct_blockers, "core_ptr_ops_unmodeled"));
+    assert!(!has(&get("ok_float_cmp").direct_blockers, "core_ptr_ops_unmodeled"));
     assert!(!has(&get("bad_float_lit").direct_blockers, cb));
-    assert!(!has(&get("bad_float_const_cmp").direct_blockers, cb));
+    assert!(!has(&get("ok_float_const_cmp").direct_blockers, cb));
+    assert!(!has(&get("bad_float_const_add").direct_blockers, cb));
     assert!(!has(&get("bad_drop_lending").direct_blockers, "crate_tainted_errors_and_mir_phase"));
     assert!(has(&get("bad_drop_lending").direct_blockers, "ty_floats"));
     let uw = x.lib("pub fn bad_unwind(b: Box<u8>) -> u8 { *b }\n", &[]);

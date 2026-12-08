@@ -336,7 +336,7 @@ impl Statement {
 }
 
 /// Check static operand and destination typing for [`Rvalue::Binary`], matching
-/// `Trusted.MirSemantics.evalBinOp` and `writePlace`.
+/// `Trusted.MirSemantics.evalBinOp`, `evalFloatBinOp`, and `writePlace`.
 pub(super) fn check_binary_types(op: BinOp, l_ty: &Ty, r_ty: &Ty, dst_ty: &Ty) -> Result<(), String> {
     match op {
         BinOp::Shl | BinOp::ShlUnchecked | BinOp::Shr | BinOp::ShrUnchecked => match (l_ty, r_ty) {
@@ -386,7 +386,7 @@ pub(super) fn check_binary_types(op: BinOp, l_ty: &Ty, r_ty: &Ty, dst_ty: &Ty) -
         },
         BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
             if l_ty == r_ty
-                && matches!(l_ty, Ty::Int(_) | Ty::Bool | Ty::Char)
+                && matches!(l_ty, Ty::Int(_) | Ty::Bool | Ty::Char | Ty::Float { .. })
                 && *dst_ty == Ty::Bool
             {
                 Ok(())
@@ -427,7 +427,7 @@ pub(super) fn check_binary_types(op: BinOp, l_ty: &Ty, r_ty: &Ty, dst_ty: &Ty) -
 }
 
 /// Check static operand and destination typing for [`Rvalue::Unary`], matching
-/// `Trusted.MirSemantics.evalUnOp` and `UnOp.ptrMetadata`.
+/// `Trusted.MirSemantics.evalUnOp`, `evalFloatUnOp`, and `UnOp.ptrMetadata`.
 pub(super) fn check_unary_types(op: UnOp, op_ty: &Ty, dst_ty: &Ty) -> Result<(), String> {
     if op == UnOp::PtrMetadata {
         return match op_ty {
@@ -485,7 +485,7 @@ pub(super) fn check_unary_types(op: UnOp, op_ty: &Ty, dst_ty: &Ty) -> Result<(),
     }
     match (op, op_ty) {
         (UnOp::Not, Ty::Bool | Ty::Int(_)) => Ok(()),
-        (UnOp::Neg, Ty::Int(IntTy { signed: true, .. })) => Ok(()),
+        (UnOp::Neg, Ty::Int(IntTy { signed: true, .. }) | Ty::Float { .. }) => Ok(()),
         _ => Err(format!("invalid unary operator {op:?} for type {op_ty:?}")),
     }
 }

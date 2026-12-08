@@ -443,3 +443,36 @@ replacement = """
             return Err("synthetic struct key must be non-empty".into());
         }"""
 unit_test_name = "ir::tests::types_layout::generic_ptr_or_ref_struct_enforces_no_mix_and_identity"
+
+[[guards]]
+guard_id = "extract_ir_float_not_refused"
+target_file = "trusted/rustc-capture/src/ir/rvalues.rs"
+mode = "unit"
+description = "check_unary_types refuses UnOp::Not on floating-point types"
+anchor = """
+    match (op, op_ty) {
+        (UnOp::Not, Ty::Bool | Ty::Int(_)) => Ok(()),
+        (UnOp::Neg, Ty::Int(IntTy { signed: true, .. }) | Ty::Float { .. }) => Ok(()),"""
+replacement = """
+    match (op, op_ty) {
+        (UnOp::Not, Ty::Bool | Ty::Int(_) | Ty::Float { .. }) => Ok(()),
+        (UnOp::Neg, Ty::Int(IntTy { signed: true, .. }) | Ty::Float { .. }) => Ok(()),"""
+unit_test_name = "ir::tests::body_places::float_unary_and_binary_type_checks"
+
+[[guards]]
+guard_id = "extract_ir_float_cmp_same_width"
+target_file = "trusted/rustc-capture/src/ir/rvalues.rs"
+mode = "unit"
+description = "check_binary_types requires matching operand types for float comparisons"
+anchor = """
+        BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
+            if l_ty == r_ty
+                && matches!(l_ty, Ty::Int(_) | Ty::Bool | Ty::Char | Ty::Float { .. })
+                && *dst_ty == Ty::Bool
+            {"""
+replacement = """
+        BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => {
+            if matches!(l_ty, Ty::Int(_) | Ty::Bool | Ty::Char | Ty::Float { .. })
+                && *dst_ty == Ty::Bool
+            {"""
+unit_test_name = "ir::tests::body_places::float_unary_and_binary_type_checks"

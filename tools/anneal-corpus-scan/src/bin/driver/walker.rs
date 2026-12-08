@@ -850,10 +850,16 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
         const AGG_B: &str = "rvalue_aggregate_closure_coroutine_rawptr_union_enum";
         match rv {
             RV::Use(op, _) => self.operand(op, sp),
-            RV::UnaryOp(_, op) => {
-                self.operand(op, sp);
-                // Float negation interprets the bits, which is unmodeled.
-                if op.ty(&self.body.local_decls, self.tcx).is_floating_point() {
+            RV::UnaryOp(op, opnd) => {
+                self.operand(opnd, sp);
+                // IEEE-754 `UnOp::Neg` on `f32`/`f64` is admitted in Profile
+                // v2; any other float unary op or float width stays blocked on
+                // `ty_floats`.
+                let op_ty = opnd.ty(&self.body.local_decls, self.tcx);
+                if op_ty.is_floating_point()
+                    && !(*op == mir::UnOp::Neg
+                        && matches!(op_ty.kind(), ty::Float(f) if matches!(f.bit_width(), 32 | 64)))
+                {
                     self.blk("ty_floats");
                 }
             }
@@ -886,9 +892,14 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                 self.operand(&ops.1, sp);
                 let lt = ops.0.ty(&self.body.local_decls, self.tcx);
                 let rt = ops.1.ty(&self.body.local_decls, self.tcx);
-                // Float arithmetic and comparisons interpret the bits, which
-                // is unmodeled.
-                if lt.is_floating_point() || rt.is_floating_point() {
+                // IEEE-754 comparisons (`Eq`/`Ne`/`Lt`/`Le`/`Gt`/`Ge`) on
+                // same-width `f32`/`f64` are admitted in Profile v2; float
+                // arithmetic and other widths stay blocked on `ty_floats`.
+                let is_admitted_float_cmp =
+                    matches!(op, BO::Eq | BO::Ne | BO::Lt | BO::Le | BO::Gt | BO::Ge)
+                        && lt == rt
+                        && matches!(lt.kind(), ty::Float(f) if matches!(f.bit_width(), 32 | 64));
+                if (lt.is_floating_point() || rt.is_floating_point()) && !is_admitted_float_cmp {
                     self.blk("ty_floats");
                 }
                 match op {

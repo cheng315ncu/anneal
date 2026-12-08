@@ -492,6 +492,8 @@ fn stage2_fuzz_campaign_admitted_subset_and_ub_probes_pass_live() {
 mod const_generic_adt_probes;
 #[path = "differential_oracle/drop_cleanup_abort_probes.rs"]
 mod drop_cleanup_abort_probes;
+#[path = "differential_oracle/float_neg_and_cmp_probes.rs"]
+mod float_neg_and_cmp_probes;
 #[path = "differential_oracle/float_scalar_probes.rs"]
 mod float_scalar_probes;
 #[path = "differential_oracle/non_null_probes.rs"]
