@@ -82,7 +82,6 @@ pub(super) fn is_const_plain_data<'tcx>(
             }
             let repr = adt.repr();
             if !adt.is_struct()
-                || repr.packed()
                 || repr.simd()
                 || repr.scalable()
                 || t.has_unsafe_fields()
@@ -1130,7 +1129,6 @@ pub(super) fn owned_data_info<'tcx>(
             }
             let r = adt.repr();
             if !adt.is_struct()
-                || r.packed()
                 || r.simd()
                 || r.scalable()
                 || t.has_unsafe_fields()

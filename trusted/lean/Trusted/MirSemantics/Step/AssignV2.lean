@@ -193,16 +193,23 @@ before the value to store is computed: an unprojected local `localId`, a
 projected local `localId`, a resolved indirect-local sub-place, the pointee
 type `pointee` (with layout `lay`) of a dereferenced pointer local, a
 dereferenced projected sub-place, or the leaf (type `leafTy`, at offset `off`
-of allocation `aid`) of a slice element place `(*p)[i].rest`. -/
+of allocation `aid`) of a slice element place `(*p)[i].rest`. The `*At`
+variants carry the reduced access alignment `alignLog2` for under-aligned
+`#[repr(packed)]` place paths while leaving aligned destinations unchanged. -/
 inductive PlaceDestV2 where
   | local (localId : LocalId)
   | localProj (localId : LocalId) (baseTy : MirTy)
       (projs : List ProjectionElem)
   | indirectProj (leafTy : MirTy) (mplace : MemPlace) (subOff : Nat)
+  | indirectProjAt (leafTy : MirTy) (mplace : MemPlace)
+      (subOff alignLog2 : Nat)
   | deref (pointee : MirTy) (lay : LayoutData) (pv : PtrVal)
   | derefProjected (pointee : MirTy) (ptLay : LayoutData)
       (leafTy : MirTy) (subOff : Nat) (pv : PtrVal)
+  | derefProjectedAt (pointee : MirTy) (ptLay : LayoutData)
+      (leafTy : MirTy) (subOff alignLog2 : Nat) (pv : PtrVal)
   | derefSlice (leafTy : MirTy) (aid : AllocId) (off : Nat)
+  | derefSliceAt (leafTy : MirTy) (aid : AllocId) (off alignLog2 : Nat)
 
 /-- Resolve the destination `dst : Place` of a Profile v2 store against
 `locals` and `mem`, without accessing the destination itself.
@@ -297,7 +304,14 @@ noncomputable def resolvePlaceDestV2 (bodyLocals : List MirTy)
                       if !MirTy.beq leafTy dstTy then
                         .error .unsupported
                       else
-                        .ok (.derefSlice leafTy aid off)
+                        match rest with
+                        | [_] => .ok (.derefSlice leafTy aid off)
+                        | _ =>
+                          match underAlignedPlaceAlignV2 ptrTy
+                              (.deref :: rest) with
+                          | some effAlign =>
+                            .ok (.derefSliceAt leafTy aid off effAlign)
+                          | none => .ok (.derefSlice leafTy aid off)
                   | .ok (some _) => .error .unsupported
                 | _ => .error .unsupported
             else if !Mutability.beq ptrMut .mut then
@@ -319,7 +333,10 @@ noncomputable def resolvePlaceDestV2 (bodyLocals : List MirTy)
                   | .error k => .error k
                   | .ok none => .error .undefined
                   | .ok (some (.ptr pv)) =>
-                    .ok (.derefProjected pt ptLay leafTy subOff pv)
+                    match underAlignedPlaceAlignV2 ptrTy (.deref :: rest) with
+                    | some effAlign =>
+                      .ok (.derefProjectedAt pt ptLay leafTy subOff effAlign pv)
+                    | none => .ok (.derefProjected pt ptLay leafTy subOff pv)
                   | .ok (some _) => .error .unsupported
           | _ => .error .unsupported
         | _, _ => .error .unsupported
@@ -341,7 +358,10 @@ noncomputable def resolvePlaceDestV2 (bodyLocals : List MirTy)
             if !MirTy.beq leafTy dstTy then
               .error .unsupported
             else
-              .ok (.indirectProj leafTy mplace subOff)
+              match underAlignedPlaceAlignV2 baseTy projs with
+              | some effAlign =>
+                .ok (.indirectProjAt leafTy mplace subOff effAlign)
+              | none => .ok (.indirectProj leafTy mplace subOff)
         | _, _ => .error .unsupported
 
 /-- Store `val` of type `dstTy` at the destination `dest` resolved by
@@ -421,11 +441,23 @@ noncomputable def writePlaceDestV2 (locals : List LocalSlot)
           if !MirTy.beq leafTy dstTy then
             .error .unsupported
           else
-            match storeIndirectV2 mem leafTy ⟨mplace.allocId, mplace.offset + subOff⟩ val with
-            | .ok mem1 => .ok (locals, mem1)
-            | .error k => .error k
+            match underAlignedPlaceAlignV2 baseTy projs with
+            | some effAlign =>
+              match storeIndirectAtV2 mem leafTy
+                  ⟨mplace.allocId, mplace.offset + subOff⟩ effAlign val with
+              | .ok mem1 => .ok (locals, mem1)
+              | .error k => .error k
+            | none =>
+              match storeIndirectV2 mem leafTy ⟨mplace.allocId, mplace.offset + subOff⟩ val with
+              | .ok mem1 => .ok (locals, mem1)
+              | .error k => .error k
     | .indirectProj leafTy mplace subOff =>
       match storeIndirectV2 mem leafTy ⟨mplace.allocId, mplace.offset + subOff⟩ val with
+      | .ok mem1 => .ok (locals, mem1)
+      | .error k => .error k
+    | .indirectProjAt leafTy mplace subOff alignLog2 =>
+      match storeIndirectAtV2 mem leafTy ⟨mplace.allocId, mplace.offset + subOff⟩
+          alignLog2 val with
       | .ok mem1 => .ok (locals, mem1)
       | .error k => .error k
     | .derefProjected _pt ptLay leafTy subOff pv =>
@@ -451,6 +483,30 @@ noncomputable def writePlaceDestV2 (locals : List LocalSlot)
             match storeIndirectV2 mem leafTy ⟨aid, pv.offsetBytes.toNat + subOff⟩ val with
             | .ok mem1 => .ok (locals, mem1)
             | .error k => .error k
+    | .derefProjectedAt _pt ptLay leafTy subOff alignLog2 pv =>
+      match pv.allocId with
+      | none =>
+        if Nat.beq pv.offsetBytes.toNat 0 || Nat.blt 0 ptLay.size ||
+            !Nat.beq (Nat.mod pv.offsetBytes.toNat (Nat.pow 2 ptLay.alignLog2)) 0 then
+          .error .undefined
+        else
+          match encodeValV2 profileV2TargetEndian leafTy val with
+          | .error k => .error k
+          | .ok [] => .ok (locals, mem)
+          | .ok (_ :: _) => .error .unsupported
+      | some aid =>
+        match findAllocation aid mem.allocations with
+        | none => .error .undefined
+        | some a =>
+          if !a.live ||
+              !isInBounds a pv.offsetBytes.toNat ptLay.size ||
+              !isAligned a pv.offsetBytes.toNat ptLay.alignLog2 then
+            .error .undefined
+          else
+            match storeIndirectAtV2 mem leafTy
+                ⟨aid, pv.offsetBytes.toNat + subOff⟩ alignLog2 val with
+            | .ok mem1 => .ok (locals, mem1)
+            | .error k => .error k
     | .derefSlice leafTy aid off =>
       match findAllocation aid mem.allocations with
       | none => .error .undefined
@@ -459,6 +515,16 @@ noncomputable def writePlaceDestV2 (locals : List LocalSlot)
           .error .undefined
         else
           match storeIndirectV2 mem leafTy ⟨aid, off⟩ val with
+          | .ok mem1 => .ok (locals, mem1)
+          | .error k => .error k
+    | .derefSliceAt leafTy aid off alignLog2 =>
+      match findAllocation aid mem.allocations with
+      | none => .error .undefined
+      | some a =>
+        if !a.live then
+          .error .undefined
+        else
+          match storeIndirectAtV2 mem leafTy ⟨aid, off⟩ alignLog2 val with
           | .ok mem1 => .ok (locals, mem1)
           | .error k => .error k
 
@@ -737,17 +803,20 @@ noncomputable def destCopySpanV2 (locals : List LocalSlot) (dest : PlaceDestV2)
     | some (.immediate _) | some (.partialTuple _) | some (.movedEnumDiscr _) =>
       (normalizeImmProjPathV2 baseTy projs).map (.immPath lid ·)
     | _ => none
-  | .indirectProj leafTy mplace subOff =>
+  | .indirectProj leafTy mplace subOff
+  | .indirectProjAt leafTy mplace subOff _ =>
     (layoutOfTyV2 leafTy).map (fun lay =>
       .memRange mplace.allocId (mplace.offset + subOff) lay.size)
   | .deref _ lay pv =>
     pv.allocId.map (fun aid => .memRange aid pv.offsetBytes.toNat lay.size)
-  | .derefProjected _ _ leafTy subOff pv =>
+  | .derefProjected _ _ leafTy subOff pv
+  | .derefProjectedAt _ _ leafTy subOff _ pv =>
     match pv.allocId, layoutOfTyV2 leafTy with
     | some aid, some lay =>
       some (.memRange aid (pv.offsetBytes.toNat + subOff) lay.size)
     | _, _ => none
-  | .derefSlice leafTy aid off =>
+  | .derefSlice leafTy aid off
+  | .derefSliceAt leafTy aid off _ =>
     (layoutOfTyV2 leafTy).map (fun lay => .memRange aid off lay.size)
 
 /-- Sub-destination span for field/element `idx` of an `AggregateTuple`
@@ -1428,13 +1497,15 @@ noncomputable def writePlaceDestTb (locals : List LocalSlot)
           match setElem? lTags localId updatedTag with
           | Option.some lTags1 => .ok (locals1, lTags1, { st with mem := mem1 })
           | Option.none => .error .unsupported
-    | .indirectProj leafTy mplace subOff =>
+    | .indirectProj leafTy mplace subOff
+    | .indirectProjAt leafTy mplace subOff _ =>
       match tbCommitMemWrite st mem1 leafTy mplace.allocId
           (mplace.offset + subOff)
           (tbLookupRootTag mplace.allocId st.allocRootTags) val tval with
       | .error k => .error k
       | .ok st1 => .ok (locals1, lTags, st1)
-    | .derefProjected _ _ leafTy subOff pv =>
+    | .derefProjected _ _ leafTy subOff pv
+    | .derefProjectedAt _ _ leafTy subOff _ pv =>
       match pv.allocId with
       | Option.none => .ok (locals1, lTags, { st with mem := mem1 })
       | Option.some aid =>
@@ -1442,7 +1513,8 @@ noncomputable def writePlaceDestTb (locals : List LocalSlot)
             (pv.offsetBytes.toNat + subOff) dest.ptrTag val tval with
         | .error k => .error k
         | .ok st1 => .ok (locals1, lTags, st1)
-    | .derefSlice leafTy aid off =>
+    | .derefSlice leafTy aid off
+    | .derefSliceAt leafTy aid off _ =>
       match tbCommitMemWrite st mem1 leafTy aid off dest.ptrTag val tval with
       | .error k => .error k
       | .ok st1 => .ok (locals1, lTags, st1)

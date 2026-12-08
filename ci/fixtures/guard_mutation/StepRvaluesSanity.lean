@@ -218,4 +218,20 @@ theorem positive_bytes_raw_str_roundtrip :
     ptrOrRefAllocIds (.rawPtr .mut .str) (.slicePtr ⟨some 7, 16, .isize⟩ 5) = [7] :=
   ⟨rfl, rfl⟩
 
+/-- Anti-overreach canary for `step_v2_ref_packed_underaligned`: borrowing a
+1-aligned `u8` field of a `#[repr(C, packed)]` struct continues to succeed. -/
+theorem positive_step_v2_ref_packed_aligned_field :
+    let packedTy : MirTy :=
+      .struct_ ⟨91, 5, 0, [0, 1]⟩ [rvU8Ty, rvU32Ty]
+    let pVal : Val :=
+      .tuple [.scalar ⟨.i8, false, BitVec.ofNat 128 7⟩,
+        .scalar ⟨.i32, false, BitVec.ofNat 128 42⟩]
+    (match evalRefRvalueV2 [.ref .shared rvU8Ty, packedTy]
+        [.immediate none, .immediate (some pVal)] emptyMemory
+        (.ref .shared rvU8Ty) .shared
+        { localId := 1, projection := [.field 0 rvU8Ty] } with
+     | .ok (.ptr _, _, _) => True
+     | _ => False) :=
+  trivial
+
 end GuardMutation

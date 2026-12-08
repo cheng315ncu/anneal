@@ -205,7 +205,7 @@ theorem resolvePlaceDestV2_slice_ok {bodyLocals : List MirTy}
     {ls : List LocalSlot} {memState : MemoryState} {lid : LocalId}
     {isRef : Bool} {elemTy : MirTy} {tail resolvedRest : List ProjectionElem}
     {sp : PtrVal} {slen : UInt64} {aid offOut : Nat}
-    (hTail : tail ≠ [])
+    (hTail : ∃ e, tail = [e])
     (hIdx : resolveIndexProjsV2 bodyLocals ls memState tail = .ok resolvedRest)
     (hTy : Trusted.MirSemantics.getElem? bodyLocals lid =
       some (if isRef then MirTy.ref .mut (.slice elemTy)
@@ -216,27 +216,20 @@ theorem resolvePlaceDestV2_slice_ok {bodyLocals : List MirTy}
       .ok (elemTy, aid, offOut)) :
     resolvePlaceDestV2 bodyLocals ls memState ⟨lid, .deref :: tail⟩ elemTy =
       .ok (.derefSlice elemTy aid offOut) := by
-  have hResCons :
-      ∃ rh rt, resolvedRest = rh :: rt := by
-    cases tail with
-    | nil => exact False.elim (hTail rfl)
-    | cons e t =>
-      cases e with
-      | index l =>
-        dsimp only [resolveIndexProjsV2] at hIdx
-        cases hR : readIndexLocalV2 bodyLocals ls memState l with
-        | error _ => rw [hR] at hIdx; cases hIdx
-        | ok i =>
-          rw [hR] at hIdx
-          cases hSub : resolveIndexProjsV2 bodyLocals ls memState t with
-          | error _ => rw [hSub] at hIdx; cases hIdx
-          | ok rt => rw [hSub] at hIdx; cases hIdx; exact ⟨_, _, rfl⟩
-      | deref | field _ _ | constantIndex _ _ _ | downcast _ | unsupported =>
-        dsimp only [resolveIndexProjsV2] at hIdx
-        cases hSub : resolveIndexProjsV2 bodyLocals ls memState t with
-        | error _ => rw [hSub] at hIdx; cases hIdx
-        | ok rt => rw [hSub] at hIdx; cases hIdx; exact ⟨_, _, rfl⟩
-  let ⟨rh, rt, hResEq⟩ := hResCons
+  have hResSingle : ∃ rh, resolvedRest = [rh] := by
+    let ⟨e, hEq⟩ := hTail
+    subst hEq
+    cases e with
+    | index l =>
+      dsimp only [resolveIndexProjsV2] at hIdx
+      cases hR : readIndexLocalV2 bodyLocals ls memState l with
+      | error _ => rw [hR] at hIdx; cases hIdx
+      | ok i => rw [hR] at hIdx; cases hIdx; exact ⟨_, rfl⟩
+    | deref | field _ _ | constantIndex _ _ _ | downcast _ | unsupported =>
+      dsimp only [resolveIndexProjsV2] at hIdx
+      cases hIdx
+      exact ⟨_, rfl⟩
+  let ⟨rh, hResEq⟩ := hResSingle
   subst hResEq
   cases isRef with
   | true =>

@@ -1700,12 +1700,47 @@ theorem evalSymConstV2_sound {bodyLocals : List MirTy}
             rw [hSup, Bool.not_true, Bool.false_and, ite_bool_false rfl, hDec]
     | rodataRef _ _ _ _ => cases hC
 
+private theorem symResolveDerefPlaceV2_sliceTail_single
+    {localsT : BinTree MirTy} {slotsT : BinTree SymSlotV2} {m : SymMemV2}
+    {lid : LocalId} {tail : List ProjectionElem} {ptrSv : SymValV2}
+    {elemTy : MirTy} {obs : List SymObligationV2}
+    (hRes : symResolveDerefPlaceV2 localsT slotsT m ⟨lid, .deref :: tail⟩ =
+      some (ptrSv, elemTy, true, obs)) :
+    ∃ e, tail = [e] := by
+  dsimp only [symResolveDerefPlaceV2] at hRes
+  cases hTy : binTreeGet? localsT lid with
+  | none => rw [hTy] at hRes; cases hRes
+  | some baseTy =>
+    rw [hTy] at hRes
+    cases hSl : binTreeGet? slotsT lid with
+    | none => rw [hSl] at hRes; cases hRes
+    | some sl =>
+      rw [hSl] at hRes
+      cases sl with
+      | dead | uninit _ | partialTuple _ => cases hRes
+      | val _ =>
+        dsimp only at hRes
+        cases hBase : asPtrOrRefTy? baseTy with
+        | none => rw [hBase] at hRes; cases hRes
+        | some r =>
+          rw [hBase] at hRes; dsimp only at hRes
+          cases tail with
+          | nil =>
+            dsimp only at hRes
+            cases hC : (!isUnsizedTy r.2.2 && (layoutOfTyV2 r.2.2).isSome) with
+            | false => rw [hC, ite_bool_false rfl] at hRes; cases hRes
+            | true => rw [hC, ite_bool_true rfl] at hRes; cases hRes
+          | cons ep rest =>
+            cases rest with
+            | cons _ _ => cases hRes
+            | nil => exact ⟨ep, rfl⟩
+
 private theorem readPlaceV2_deref_slice_ok {bodyLocals : List MirTy}
     {ls : List LocalSlot} {memState : MemoryState} {lid : LocalId}
     {isRef : Bool} {baseMut : Mutability} {elemTy : MirTy}
     {tail resolvedRest : List ProjectionElem} {sp : PtrVal} {slen : UInt64}
     {aid offOut : Nat} {v : Val}
-    (hTail : tail ≠ [])
+    (hTail : ∃ e, tail = [e])
     (hTy : Trusted.MirSemantics.getElem? bodyLocals lid =
       some (if isRef then MirTy.ref baseMut (.slice elemTy)
             else MirTy.rawPtr baseMut (.slice elemTy)))
@@ -1717,17 +1752,28 @@ private theorem readPlaceV2_deref_slice_ok {bodyLocals : List MirTy}
     (hLoad : loadIndirectV2 memState elemTy ⟨aid, offOut⟩ = .ok (some v)) :
     readPlaceV2 bodyLocals ls memState false ⟨lid, .deref :: tail⟩ =
       .ok (elemTy, some v, ls, memState) := by
-  have hNeEmpty : (!tail.isEmpty) = true := by
-    cases tail with
-    | nil => exact False.elim (hTail rfl)
-    | cons _ _ => rfl
+  let ⟨e, hEq⟩ := hTail
+  subst hEq
+  have hResSingle : ∃ rh, resolvedRest = [rh] := by
+    cases e with
+    | index l =>
+      dsimp only [resolveIndexProjsV2] at hIdx
+      cases hR : readIndexLocalV2 bodyLocals ls memState l with
+      | error _ => rw [hR] at hIdx; cases hIdx
+      | ok i => rw [hR] at hIdx; cases hIdx; exact ⟨_, rfl⟩
+    | deref | field _ _ | constantIndex _ _ _ | downcast _ | unsupported =>
+      dsimp only [resolveIndexProjsV2] at hIdx
+      cases hIdx
+      exact ⟨_, rfl⟩
+  let ⟨rh, hResEq⟩ := hResSingle
+  subst hResEq
   cases isRef with
   | true =>
     rw [ite_bool_true rfl] at hTy
     dsimp only [readPlaceV2]
     rw [hTy, hSlot]
     dsimp only
-    rw [ite_bool_false rfl, ite_bool_true hNeEmpty, hIdx]
+    rw [ite_bool_false rfl, ite_bool_true (show (![e].isEmpty) = true from rfl), hIdx]
     dsimp only [readDerefProjectedV2]
     rw [ite_bool_true (show isUnsizedTy (.slice elemTy) = true from rfl)]
     dsimp only [readDerefSliceV2]
@@ -1739,7 +1785,7 @@ private theorem readPlaceV2_deref_slice_ok {bodyLocals : List MirTy}
     dsimp only [readPlaceV2]
     rw [hTy, hSlot]
     dsimp only
-    rw [ite_bool_false rfl, ite_bool_true hNeEmpty, hIdx]
+    rw [ite_bool_false rfl, ite_bool_true (show (![e].isEmpty) = true from rfl), hIdx]
     dsimp only [readDerefProjectedV2]
     rw [ite_bool_true (show isUnsizedTy (.slice elemTy) = true from rfl)]
     dsimp only [readDerefSliceV2]
@@ -1844,13 +1890,13 @@ theorem symEvalOperandWithTreesV2_sound {bodyLocals : List MirTy}
                             resolvedRest, ⟨tail, hPEq, hResIdx⟩, hTy, hLsGet, hAddr,
                             hUns, hNotRef, hLay, hLt64, hPtrEv'⟩ := hDeref
                           rw [hEvPtr] at hPtrEv'; cases hPtrEv'
-                          have hTailNe : tail ≠ [] := by
-                            intro hNil; subst hNil; cases hResIdx; cases hAddr
+                          cases hPEq
+                          have hTailSingle :=
+                            symResolveDerefPlaceV2_sliceTail_single hRes
                           have hLoad := readMemPtrV2_of_nonRef_slice hUns hNotRef hLay
                             hLt64 (hRead)
-                          cases hPEq
                           exact ⟨ls, hWf, hConc,
-                            readPlaceV2_deref_slice_ok hTailNe hTy hLsGet hResIdx
+                            readPlaceV2_deref_slice_ok hTailSingle hTy hLsGet hResIdx
                               hAddr hLoad⟩
                     | bool _ | scalar _ | slicePtr _ _ | vec _ _ _ | boxPtr _ _
                     | rangeTo _ | rangeFrom _ | range _ _ | optionVal _ | char _

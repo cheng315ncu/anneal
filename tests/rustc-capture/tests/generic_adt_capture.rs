@@ -143,10 +143,10 @@ fn captures_drop_of_generic_struct_instantiation() {
 
 /// What generic instantiation capture refuses: const arguments, bounds other
 /// than `Sized`, `Drop` impls, recursion or nesting through the definition,
-/// reference fields in a generic struct, packed representations, non-`Freeze`
-/// or unsupported payloads, distinct definitions that print the same path,
-/// definitions under a module named like a loaded crate, and (in whole-crate
-/// scope) a generic definition itself.
+/// reference fields in a generic struct, non-`Freeze` or unsupported
+/// payloads, distinct definitions that print the same path, definitions under
+/// a module named like a loaded crate, and (in whole-crate scope) a generic
+/// definition itself.
 #[test]
 fn refuses_unmodeled_generic_local_adts() {
     for (name, scope, source, needle) in [
@@ -192,13 +192,6 @@ fn refuses_unmodeled_generic_local_adts() {
             "pub struct R<'a, T> { pub r: &'a T }\n\
              pub fn selected(r: R<'_, u8>) -> u8 { *r.r }\n",
             "contains a reference or raw pointer",
-        ),
-        (
-            "packed",
-            "--select=selected",
-            "#[repr(packed)] pub struct P<T>(pub T);\n\
-             pub fn selected(p: &P<u8>) -> u8 { p.0 }\n",
-            "packed, simd, or scalable struct representations are unsupported",
         ),
         (
             "interior-mutable",
@@ -262,4 +255,26 @@ fn refuses_unmodeled_generic_local_adts() {
         let failure = String::from_utf8_lossy(&out.stdout);
         assert!(failure.contains(needle), "{name}: {failure}");
     }
+}
+
+/// Concrete instantiations of a generic `#[repr(C, packed)]` wrapper (such as
+/// `zerocopy::Unalign<T>`) capture with packed `align_log2 = 0` and exact
+/// field offsets.
+#[test]
+fn captures_generic_packed_unalign_struct() {
+    let fixture = Capture::new(
+        "#[repr(C, packed)]\n\
+         pub struct Unalign<T>(pub T);\n\
+         pub fn selected(u: &Unalign<u32>) -> u32 { u.0 }\n",
+    );
+    let out = fixture.run("--select=selected");
+    assert!(out.status.success(), "{out:?}");
+    let manifest = fixture.manifest();
+    let tys = local_tys(&manifest, "selected");
+    assert_eq!(tys[1]["kind"], "ref");
+    let pointee = &tys[1]["pointee"];
+    assert_eq!(pointee["kind"], "struct");
+    assert_eq!(pointee["layout"]["size"], 4);
+    assert_eq!(pointee["layout"]["align_log2"], 0);
+    assert_eq!(pointee["layout"]["field_offsets"], serde_json::json!([0]));
 }

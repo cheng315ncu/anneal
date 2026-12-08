@@ -374,7 +374,7 @@ pub fn bad_raw_str_const_to_mut(p: *const str) -> *mut str { p as *mut str }
 pub fn bad_u32_range(r: Range<u32>) -> Range<u32> { r }
 pub fn bad_full_range(r: RangeFull) -> RangeFull { r }
 pub fn bad_inc_range(r: RangeInclusive<usize>) -> RangeInclusive<usize> { r }
-pub fn bad_packed(p: Packed) -> Packed { p } pub fn bad_drop(d: WithDrop) -> WithDrop { d }
+pub fn ok_packed(p: Packed) -> Packed { p } pub fn bad_drop(d: WithDrop) -> WithDrop { d }
 pub fn bad_cell(c: WithCell) -> WithCell { c } pub fn bad_ref_field<'a>(r: WithRef<'a>) -> WithRef<'a> { r }
 pub fn bad_mut_rec(a: MutA) -> MutA { a } pub fn bad_mixed(r: &u8, p: *const u8) -> (*const u8, u8) { (p, *r) }
 pub fn bad_nested_ref<'a>(x: &'a mut &'a u8) -> u8 { **x } pub fn bad_sig_nested_ref<'a>(y: &'a &'a u8) -> u8 { **y }
@@ -444,6 +444,7 @@ pub fn bad_ref_ref_raw_dyn_slice<'a>(s: &'a &'a [*const dyn Debug]) -> usize { s
         "deep_float_struct_ref",
         "ok_float_tuple_ref",
         "ok_float_slice_len",
+        "ok_packed",
     ] {
         assert!(blk_of(ok).is_empty(), "{ok}: {:?}", blk_of(ok));
     }
@@ -473,7 +474,6 @@ pub fn bad_ref_ref_raw_dyn_slice<'a>(s: &'a &'a [*const dyn Debug]) -> usize { s
         (
             "ty_struct_packed_simd_unsafecell_ref_fields_drop",
             &[
-                "bad_packed",
                 "bad_drop",
                 "bad_cell",
                 "bad_ref_field",
@@ -766,12 +766,12 @@ pub fn bad_utf8(x: &str) -> bool { matches!(x, BAD_UTF8) }
 pub fn bad_indir_utf8() -> &'static str { BAD_UTF8 }
 pub fn bad_prov_arr() -> [PadProv; 1] { BAD_PROV_ARR }
 pub fn bad_prov_offset() -> &'static u8 { MIXED_VAL_REF }
-pub fn bad_packed_ptr() -> *const u8 { P_PACKED as *const u8 }
+pub fn ok_packed_ptr() -> *const u8 { P_PACKED as *const u8 }
 pub fn bad_over_enum_ptr() -> *const u8 { P_ENUM as *const u8 }
 "#;
     let rep = Ctx::new("rodata").lib(src, &["-Cpanic=abort"]);
     let get = |n: &str| rep.functions.iter().find(|f| f.def_path.ends_with(n)).unwrap();
-    for n in ["ok_rodata", "ok_dangling_zst"] {
+    for n in ["ok_rodata", "ok_dangling_zst", "ok_packed_ptr"] {
         assert!(get(n).direct_blockers.is_empty(), "{n}: {:?}", get(n).direct_blockers);
     }
     const B: &str = "operand_const_static_fn_vtable_typeid_prov";
@@ -789,7 +789,6 @@ pub fn bad_over_enum_ptr() -> *const u8 { P_ENUM as *const u8 }
         "bad_indir_utf8",
         "bad_prov_arr",
         "bad_prov_offset",
-        "bad_packed_ptr",
         "bad_over_enum_ptr",
     ] {
         assert!(has(&get(n).direct_blockers, B), "{n}: {:?}", get(n).direct_blockers);

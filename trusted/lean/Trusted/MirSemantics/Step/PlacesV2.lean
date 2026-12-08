@@ -416,31 +416,247 @@ noncomputable def optionSomeOffsetV2 (inner : MirTy) : Option Nat :=
       | none => none
       | some lay => some (Nat.pow 2 lay.alignLog2)
 
-/-- Resolve a projected place in allocation `aid` whose projections may
-include `Option` payload downcasts (`.downcast 1` then `.field 0`) or payload
-enum variant downcasts (`.downcast v` then `.field i`), returning the leaf
-type and its byte offset in `aid`. The place `ty` starts at byte
-`base`, and `pre` holds the projections since `ty` not yet applied, which
-`projectMemoryLayoutV2` resolves statically.
+/-- Count trailing zero bits of `n` up to `fuel` steps (structural recursion on
+`fuel` so kernel `rfl` / `decide +kernel` reduce without well-founded
+recursion). -/
+noncomputable def trailingZerosLog2Aux : Nat → Nat → Nat
+  | 0, _ => 0
+  | fuel + 1, n =>
+    if Nat.beq (Nat.mod n 2) 0 then
+      1 + trailingZerosLog2Aux fuel (Nat.div n 2)
+    else
+      0
 
-`projectMemoryLayoutV2` has no downcast: the `Some` payload exists only when
-the `Option` holds `Some`. So the whole `Option` is read first
-(`loadIndirectV2`), which faults on uninitialized or out-of-bounds memory, and
-a `None` (or uninitialized) discriminant is `.undefined`. This is stricter
-than Rust, where projecting a place does not read the discriminant, but the
-MIR that `rustc` builds for a `match` downcasts only after testing it. A
-payload enum likewise is read whole, and a variant other than `v` is
-`.undefined`; variant `v`'s payload struct starts at the enum's first byte,
-with its fields at their offsets in the enum. Any other downcast is
-unsupported. -/
-noncomputable def projectMemoryPlaceV2 (mem : MemoryState) (aid : AllocId) :
-    Nat → MirTy → List ProjectionElem → List ProjectionElem →
+/-- Number of trailing zero bits of a byte offset `n` (capped at `64`, strictly
+above Rust's `Align::MAX` exponent `29`; returns `64` for `n = 0`). -/
+noncomputable def trailingZerosLog2 (n : Nat) : Nat :=
+  if Nat.beq n 0 then 64 else trailingZerosLog2Aux 64 n
+
+/-- Restrict place alignment exponent `alignLog2` across byte offset `offset`,
+matching `rustc_abi::Align::restrict_for_offset`
+(`compiler/rustc_abi/src/lib.rs`, `rust-lang/rust`
+`f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1`): offset `0` leaves `alignLog2`
+unchanged, and any non-zero offset caps it at `trailingZerosLog2 offset`. -/
+noncomputable def restrictAlignForOffsetV2 (alignLog2 offset : Nat) : Nat :=
+  if Nat.beq offset 0 then alignLog2
+  else if Nat.beq alignLog2 0 then 0
+  else Nat.min alignLog2 (trailingZerosLog2 offset)
+
+/-- Compute `(leafTy, effAlignLog2)` along a non-deref projection chain
+starting from `(ty, curAlign)`, matching `rustc_const_eval`'s `project_field`
+and `MemPlace::offset_with_meta_`
+(`compiler/rustc_const_eval/src/interpret/projection.rs` and `place.rs`,
+`rust-lang/rust` `f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1`).
+
+Each step restricts the running alignment by the step's byte offset via
+`restrictAlignForOffsetV2` and caps it at the projected type's natural
+alignment so projecting through a `#[repr(packed)]` struct keeps alignment
+capped even through nested naturally aligned fields or zero-offset inner
+structs. Returns `none` when any step is ill-typed or lacks layout. -/
+noncomputable def placeAlignAlongProjsV2 :
+    MirTy → Nat → List ProjectionElem → Option (MirTy × Nat)
+  | ty, curAlign, [] => some (ty, curAlign)
+  | .struct_ l fs, curAlign, .field idx fTy :: rest =>
+    match getElem? fs idx, getElem? l.fieldOffsets idx with
+    | some elemTy, some off =>
+      if !MirTy.beq elemTy fTy then
+        none
+      else
+        match layoutOfTyV2 elemTy with
+        | none => none
+        | some elemLay =>
+          let nextAlign :=
+            Nat.min
+              (restrictAlignForOffsetV2 (Nat.min curAlign l.alignLog2) off)
+              elemLay.alignLog2
+          placeAlignAlongProjsV2 elemTy nextAlign rest
+    | _, _ => none
+  | .recAdt id defn, curAlign, .field idx fTy :: rest =>
+    match unfoldRecV2 id defn with
+    | .struct_ l fs =>
+      match getElem? fs idx, getElem? l.fieldOffsets idx with
+      | some fTy', some off =>
+        if !MirTy.beq fTy' fTy then
+          none
+        else
+          match layoutOfTyV2 fTy' with
+          | none => none
+          | some elemLay =>
+            let nextAlign :=
+              Nat.min
+                (restrictAlignForOffsetV2 (Nat.min curAlign l.alignLog2) off)
+                elemLay.alignLog2
+            placeAlignAlongProjsV2 fTy' nextAlign rest
+      | _, _ => none
+    | _ => none
+  | .array elem len, curAlign, .constantIndex off minLen fromEnd :: rest =>
+    match layoutOfTyV2 elem with
+    | none => none
+    | some elemLay =>
+      match constantIndexOffset len off minLen fromEnd with
+      | .error _ => none
+      | .ok idx =>
+        let nextAlign :=
+          Nat.min
+            (restrictAlignForOffsetV2 curAlign (idx * elemLay.size))
+            elemLay.alignLog2
+        placeAlignAlongProjsV2 elem nextAlign rest
+  | .array elem _, curAlign, .index _ :: rest =>
+    match layoutOfTyV2 elem with
+    | none => none
+    | some elemLay =>
+      let nextAlign :=
+        Nat.min
+          (restrictAlignForOffsetV2 curAlign elemLay.size)
+          elemLay.alignLog2
+      placeAlignAlongProjsV2 elem nextAlign rest
+  | .tuple [.int w s, .bool], curAlign, .field 0 fTy :: rest =>
+    if !MirTy.beq (.int w s) fTy then
+      none
+    else
+      let nextAlign := Nat.min curAlign (intLayout w).alignLog2
+      placeAlignAlongProjsV2 (.int w s) nextAlign rest
+  | .tuple [.int _ _, .bool], _, .field 1 fTy :: rest =>
+    if !MirTy.beq .bool fTy then
+      none
+    else
+      placeAlignAlongProjsV2 .bool 0 rest
+  | .rangeTo (.int .isize false), curAlign, .field 0 fTy :: rest
+  | .rangeFrom (.int .isize false), curAlign, .field 0 fTy :: rest =>
+    if !MirTy.beq (.int .isize false) fTy then
+      none
+    else
+      let nextAlign := Nat.min curAlign 3
+      placeAlignAlongProjsV2 (.int .isize false) nextAlign rest
+  | .option inner, curAlign, .downcast vi :: .field fi fTy :: rest =>
+    if !Nat.beq vi 1 || !Nat.beq fi 0 || !MirTy.beq inner fTy then
+      none
+    else
+      match optionSomeOffsetV2 inner, layoutOfTyV2 inner with
+      | some someOff, some innerLay =>
+        let nextAlign :=
+          Nat.min (restrictAlignForOffsetV2 curAlign someOff) innerLay.alignLog2
+        placeAlignAlongProjsV2 inner nextAlign rest
+      | _, _ => none
+  | ty, curAlign, .downcast vi :: .field fi fTy :: rest =>
+    match adtVariantPayloadV2 ty vi with
+    | some (.struct_ sl fs) =>
+      match getElem? fs fi, getElem? sl.fieldOffsets fi with
+      | some elemTy, some off =>
+        if !MirTy.beq elemTy fTy then
+          none
+        else
+          match layoutOfTyV2 elemTy with
+          | none => none
+          | some elemLay =>
+            let nextAlign :=
+              Nat.min
+                (restrictAlignForOffsetV2 (Nat.min curAlign sl.alignLog2) off)
+                elemLay.alignLog2
+            placeAlignAlongProjsV2 elemTy nextAlign rest
+      | _, _ => none
+    | _ => none
+  | _, _, _ => none
+
+/-- Compute `(leafTy, effAlignLog2)` for a place rooted at `baseTy` with
+projections `projs` (handling an optional leading `.deref` on sized pointees
+and slices `[T]`). -/
+noncomputable def placeEffectiveAlignV2 (baseTy : MirTy)
+    (projs : List ProjectionElem) : Option (MirTy × Nat) :=
+  match projs with
+  | .deref :: rest =>
+    match baseTy with
+    | .ref _ (.slice elem) | .rawPtr _ (.slice elem) =>
+      match rest, layoutOfTyV2 elem with
+      | .constantIndex _ _ _ :: tail, some elemLay
+      | .index _ :: tail, some elemLay =>
+        placeAlignAlongProjsV2 elem elemLay.alignLog2 tail
+      | _, _ => none
+    | .ref _ pt | .rawPtr _ pt | .box pt =>
+      if isUnsizedTy pt then
+        none
+      else
+        match layoutOfTyV2 pt with
+        | none => none
+        | some ptLay => placeAlignAlongProjsV2 pt ptLay.alignLog2 rest
+    | _ => none
+  | _ =>
+    match layoutOfTyV2 baseTy with
+    | none => none
+    | some baseLay => placeAlignAlongProjsV2 baseTy baseLay.alignLog2 projs
+
+/-- If `projs` from `baseTy` reaches a leaf whose effective place alignment
+`effAlignLog2` is strictly smaller than the leaf's natural ABI alignment
+`leafLay.alignLog2` (an under-aligned `#[repr(packed)]` place path), return
+`some effAlignLog2`; otherwise return `none`. -/
+noncomputable def underAlignedPlaceAlignV2 (baseTy : MirTy)
+    (projs : List ProjectionElem) : Option Nat :=
+  match placeEffectiveAlignV2 baseTy projs with
+  | some (leafTy, effAlign) =>
+    match layoutOfTyV2 leafTy with
+    | some leafLay =>
+      if Nat.blt effAlign leafLay.alignLog2 then some effAlign else none
+    | none => none
+  | none => none
+
+/-- Return `true` when `projs` from `baseTy` reaches a leaf whose effective
+place alignment is strictly smaller than its natural ABI alignment (for
+example, a field of alignment `> 1` inside a `#[repr(packed)]` struct, or a
+sub-field/element projected through one). -/
+noncomputable def pathIsUnderAlignedV2 (baseTy : MirTy)
+    (projs : List ProjectionElem) : Bool :=
+  (underAlignedPlaceAlignV2 baseTy projs).isSome
+
+/-- Load `leafTy` at `mp` in `mem`, using `loadIndirectAtV2` when `projs` from
+`baseTy` is under-aligned and `loadIndirectV2` otherwise. -/
+noncomputable def loadPlaceLeafAtV2 (mem : MemoryState) (baseTy : MirTy)
+    (projs : List ProjectionElem) (leafTy : MirTy) (mp : MemPlace) :
+    Except FaultKind (Option Val) :=
+  match underAlignedPlaceAlignV2 baseTy projs with
+  | some effAlign => loadIndirectAtV2 mem leafTy mp effAlign
+  | none => loadIndirectV2 mem leafTy mp
+
+/-- Deinitialize `leafTy` at `mp` in `mem`, using `deinitIndirectAtV2` when
+`projs` from `baseTy` is under-aligned and `deinitIndirectV2` otherwise. -/
+noncomputable def deinitPlaceLeafAtV2 (mem : MemoryState) (baseTy : MirTy)
+    (projs : List ProjectionElem) (leafTy : MirTy) (mp : MemPlace) :
+    Except FaultKind MemoryState :=
+  match underAlignedPlaceAlignV2 baseTy projs with
+  | some effAlign => deinitIndirectAtV2 mem leafTy mp effAlign
+  | none => deinitIndirectV2 mem leafTy mp
+
+/-- Load `ty` at `mp` using `loadIndirectAtV2` when `align? = some effAlign`
+and `loadIndirectV2` when `align? = none`. -/
+noncomputable def loadOptAlignV2 (mem : MemoryState) (ty : MirTy)
+    (mp : MemPlace) (align? : Option Nat) : Except FaultKind (Option Val) :=
+  match align? with
+  | some effAlign => loadIndirectAtV2 mem ty mp effAlign
+  | none => loadIndirectV2 mem ty mp
+
+/-- Compute the reduced access alignment exponent at the end of `pre`,
+propagating an already-under-aligned `curAlign?` or entering under-aligned
+mode when `pre` crosses a `#[repr(packed)]` prefix. -/
+noncomputable def downcastAlignAtV2 (curAlign? : Option Nat) (ty : MirTy)
+    (pre : List ProjectionElem) : Option Nat :=
+  match curAlign? with
+  | some curAlign =>
+    match placeAlignAlongProjsV2 ty curAlign pre with
+    | some (_, a) => some a
+    | none => some curAlign
+  | none => underAlignedPlaceAlignV2 ty pre
+
+/-- Core implementation of `projectMemoryPlaceV2` carrying an optional reduced
+place alignment exponent `curAlign?` after crossing an under-aligned
+`#[repr(packed)]` prefix so nested `Option` and payload-enum downcasts read
+their discriminants with `loadIndirectAtV2`. -/
+noncomputable def projectMemoryPlaceAuxV2 (mem : MemoryState) (aid : AllocId) :
+    Nat → Option Nat → MirTy → List ProjectionElem → List ProjectionElem →
       Except FaultKind (MirTy × Nat)
-  | base, ty, pre, [] =>
+  | base, _, ty, pre, [] =>
     match projectMemoryLayoutV2 ty pre with
     | .error k => .error k
     | .ok (leafTy, off) => .ok (leafTy, base + off)
-  | base, ty, pre, .downcast vi :: .field fi fTy :: rest =>
+  | base, curAlign?, ty, pre, .downcast vi :: .field fi fTy :: rest =>
     match projectMemoryLayoutV2 ty pre with
     | .error k => .error k
     | .ok (.option inner, off) =>
@@ -451,27 +667,64 @@ noncomputable def projectMemoryPlaceV2 (mem : MemoryState) (aid : AllocId) :
         if !MirTy.beq inner fTy then
           .error .unsupported
         else
-          match loadIndirectV2 mem (.option inner) ⟨aid, base + off⟩ with
+          let midAlign? := downcastAlignAtV2 curAlign? ty pre
+          match loadOptAlignV2 mem (.option inner) ⟨aid, base + off⟩
+              midAlign? with
           | .error k => .error k
           | .ok (some (.optionVal (some _))) =>
-            projectMemoryPlaceV2 mem aid (base + off + someOff) inner [] rest
+            let nextAlign? :=
+              match midAlign? with
+              | some midAlign =>
+                match layoutOfTyV2 inner with
+                | some innerLay =>
+                  some (Nat.min (restrictAlignForOffsetV2 midAlign someOff)
+                    innerLay.alignLog2)
+                | none => some midAlign
+              | none => none
+            projectMemoryPlaceAuxV2 mem aid (base + off + someOff) nextAlign?
+              inner [] rest
           | .ok (some (.optionVal none)) | .ok none => .error .undefined
           | .ok (some _) => .error .unsupported
     | .ok (eTy, off) =>
       match adtVariantPayloadV2 eTy vi with
       | none => .error .unsupported
       | some pTy =>
-        match loadIndirectV2 mem eTy ⟨aid, base + off⟩ with
+        let midAlign? := downcastAlignAtV2 curAlign? ty pre
+        match loadOptAlignV2 mem eTy ⟨aid, base + off⟩ midAlign? with
         | .error k => .error k
         | .ok (some (.adtVal w _)) =>
           if !Nat.beq w vi then
             .error .undefined
           else
-            projectMemoryPlaceV2 mem aid (base + off) pTy [.field fi fTy] rest
+            projectMemoryPlaceAuxV2 mem aid (base + off) midAlign? pTy
+              [.field fi fTy] rest
         | .ok none => .error .undefined
         | .ok (some _) => .error .unsupported
-  | base, ty, pre, p :: rest =>
-    projectMemoryPlaceV2 mem aid base ty (pre ++ [p]) rest
+  | base, curAlign?, ty, pre, p :: rest =>
+    projectMemoryPlaceAuxV2 mem aid base curAlign? ty (pre ++ [p]) rest
+
+/-- Resolve a projected place in allocation `aid` whose projections may
+include `Option` payload downcasts (`.downcast 1` then `.field 0`) or payload
+enum variant downcasts (`.downcast v` then `.field i`), returning the leaf
+type and its byte offset in `aid`. The place `ty` starts at byte
+`base`, and `pre` holds the projections since `ty` not yet applied, which
+`projectMemoryLayoutV2` resolves statically.
+
+`projectMemoryLayoutV2` has no downcast: the `Some` payload exists only when
+the `Option` holds `Some`. So the whole `Option` is read first
+(`loadIndirectV2`, or `loadIndirectAtV2` when `pre` crosses an under-aligned
+packed prefix), which faults on uninitialized or out-of-bounds memory, and
+a `None` (or uninitialized) discriminant is `.undefined`. This is stricter
+than Rust, where projecting a place does not read the discriminant, but the
+MIR that `rustc` builds for a `match` downcasts only after testing it. A
+payload enum likewise is read whole, and a variant other than `v` is
+`.undefined`; variant `v`'s payload struct starts at the enum's first byte,
+with its fields at their offsets in the enum. Any other downcast is
+unsupported. -/
+noncomputable def projectMemoryPlaceV2 (mem : MemoryState) (aid : AllocId)
+    (base : Nat) (ty : MirTy) (pre rest : List ProjectionElem) :
+    Except FaultKind (MirTy × Nat) :=
+  projectMemoryPlaceAuxV2 mem aid base none ty pre rest
 
 /-- Step a static `MirTy` along a tail of field, `ConstantIndex`, and `Index`
 projections. -/
@@ -665,9 +918,16 @@ noncomputable def readDerefSliceV2 (locals : List LocalSlot)
       match sliceElemAddrV2 mem elem p len.toNat rest with
       | .error k => .error k
       | .ok (leafTy, aid, off) =>
-        match loadIndirectV2 mem leafTy ⟨aid, off⟩ with
-        | .error k => .error k
-        | .ok optVal => .ok (leafTy, optVal, locals, mem)
+        match rest with
+        | [_] =>
+          match loadIndirectV2 mem leafTy ⟨aid, off⟩ with
+          | .error k => .error k
+          | .ok optVal => .ok (leafTy, optVal, locals, mem)
+        | _ =>
+          match loadPlaceLeafAtV2 mem (.rawPtr .shared pt) (.deref :: rest)
+              leafTy ⟨aid, off⟩ with
+          | .error k => .error k
+          | .ok optVal => .ok (leafTy, optVal, locals, mem)
     | .ok (some _) => .error .unsupported
   | _ => .error .unsupported
 
@@ -755,7 +1015,8 @@ noncomputable def readDerefProjectedV2 (locals : List LocalSlot)
                   -- offsets require live in-bounds provenance even for ZSTs.
                   match isRef with
                   | true =>
-                    match loadIndirectV2 mem leafTy ⟨aid, off⟩ with
+                    match loadPlaceLeafAtV2 mem (.rawPtr .shared pt)
+                        (.deref :: rest) leafTy ⟨aid, off⟩ with
                     | .error k => .error k
                     | .ok optVal => .ok (leafTy, optVal, locals, mem)
                   | false =>
@@ -764,7 +1025,8 @@ noncomputable def readDerefProjectedV2 (locals : List LocalSlot)
                           !isInBounds a off leafLay.size) then
                       .error .undefined
                     else
-                      match loadIndirectV2 mem leafTy ⟨aid, off⟩ with
+                      match loadPlaceLeafAtV2 mem (.rawPtr .shared pt)
+                          (.deref :: rest) leafTy ⟨aid, off⟩ with
                       | .error k => .error k
                       | .ok optVal => .ok (leafTy, optVal, locals, mem)
         | .ok (leafTy, subOff) =>
@@ -774,8 +1036,9 @@ noncomputable def readDerefProjectedV2 (locals : List LocalSlot)
             match pv.allocId with
             | none =>
               let addr := pv.offsetBytes.toNat + subOff
-              -- Base alignment to `ptLay.alignLog2` also guarantees leaf
-              -- alignment for every non-packed `projectMemoryLayoutV2` offset.
+              -- Base alignment to `ptLay.alignLog2` guarantees the projected
+              -- leaf's effective alignment for every `projectMemoryLayoutV2`
+              -- offset (including `#[repr(packed)]` fields).
               let badBaseAlign :=
                 !Nat.beq (Nat.mod pv.offsetBytes.toNat (Nat.pow 2 ptLay.alignLog2)) 0
               let badRefBase :=
@@ -804,7 +1067,9 @@ noncomputable def readDerefProjectedV2 (locals : List LocalSlot)
                   -- offsets require live in-bounds provenance even for ZSTs.
                   match isRef with
                   | true =>
-                    match loadIndirectV2 mem leafTy ⟨aid, pv.offsetBytes.toNat + subOff⟩ with
+                    match loadPlaceLeafAtV2 mem (.rawPtr .shared pt)
+                        (.deref :: rest) leafTy
+                        ⟨aid, pv.offsetBytes.toNat + subOff⟩ with
                     | .error k => .error k
                     | .ok optVal => .ok (leafTy, optVal, locals, mem)
                   | false =>
@@ -813,7 +1078,9 @@ noncomputable def readDerefProjectedV2 (locals : List LocalSlot)
                           !isInBounds a pv.offsetBytes.toNat (subOff + leafLay.size)) then
                       .error .undefined
                     else
-                      match loadIndirectV2 mem leafTy ⟨aid, pv.offsetBytes.toNat + subOff⟩ with
+                      match loadPlaceLeafAtV2 mem (.rawPtr .shared pt)
+                          (.deref :: rest) leafTy
+                          ⟨aid, pv.offsetBytes.toNat + subOff⟩ with
                       | .error k => .error k
                       | .ok optVal => .ok (leafTy, optVal, locals, mem)
       | .ok (some _) => .error .unsupported
@@ -865,14 +1132,14 @@ noncomputable def moveLocalPlaceV2 (bodyLocals : List MirTy)
     | .error k => .error k
     | .ok (leafTy, off) =>
       let leaf : MemPlace := ⟨mp.allocId, off⟩
-      match loadIndirectV2 mem1 leafTy leaf with
+      match loadPlaceLeafAtV2 mem1 lt place.projection leafTy leaf with
       | .error k => .error k
       | .ok none => .error .undefined
       | .ok (some v) =>
         if projsHaveDowncastV2 place.projection then
           .ok (leafTy, some v, locals1, mem1)
         else
-          match deinitIndirectV2 mem1 leafTy leaf with
+          match deinitPlaceLeafAtV2 mem1 lt place.projection leafTy leaf with
           | .error k => .error k
           | .ok mem2 => .ok (leafTy, some v, locals1, mem2)
 
@@ -1151,7 +1418,8 @@ noncomputable def readPlaceV2 (bodyLocals : List MirTy) (locals : List LocalSlot
                 [] projs with
             | .error k => .error k
             | .ok (leafTy, off) =>
-              match loadIndirectV2 mem leafTy ⟨mplace.allocId, off⟩ with
+              match loadPlaceLeafAtV2 mem baseTy projs leafTy
+                  ⟨mplace.allocId, off⟩ with
               | .error k => .error k
               | .ok optVal => .ok (leafTy, optVal, locals, mem)
           | .partialTuple fs =>
@@ -1216,7 +1484,8 @@ noncomputable def readPlaceV2 (bodyLocals : List MirTy) (locals : List LocalSlot
                 [] projs with
             | .error k => .error k
             | .ok (leafTy, off) =>
-              match loadIndirectV2 mem leafTy ⟨mplace.allocId, off⟩ with
+              match loadPlaceLeafAtV2 mem baseTy projs leafTy
+                  ⟨mplace.allocId, off⟩ with
               | .error k => .error k
               | .ok optVal => .ok (leafTy, optVal, locals, mem)
     | .unsupported :: _ => .error .unsupported

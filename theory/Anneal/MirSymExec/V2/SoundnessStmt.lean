@@ -1015,12 +1015,13 @@ private theorem symStepStmt_derefCore_aux {p : Program} {body : Body}
     have hMutEq : baseMut' = .mut := by
       cases isRef' <;> cases isRef <;> cases hTyMut <;> rfl
     subst hMutEq
-    have hTailNe : rest ≠ [] := by
-      intro hN; subst hN
-      dsimp only [resolveIndexProjsV2] at hResIdx; cases hResIdx; cases hAddr
     have hTailKind := symResolveDerefPlaceV2_sliceTail_kind hRes
+    have hTailSingle : ∃ e, rest = [e] := by
+      cases hTailKind with
+      | inl h => let ⟨o, ml, fe, hEq⟩ := h; exact ⟨.constantIndex o ml fe, hEq⟩
+      | inr h => let ⟨idxL, hEq⟩ := h; exact ⟨.index idxL, hEq⟩
     have hStaticTy := placeStaticTyV2_slice_of_tail hTy hTailKind
-    have hResDest := resolvePlaceDestV2_slice_ok hTailNe hResIdx hTy hLsGet hAddr
+    have hResDest := resolvePlaceDestV2_slice_ok hTailSingle hResIdx hTy hLsGet hAddr
     let ⟨_, hWDest⟩ := writeMemPtrV2_to_writePlaceDestV2_slice (ls := ls1) hUns hLay
       (hPosSlice rfl) hLt64 hW
     have hHazOk := checkAssignCopyHazardV2_of_derefSafe hMem hWf hConc hLay

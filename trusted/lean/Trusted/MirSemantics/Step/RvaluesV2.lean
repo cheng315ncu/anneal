@@ -610,6 +610,9 @@ noncomputable def evalRefRvalueV2 (bodyLocals : List MirTy)
     | .error k => .error k
     | .ok projs' =>
       let baseTy := (getElem? bodyLocals place.localId).getD .unsupported
+      if pathIsUnderAlignedV2 baseTy projs' then
+        .error .unsupported
+      else
       if Mutability.beq reqMut .mut &&
           projsDowncastMutUnsafeV2 baseTy projs' then
         .error .unsupported
@@ -1617,7 +1620,8 @@ noncomputable def evalRefRvalueTb (tmeta : TbTypeMeta) (dstId : LocalId)
     | .ok st0, .ok projs' =>
       let baseTy := (getElem? bodyLocals place.localId).getD .unsupported
       let isRefBase := match baseTy with | .ref _ _ => true | _ => false
-      if Mutability.beq reqMut .mut && projsDowncastMutUnsafeV2 baseTy projs' then .error .unsupported
+      if pathIsUnderAlignedV2 baseTy projs' then .error .unsupported
+      else if Mutability.beq reqMut .mut && projsDowncastMutUnsafeV2 baseTy projs' then .error .unsupported
       else match placeAddrTb bodyLocals locals lTags st0 place.localId projs' with
         | .error k => .error k
         | .ok (leafTy, srcMut, ptr, pTagOpt, ls1, ts1, st1) =>

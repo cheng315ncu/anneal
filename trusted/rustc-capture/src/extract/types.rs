@@ -1499,14 +1499,16 @@ pub(super) fn struct_ty<'tcx>(
 ///
 /// Admission refuses structs whose values carry behavior or invariants the
 /// model lacks: a `Drop` impl, unsafe fields, interior mutability (`!Freeze`),
-/// `packed`, `simd`, or `scalable` representations, uninhabited layouts, and
-/// open recursive back edges inside synthetic structs. Crate-local structs
-/// admit owned-data fields or 1-level borrowed reference / raw-pointer fields
-/// (checked by [`ir::StructTy::try_new_ptr_or_ref`] and
-/// [`ir::Ty::is_supported_v2_local`]), while synthetic structs refuse
-/// reference and raw-pointer fields outright. Each field's model layout must
-/// agree with `rustc`'s layout of the field type. Note: opt-in Profile v3 Tree
-/// Borrows capture (`AliasingMode::TreeBorrowsV3`) still keeps `impl Drop` and
+/// `simd` or `scalable` representations, uninhabited layouts, and open
+/// recursive back edges inside synthetic structs. `#[repr(packed)]` /
+/// `#[repr(packed(N))]` structs are admitted with effective field alignment
+/// `min(field_align, struct_align)`. Crate-local structs admit owned-data
+/// fields or 1-level borrowed reference / raw-pointer fields (checked by
+/// [`ir::StructTy::try_new_ptr_or_ref`] and [`ir::Ty::is_supported_v2_local`]),
+/// while synthetic structs refuse reference and raw-pointer fields outright.
+/// Each field's model layout must agree with `rustc`'s layout of the field
+/// type. Note: opt-in Profile v3 Tree Borrows capture
+/// (`AliasingMode::TreeBorrowsV3`) still keeps `impl Drop` and
 /// `StructTy::try_new_tb` raw-pointer-wrapper lowering separate here until full
 /// `TbProgramMeta` and `Drop` glue extraction land.
 pub(super) fn struct_ty_with_args<'tcx>(
@@ -1528,9 +1530,9 @@ pub(super) fn struct_ty_with_args<'tcx>(
         return Err(format!("!Unpin structs are unsupported: {t:?}"));
     }
     let repr = adt.repr();
-    if repr.packed() || repr.simd() || repr.scalable() {
+    if repr.simd() || repr.scalable() {
         return Err(format!(
-            "packed, simd, or scalable struct representations are unsupported: {t:?}"
+            "simd or scalable struct representations are unsupported: {t:?}"
         ));
     }
     let layout = tcx

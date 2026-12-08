@@ -2588,9 +2588,11 @@ private theorem evalRefRvalueV2_projs_refValid
       (match resolveIndexProjsV2 bodyLocals locals m place.projection with
       | .error k => .error k
       | .ok projs' =>
-        if Mutability.beq reqMut .mut && projsDowncastMutUnsafeV2
-            ((MirSemantics.getElem? bodyLocals place.localId).getD .unsupported)
-            projs' then
+        let baseTy := (MirSemantics.getElem? bodyLocals place.localId).getD .unsupported
+        if pathIsUnderAlignedV2 baseTy projs' then
+          .error .unsupported
+        else
+        if Mutability.beq reqMut .mut && projsDowncastMutUnsafeV2 baseTy projs' then
           .error .unsupported
         else
         match placeAddrV2 bodyLocals locals m true place.localId projs' with
@@ -2614,6 +2616,12 @@ private theorem evalRefRvalueV2_projs_refValid
   | ok projs' =>
     rw [hR] at h_ref
     dsimp only at h_ref
+    cases hU : pathIsUnderAlignedV2
+        ((MirSemantics.getElem? bodyLocals place.localId).getD .unsupported)
+        projs' with
+    | true => rw [hU] at h_ref; cases h_ref
+    | false =>
+    rw [hU] at h_ref
     cases hD : (Mutability.beq reqMut .mut && projsDowncastMutUnsafeV2
         ((MirSemantics.getElem? bodyLocals place.localId).getD .unsupported)
         projs') with
