@@ -327,7 +327,7 @@ def scrub_text(text: str, tmp_dir: str) -> str:
         text = text.replace(home, "<home>")
     text = re.sub(r"/tmp/[A-Za-z0-9_.-]+", "<tmp>", text)
     text = re.sub(r"/home/[A-Za-z0-9_.-]+", "<home>", text)
-    text = re.sub(r"/usr/local/google/home/[A-Za-z0-9_.-]+", "<home>", text)
+    text = re.sub(r"/home/[A-Za-z0-9_.-]+", "<home>", text)
     text = re.sub(r"/rustc-dev/[0-9a-f]{40}/", "<rustc-dev>/", text)
     text = re.sub(r"/rustc/[0-9a-f]{40}/", "<rustc>/", text)
     return text

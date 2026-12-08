@@ -176,7 +176,7 @@ pub fn newly_added_upstream_api(z: u64) -> u64 {
                     str(mir_file),
                     str(rs_file),
                 ],
-                env={"RUSTC_BOOTSTRAP": "1", "PATH": "/usr/local/google/home/joshlf/.cargo/bin:/usr/bin:/bin"},
+                env={"RUSTC_BOOTSTRAP": "1", "PATH": "<HOME>/.cargo/bin:/usr/bin:/bin"},
                 check=True,
                 capture_output=True,
                 text=True,

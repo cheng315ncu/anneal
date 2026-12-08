@@ -18,7 +18,7 @@ from pathlib import Path
 TRACK5_DIR = Path("/tmp/ref_research_stack221_perf/track5")
 INST_BIN = TRACK5_DIR / "workspace/target/release/anneal-rustc-capture"
 SYSROOT = Path(
-    "/usr/local/google/home/joshlf/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu"
+    "<HOME>/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu"
 )
 
 PROBES = {

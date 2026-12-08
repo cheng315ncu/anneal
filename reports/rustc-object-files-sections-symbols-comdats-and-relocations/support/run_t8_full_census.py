@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-SYSROOT = Path("/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
+SYSROOT = Path("<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
 BIN_DIR = SYSROOT / "lib/rustlib/x86_64-unknown-linux-gnu/bin"
 LLVM_AR = str(BIN_DIR / "llvm-ar")
 LLVM_READOBJ = str(BIN_DIR / "llvm-readobj")
@@ -143,7 +143,7 @@ def main():
     work.mkdir(parents=True)
 
     # 1. Extract sample crates once
-    cache_roots = glob.glob("/usr/local/google/home/joshlf/.cargo/registry/cache/*")
+    cache_roots = glob.glob("<HOME>/.cargo/registry/cache/*")
     crate_srcs = []
     crates_dir = work / "crates_src"
     crates_dir.mkdir()

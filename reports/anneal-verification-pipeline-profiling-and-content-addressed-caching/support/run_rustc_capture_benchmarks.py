@@ -24,7 +24,7 @@ BASELINE_BIN = Path("/tmp/ref_research_stack221_perf/mvp_src/target/release/anne
 CARGO_ANNEAL_BIN = Path("/tmp/ref_research_stack221_perf/mvp_src/target/release/cargo-anneal")
 INST_BIN = TRACK5_DIR / "workspace/target/release/anneal-rustc-capture"
 SYSROOT = Path(
-    "/usr/local/google/home/joshlf/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu"
+    "<HOME>/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu"
 )
 
 

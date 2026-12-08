@@ -7,10 +7,10 @@ import subprocess
 
 S1991 = "/tmp/rust-s1991"
 OUT_DIR = "/tmp/run-probe"
-COMPILETEST = "/usr/local/google/home/joshlf/workspace/rust/build/x86_64-unknown-linux-gnu/stage1-tools-bin/compiletest"
-SYSROOT_1991 = "/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu"
-SYSROOT_N1112 = "/usr/local/google/home/joshlf/.rustup/toolchains/nightly-2026-11-12-x86_64-unknown-linux-gnu"
-FILECHECK = "/usr/local/google/home/joshlf/workspace/rust/build/x86_64-unknown-linux-gnu/ci-llvm/bin/FileCheck"
+COMPILETEST = "<HOME>/workspace/rust/build/x86_64-unknown-linux-gnu/stage1-tools-bin/compiletest"
+SYSROOT_1991 = "<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu"
+SYSROOT_N1112 = "<HOME>/.rustup/toolchains/nightly-2026-11-12-x86_64-unknown-linux-gnu"
+FILECHECK = "<HOME>/workspace/rust/build/x86_64-unknown-linux-gnu/ci-llvm/bin/FileCheck"
 
 rustc_1991 = os.path.join(SYSROOT_1991, "bin/rustc")
 rustc_n1112 = os.path.join(SYSROOT_N1112, "bin/rustc")

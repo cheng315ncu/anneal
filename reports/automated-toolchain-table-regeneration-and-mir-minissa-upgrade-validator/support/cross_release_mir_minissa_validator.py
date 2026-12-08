@@ -105,7 +105,7 @@ def dump_mir_and_llvm(toolchain: str, src_path: Path, out_dir: Path, target: str
     ]
     subprocess.run(
         cmd_mir,
-        env={"RUSTC_BOOTSTRAP": "1", "PATH": "/usr/local/google/home/joshlf/.cargo/bin:/usr/bin:/bin"},
+        env={"RUSTC_BOOTSTRAP": "1", "PATH": "<HOME>/.cargo/bin:/usr/bin:/bin"},
         check=True,
         capture_output=True,
         text=True,
@@ -127,7 +127,7 @@ def dump_mir_and_llvm(toolchain: str, src_path: Path, out_dir: Path, target: str
     ]
     subprocess.run(
         cmd_ll,
-        env={"RUSTC_BOOTSTRAP": "1", "PATH": "/usr/local/google/home/joshlf/.cargo/bin:/usr/bin:/bin"},
+        env={"RUSTC_BOOTSTRAP": "1", "PATH": "<HOME>/.cargo/bin:/usr/bin:/bin"},
         check=True,
         capture_output=True,
         text=True,

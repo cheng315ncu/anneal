@@ -51,7 +51,7 @@ def run_live_rustc_line_shift_test() -> dict[str, Any]:
     shifted_rust_src = comment_prefix + BASE_RUST_SRC
 
     base_env = dict(os.environ)
-    base_env["PATH"] = f"/usr/local/google/home/joshlf/.cargo/bin:{base_env.get('PATH', '')}"
+    base_env["PATH"] = f"<HOME>/.cargo/bin:{base_env.get('PATH', '')}"
     base_env["RUSTC_BOOTSTRAP"] = "1"
 
     with tempfile.TemporaryDirectory() as td:

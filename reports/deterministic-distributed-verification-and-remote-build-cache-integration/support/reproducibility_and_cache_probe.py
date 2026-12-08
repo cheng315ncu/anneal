@@ -104,15 +104,15 @@ def build_rustc_artifacts(ws_dir: Path, target_dir: Path, remap: bool, codegen_u
     if remap:
         # Note: rustc's FilePathMapping::map_prefix iterates in reverse CLI order
         # (last --remap-path-prefix on the command line is checked first).
-        # Therefore general prefixes (/usr/local/google/home/joshlf) must precede
+        # Therefore general prefixes (<HOME>) must precede
         # specific prefixes (ws_dir, target_dir), and cwd must be set to ws_dir.
         base_flags.extend([
-            "--remap-path-prefix=/usr/local/google/home/joshlf=/anneal/home",
+            "--remap-path-prefix=<HOME>=/anneal/home",
             f"--remap-path-prefix={target_dir}=/anneal/out",
             f"--remap-path-prefix={ws_dir}=/anneal/src",
         ])
 
-    env = {"RUSTC_BOOTSTRAP": "1", "PATH": "/usr/local/google/home/joshlf/.cargo/bin:/usr/bin:/bin"}
+    env = {"RUSTC_BOOTSTRAP": "1", "PATH": "<HOME>/.cargo/bin:/usr/bin:/bin"}
     subprocess.run(
         base_flags + ["--emit=link,metadata", f"--out-dir={target_dir}", str(src_file)],
         cwd=str(ws_dir),

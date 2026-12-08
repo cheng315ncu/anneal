@@ -49,8 +49,8 @@ def sanitize_text(text: str, tmp_dir: str) -> str:
     if home:
         text = text.replace(home, "<home>")
     text = re.sub(r"/rustc-dev/[0-9a-f]{40}/", "<rustc-src>/", text)
-    text = re.sub(r"/usr/local/google/home/[^/\s]+/", "<home>/", text)
-    text = re.sub(r"/x20/[^\s\"']+", "<shared>", text)
+    text = re.sub(r"/home/[^/\s]+/", "<home>/", text)
+    text = re.sub(r"/Users/[^/\s]+/", "<home>/", text)
     text = re.sub(r"rustc-ice-[0-9T_-]+-\d+\.txt", "rustc-ice-<ts>.txt", text)
     return text
 

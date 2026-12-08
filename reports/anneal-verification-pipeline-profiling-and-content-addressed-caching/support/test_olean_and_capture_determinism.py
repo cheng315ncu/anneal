@@ -18,9 +18,9 @@ import subprocess
 import tempfile
 import time
 
-LEAN = pathlib.Path("/usr/local/google/home/joshlf/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean")
+LEAN = pathlib.Path("<HOME>/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean")
 CAPTURE = pathlib.Path("/tmp/ref_research_stack221_perf/mvp_src/target/release/anneal-rustc-capture")
-SYSROOT = pathlib.Path("/usr/local/google/home/joshlf/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu")
+SYSROOT = pathlib.Path("<HOME>/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu")
 STARNIX_FIXTURE = pathlib.Path("/tmp/ref_research_stack221_perf/fixtures/starnix")
 BASELINE_ARTIFACTS = pathlib.Path("/tmp/anneal-mvp-starnix-installed-final/baseline-artifacts")
 MVP_SRC = pathlib.Path("/tmp/ref_research_stack221_perf/mvp_src")

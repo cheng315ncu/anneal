@@ -15,7 +15,7 @@ SUP_S15 = STAGED_S15 / "support"
 TMP_B.mkdir(parents=True, exist_ok=True)
 SUP_S15.mkdir(parents=True, exist_ok=True)
 
-SYSROOT_1991 = Path("/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
+SYSROOT_1991 = Path("<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
 RUSTC_1991 = str(SYSROOT_1991 / "bin/rustc")
 
 # 1. Native Rust Litmus Harness (x86_64 + cross-compilable to AArch64)

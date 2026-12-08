@@ -17,15 +17,15 @@ SUP_O8 = STAGED_O8 / "support"
 TMP_B.mkdir(parents=True, exist_ok=True)
 SUP_O8.mkdir(parents=True, exist_ok=True)
 
-SYSROOT_1991 = Path("/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
+SYSROOT_1991 = Path("<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
 RUSTC_1991 = str(SYSROOT_1991 / "bin/rustc")
-SYSROOT_N0930 = Path("/usr/local/google/home/joshlf/.rustup/toolchains/nightly-2026-09-30-x86_64-unknown-linux-gnu")
+SYSROOT_N0930 = Path("<HOME>/.rustup/toolchains/nightly-2026-09-30-x86_64-unknown-linux-gnu")
 MIRI_BIN = str(SYSROOT_N0930 / "bin/miri")
 CLIF_SO = "/tmp/anneal-ref-scratch/runs/run-15/tmp/librustc_codegen_cranelift_clean.so"
-CI_LLVM_BIN = Path("/usr/local/google/home/joshlf/workspace/rust/build/x86_64-unknown-linux-gnu/ci-llvm/bin")
+CI_LLVM_BIN = Path("<HOME>/workspace/rust/build/x86_64-unknown-linux-gnu/ci-llvm/bin")
 LLVM_SIZE_BIN = str(CI_LLVM_BIN / "llvm-size")
 S1991 = Path("/tmp/anneal-ref-scratch/shared/repos/rust-worktrees/s1991")
-LLVM_ROOT = Path("/usr/local/google/home/joshlf/workspace/rust/src/llvm-project/llvm")
+LLVM_ROOT = Path("<HOME>/workspace/rust/src/llvm-project/llvm")
 
 # 1. Multi-workload benchmark suite (Rust + matched C equivalent for GCC -O0/-O2/-O3/-Os comparison)
 RUST_WORKLOAD = r'''#![allow(unused)]
@@ -420,7 +420,7 @@ for dname, dcmd in [
     diff_results[dname] = {"output": p.stdout.strip(), "exec_ms": dt}
 
 t0 = time.perf_counter()
-p_miri = subprocess.run([MIRI_BIN, "--sysroot", "/usr/local/google/home/joshlf/.cache/miri", str(diff_src)], capture_output=True, text=True, check=True)
+p_miri = subprocess.run([MIRI_BIN, "--sysroot", "<HOME>/.cache/miri", str(diff_src)], capture_output=True, text=True, check=True)
 diff_results["miri"] = {"output": p_miri.stdout.strip(), "exec_ms": round((time.perf_counter() - t0) * 1000.0, 3)}
 
 # Count actual files/LOC in compiler/rustc_codegen_llvm, compiler/rustc_codegen_cranelift, compiler/rustc_codegen_gcc

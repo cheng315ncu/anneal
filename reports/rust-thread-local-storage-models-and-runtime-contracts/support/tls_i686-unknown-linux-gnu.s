@@ -1079,7 +1079,7 @@ access_all_tls:
 	.type	.Lalloc_cccd7a83c897ff0b212dd50c8ec2f4d1,@object
 	.section	.rodata.str1.1,"aMS",@progbits,1
 .Lalloc_cccd7a83c897ff0b212dd50c8ec2f4d1:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs"
 	.size	.Lalloc_cccd7a83c897ff0b212dd50c8ec2f4d1, 134
 
 	.type	.Lalloc_f0c98f100897b8e3e8ab1ddc5a50d810,@object
@@ -1110,7 +1110,7 @@ access_all_tls:
 	.type	.Lalloc_cb6f00447019d73f4f2c3d453e522c22,@object
 	.section	.rodata.str1.1,"aMS",@progbits,1
 .Lalloc_cb6f00447019d73f4f2c3d453e522c22:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/io/write.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/io/write.rs"
 	.size	.Lalloc_cb6f00447019d73f4f2c3d453e522c22, 131
 
 	.type	.Lalloc_1b1fb1b60c3c6a43c4f086c21c4870a7,@object

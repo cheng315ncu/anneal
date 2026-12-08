@@ -141,7 +141,7 @@ def run_probe(shim_c_path: Path) -> dict[str, Any]:
         pm_rs.write_text(PROC_MACRO_RS, encoding="utf-8")
 
         base_env = dict(os.environ)
-        base_env["PATH"] = f"/usr/local/google/home/joshlf/.cargo/bin:{base_env.get('PATH', '')}"
+        base_env["PATH"] = f"<HOME>/.cargo/bin:{base_env.get('PATH', '')}"
 
         subprocess.run(
             [

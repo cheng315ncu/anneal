@@ -13,8 +13,8 @@ import re
 import subprocess
 import tempfile
 
-RUST_ROOT = "os.environ.get("RUST_1991_ROOT", ".")"
-LLVM_ROOT = "/usr/local/google/home/joshlf/workspace/rust/src/llvm-project/llvm"
+RUST_ROOT = os.environ.get("RUST_1991_ROOT", ".")
+LLVM_ROOT = "<HOME>/workspace/rust/src/llvm-project/llvm"
 OUT_JSON = "/tmp/f3_xlto_metrics.json"
 TMP_DIR = "/tmp"
 

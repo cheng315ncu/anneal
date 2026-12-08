@@ -6,8 +6,8 @@ import sys
 
 CARGO_ANNEAL = "/tmp/ref_research_stack221_perf/track1/mvp_instrumented/target/release/cargo-anneal"
 CAPTURE = "/tmp/ref_research_stack221_perf/mvp_src/target/release/anneal-rustc-capture"
-LEAN = "/usr/local/google/home/joshlf/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean"
-SYSROOT = "/usr/local/google/home/joshlf/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu"
+LEAN = "<HOME>/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean"
+SYSROOT = "<HOME>/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu"
 BASE_DIR = "/tmp/ref_research_stack221_perf/track1/support/bb_scaling"
 
 HEADER_RS = """// Copyright 2026 The Fuchsia Authors

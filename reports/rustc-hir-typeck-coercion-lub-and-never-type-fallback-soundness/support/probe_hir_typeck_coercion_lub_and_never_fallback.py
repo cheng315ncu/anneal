@@ -62,7 +62,7 @@ def _sanitize(text: str, tmp_dir: Path) -> str:
     if user:
         out = out.replace(f"/home/{user}", "<HOME>").replace(user, "<USER>")
     out = re.sub(r"/rustc(?:-dev)?/[0-9a-f]{7,40}/", "<RUSTC_SRC>/", out)
-    out = re.sub(r"/x20/[^\s\"']+", "<X20_PATH>", out)
+    out = re.sub(r"/Users/[^/\s\"']+/", "<HOME>/", out)
     return out
 
 

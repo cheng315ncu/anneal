@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 S1991 = Path("/tmp/rust-1.99.1")
-W_RUST = Path("/usr/local/google/home/joshlf/workspace/rust")
+W_RUST = Path("<HOME>/workspace/rust")
 CRATES_MANIFEST = Path("/tmp/probe_out")
 CARGO_SRC = Path(os.path.expanduser("~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f"))
 DATA_DIR = Path("/tmp/probe_out")

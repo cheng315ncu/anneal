@@ -21,7 +21,7 @@ LLVM 23.1.1 (`1b9c0d5ff9bbe7634aead059efe6b11a7eeba145`) maintains `202,383` LOC
 
 ## Applicability
 
-These findings apply to `rust-lang/llvm-project` `23.1.1` (`1b9c0d5ff9bbe7634aead059efe6b11a7eeba145`) and `rustc` `1.99.1` (`58cf8f9c35b355199727627d07ae34a4e2846d67`). All record counts and schemas were obtained by executing `/usr/local/google/home/joshlf/workspace/rust/build/x86_64-unknown-linux-gnu/ci-llvm/bin/llvm-tblgen --dump-json` against `llvm/lib/Target/{X86,AArch64,RISCV}/*.td` (`support/tblgen_summary.json`).
+These findings apply to `rust-lang/llvm-project` `23.1.1` (`1b9c0d5ff9bbe7634aead059efe6b11a7eeba145`) and `rustc` `1.99.1` (`58cf8f9c35b355199727627d07ae34a4e2846d67`). All record counts and schemas were obtained by executing `<HOME>/workspace/rust/build/x86_64-unknown-linux-gnu/ci-llvm/bin/llvm-tblgen --dump-json` against `llvm/lib/Target/{X86,AArch64,RISCV}/*.td` (`support/tblgen_summary.json`).
 
 ## Findings
 

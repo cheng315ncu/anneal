@@ -2,7 +2,7 @@
 import glob, json, os, re, shutil, subprocess
 from pathlib import Path
 
-SYSROOT = Path("/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
+SYSROOT = Path("<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
 BIN_DIR = SYSROOT / "lib/rustlib/x86_64-unknown-linux-gnu/bin"
 GCC_LD_DIR = BIN_DIR / "gcc-ld"
 LLVM_READOBJ = str(BIN_DIR / "llvm-readobj")

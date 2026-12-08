@@ -921,7 +921,7 @@ l_alloc_70165e1942fbf2cb7aee6a08556ee215:
 
 	.section	__TEXT,__cstring,cstring_literals
 l_alloc_cccd7a83c897ff0b212dd50c8ec2f4d1:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs"
 
 	.section	__DATA,__const
 	.p2align	3, 0x0
@@ -943,7 +943,7 @@ l_alloc_a439077caaee6bab9af745f1531d72a4:
 
 	.section	__TEXT,__cstring,cstring_literals
 l_alloc_cb6f00447019d73f4f2c3d453e522c22:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/io/write.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/io/write.rs"
 
 	.section	__DATA,__const
 	.p2align	3, 0x0

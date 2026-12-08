@@ -32,9 +32,9 @@ STARNIX_BASELINE = Path("/tmp/anneal-mvp-starnix-installed-final/baseline-artifa
 
 CLI = MVP_SRC / "target/release/cargo-anneal"
 CAPTURE = MVP_SRC / "target/release/anneal-rustc-capture"
-LEAN = Path("/usr/local/google/home/joshlf/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean")
+LEAN = Path("<HOME>/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean")
 LEAN_PREFIX = LEAN.parent.parent.resolve()
-SYSROOT = Path("/usr/local/google/home/joshlf/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu")
+SYSROOT = Path("<HOME>/.rustup/toolchains/nightly-2026-05-31-x86_64-unknown-linux-gnu")
 
 FOUNDATION_LOCK = MVP_SRC / "trusted/lean/foundation-lock.json"
 LIBRARY_LOCK = MVP_SRC / "trusted/audit/library-lock.json"

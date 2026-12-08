@@ -489,7 +489,7 @@ fn bench_fn<F: FnMut()>(runs: usize, mut f: F) -> Value {
 fn main() {
     let track3 = Path::new("/tmp/ref_research_stack221_perf/track3");
     let mvp_src = Path::new("/tmp/ref_research_stack221_perf/mvp_src");
-    let prefix = Path::new("/usr/local/google/home/joshlf/.elan/toolchains/leanprover--lean4---v4.34.1");
+    let prefix = Path::new("<HOME>/.elan/toolchains/leanprover--lean4---v4.34.1");
 
     // -----------------------------------------------------------------------
     // 1. Verify & Benchmark Experiment 3A(iv): Pure-Rust Header Parser

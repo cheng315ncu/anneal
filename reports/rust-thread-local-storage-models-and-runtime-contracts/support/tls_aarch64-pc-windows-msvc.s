@@ -1085,7 +1085,7 @@ alloc_70165e1942fbf2cb7aee6a08556ee215:
 
 	.section	.rdata,"dr",one_only,alloc_5b02399d15196f4565c9574d7e606137,unique,20
 alloc_5b02399d15196f4565c9574d7e606137:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library\\std\\src\\thread\\local.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library\\std\\src\\thread\\local.rs"
 
 	.section	.rdata,"dr",one_only,alloc_d967d5ae25e575721be85468d37a1295,unique,21
 	.p2align	3, 0x0
@@ -1108,7 +1108,7 @@ alloc_a439077caaee6bab9af745f1531d72a4:
 
 	.section	.rdata,"dr",one_only,alloc_686723c4fc0450ab61097742d7654dd3,unique,24
 alloc_686723c4fc0450ab61097742d7654dd3:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library\\core\\src\\io\\write.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library\\core\\src\\io\\write.rs"
 
 	.section	.rdata,"dr",one_only,alloc_1a670b50d276900533e9b5ea016aeb83,unique,25
 	.p2align	3, 0x0

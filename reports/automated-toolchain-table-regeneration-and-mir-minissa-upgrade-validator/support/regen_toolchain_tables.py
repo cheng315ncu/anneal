@@ -56,7 +56,7 @@ def query_target_specs(toolchain: str) -> dict[str, dict[str, Any]]:
         ]
         res = subprocess.run(
             cmd,
-            env={"RUSTC_BOOTSTRAP": "1", "PATH": "/usr/local/google/home/joshlf/.cargo/bin:/usr/bin:/bin"},
+            env={"RUSTC_BOOTSTRAP": "1", "PATH": "<HOME>/.cargo/bin:/usr/bin:/bin"},
             text=True,
             capture_output=True,
             check=True,

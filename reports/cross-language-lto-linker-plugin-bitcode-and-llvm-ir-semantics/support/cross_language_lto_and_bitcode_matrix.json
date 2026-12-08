@@ -585,7 +585,7 @@
     "VALUE_SYMTAB"
   ],
   "empirical_probe": {
-    "rustc_sysroot": "/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu",
+    "rustc_sysroot": "<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu",
     "normal_rlib_members": {
       "lib.rmeta": {
         "size_bytes": 2568,

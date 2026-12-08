@@ -1565,7 +1565,7 @@ access_all_tls:
 
 	.section	.rdata,"dr"
 .Lalloc_5b02399d15196f4565c9574d7e606137:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library\\std\\src\\thread\\local.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library\\std\\src\\thread\\local.rs"
 
 	.p2align	3, 0x0
 .Lalloc_d967d5ae25e575721be85468d37a1295:
@@ -1584,7 +1584,7 @@ access_all_tls:
 	.ascii	"a formatting trait implementation returned an error when the underlying stream did not"
 
 .Lalloc_686723c4fc0450ab61097742d7654dd3:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library\\core\\src\\io\\write.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library\\core\\src\\io\\write.rs"
 
 	.p2align	3, 0x0
 .Lalloc_1a670b50d276900533e9b5ea016aeb83:

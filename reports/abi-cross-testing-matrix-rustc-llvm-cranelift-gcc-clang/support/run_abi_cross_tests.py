@@ -14,7 +14,7 @@ SUP_T2 = STAGED_T2 / "support"
 TMP_B.mkdir(parents=True, exist_ok=True)
 SUP_T2.mkdir(parents=True, exist_ok=True)
 
-SYSROOT_1991 = Path("/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
+SYSROOT_1991 = Path("<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu")
 RUSTC_1991 = str(SYSROOT_1991 / "bin/rustc")
 CLIF_SO = "/tmp/anneal-ref-scratch/runs/run-15/tmp/librustc_codegen_cranelift_clean.so"
 ENV_BOOT = {**os.environ, "RUSTC_BOOTSTRAP": "1"}

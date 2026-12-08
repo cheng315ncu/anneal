@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 MVP_SRC = Path("/tmp/ref_research_stack221_perf/mvp_src")
-PREFIX = Path("/usr/local/google/home/joshlf/.elan/toolchains/leanprover--lean4---v4.34.1")
+PREFIX = Path("<HOME>/.elan/toolchains/leanprover--lean4---v4.34.1")
 PARTS = ["olean", "olean.server", "olean.private", "ir.sig", "ir"]
 
 def analyze_lock(lock_path: Path, name: str):

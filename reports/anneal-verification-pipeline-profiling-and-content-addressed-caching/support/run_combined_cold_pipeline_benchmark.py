@@ -3,7 +3,7 @@ import hashlib, json, os, shutil, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-LEAN = "/usr/local/google/home/joshlf/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean"
+LEAN = "<HOME>/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean"
 TB_BIN = "/tmp/ref_research_stack221_perf/track3/bin/trusted-boundary-exp3c-bin"
 T3_STAGES = Path("/tmp/ref_research_stack221_perf/track3/stages")
 T4_SUP = Path("/tmp/ref_research_stack221_perf/track4/support")

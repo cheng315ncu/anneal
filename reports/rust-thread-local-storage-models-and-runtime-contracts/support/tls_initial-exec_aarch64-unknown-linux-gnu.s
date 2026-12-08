@@ -901,7 +901,7 @@ access_all_tls:
 	.type	.Lanon.27c1ac4b830ba89725643a4e6c499024.1,@object
 	.section	.rodata.str1.1,"aMS",@progbits,1
 .Lanon.27c1ac4b830ba89725643a4e6c499024.1:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs"
 	.size	.Lanon.27c1ac4b830ba89725643a4e6c499024.1, 134
 
 	.type	.Lanon.27c1ac4b830ba89725643a4e6c499024.2,@object
@@ -932,7 +932,7 @@ access_all_tls:
 	.type	.Lanon.27c1ac4b830ba89725643a4e6c499024.5,@object
 	.section	.rodata.str1.1,"aMS",@progbits,1
 .Lanon.27c1ac4b830ba89725643a4e6c499024.5:
-	.asciz	"/usr/local/google/home/joshlf/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/io/write.rs"
+	.asciz	"<HOME>/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/io/write.rs"
 	.size	.Lanon.27c1ac4b830ba89725643a4e6c499024.5, 131
 
 	.type	.Lanon.27c1ac4b830ba89725643a4e6c499024.6,@object
