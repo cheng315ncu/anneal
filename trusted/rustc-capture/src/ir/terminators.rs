@@ -239,6 +239,19 @@ pub enum CoreCallOp {
         mutability: Mutability,
         pointee: Ty,
     },
+    /// `core::ptr::null::<T>() -> *const T` (`.shared`) or
+    /// `core::ptr::null_mut::<T>() -> *mut T` (`.mut`).
+    PtrNull {
+        mutability: Mutability,
+        pointee: Ty,
+    },
+    /// `core::ptr::slice_from_raw_parts::<T>(data: *const T, len: usize) -> *const [T]`
+    /// (`.shared`) or `core::ptr::slice_from_raw_parts_mut::<T>(data: *mut T, len: usize) -> *mut [T]`
+    /// (`.mut`).
+    PtrSliceFromRawParts {
+        mutability: Mutability,
+        elem: Ty,
+    },
     PtrIsAligned {
         mutability: Mutability,
         pointee: Ty,
@@ -543,6 +556,7 @@ impl Terminator {
                     CoreCallOp::PtrAdd { pointee, .. }
                     | CoreCallOp::MemSizeOfVal { pointee }
                     | CoreCallOp::PtrIsNull { pointee, .. }
+                    | CoreCallOp::PtrNull { pointee, .. }
                     | CoreCallOp::PtrIsAligned { pointee, .. }
                     | CoreCallOp::NonNullNewUnchecked { pointee }
                     | CoreCallOp::BoxNew { pointee } => 1 + pointee.ast_nodes(),
@@ -552,6 +566,7 @@ impl Terminator {
                     | CoreCallOp::SliceSplitAt { elem, .. }
                     | CoreCallOp::PtrCopyNonoverlapping { elem, .. }
                     | CoreCallOp::PtrCopyFromNonoverlapping { elem }
+                    | CoreCallOp::PtrSliceFromRawParts { elem, .. }
                     | CoreCallOp::ArrayEq { elem, .. }
                     | CoreCallOp::VecNew { elem }
                     | CoreCallOp::VecWithCapacity { elem } => 1 + elem.ast_nodes(),

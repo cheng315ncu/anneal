@@ -2636,4 +2636,27 @@ theorem refute_step_v2_ptr_cast_operand_guards :
       (.ptrCast .mut) [.copy ⟨1, []⟩] ⟨0, []⟩ = false :=
   ⟨rfl, rfl, rfl⟩
 
+/-- Guard `step_v2_core_call_ptr_slice_from_raw_parts_move_disjoint`:
+`.ptrSliceFromRawParts` refuses aliased move/dst locals, in-place moved
+indirect arguments, and indirect destinations just like the other raw-pointer
+core calls. -/
+theorem refute_step_v2_ptr_slice_from_raw_parts_operand_guards :
+    let u8Ty : MirTy := .int .i8 false
+    coreCallOperandsAdmittedV2
+      [.immediate (some (.ptr ⟨none, 0, .isize⟩)),
+       .immediate (some (.scalar ⟨.isize, false, 0⟩))]
+      (.ptrSliceFromRawParts .shared u8Ty)
+      [.move ⟨0, []⟩, .copy ⟨1, []⟩] ⟨0, []⟩ = false ∧
+    coreCallOperandsAdmittedV2
+      [.immediate none, .indirect ⟨1, 0⟩,
+       .immediate (some (.scalar ⟨.isize, false, 0⟩))]
+      (.ptrSliceFromRawParts .shared u8Ty)
+      [.move ⟨1, []⟩, .copy ⟨2, []⟩] ⟨0, []⟩ = false ∧
+    coreCallOperandsAdmittedV2
+      [.indirect ⟨1, 0⟩, .immediate (some (.ptr ⟨none, 0, .isize⟩)),
+       .immediate (some (.scalar ⟨.isize, false, 0⟩))]
+      (.ptrSliceFromRawParts .shared u8Ty)
+      [.copy ⟨1, []⟩, .copy ⟨2, []⟩] ⟨0, []⟩ = false :=
+  ⟨rfl, rfl, rfl⟩
+
 end GuardMutation

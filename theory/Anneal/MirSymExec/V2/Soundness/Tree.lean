@@ -73,7 +73,8 @@ private theorem execCoreCallOpWithMemOutcome_of_pure {m : MemoryState}
   | numOverflowingSub _ _ | numOverflowingMul _ _ | cmpMin _ _ | cmpMax _ _
   | memReplace _ | memZeroed _ | memSizeOfVal _ | strAsBytes | ptrCast _
   | optionIsSome _ | optionIsNone _ | optionTake _ | optionUnwrap _
-  | ptrIsNull _ _ | ptrIsAligned _ _ | ptrReadUnaligned _ _
+  | ptrIsNull _ _ | ptrNull _ _ | ptrSliceFromRawParts _ _
+  | ptrIsAligned _ _ | ptrReadUnaligned _ _
   | ptrWriteUnaligned _ | ptrCopyNonoverlapping _ _
   | ptrCopyFromNonoverlapping _ | nonNullNewUnchecked _
   | tryBranchResult _ _ | tryBranchOption _ | fromResidualResult _ _
@@ -107,7 +108,8 @@ private theorem coreCallOperandsAdmittedV2_of_symSupported
   | numOverflowingSub _ _ | numOverflowingMul _ _ | cmpMin _ _ | cmpMax _ _
   | memReplace _ | memZeroed _ | memSizeOfVal _ | strAsBytes | ptrCast _
   | optionIsSome _ | optionIsNone _ | optionTake _ | optionUnwrap _
-  | ptrIsNull _ _ | ptrIsAligned _ _ | ptrReadUnaligned _ _
+  | ptrIsNull _ _ | ptrNull _ _ | ptrSliceFromRawParts _ _
+  | ptrIsAligned _ _ | ptrReadUnaligned _ _
   | ptrWriteUnaligned _ | ptrCopyNonoverlapping _ _
   | ptrCopyFromNonoverlapping _ | nonNullNewUnchecked _
   | tryBranchResult _ _ | tryBranchOption _ | fromResidualResult _ _

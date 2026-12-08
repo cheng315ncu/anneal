@@ -1798,7 +1798,8 @@ theorem termE {tg : LocalId → TagV2} {W : PtrVal → Prop}
                   intro hOk
                   exact vecPush_core hE hL hM hOk
     | memReplace _ | optionTake _
-    | ptrIsNull _ _ | ptrIsAligned _ _ | ptrReadUnaligned _ _
+    | ptrIsNull _ _ | ptrNull _ _ | ptrSliceFromRawParts _ _
+    | ptrIsAligned _ _ | ptrReadUnaligned _ _
     | ptrWriteUnaligned _ | ptrCopyNonoverlapping _ _
     | ptrCopyFromNonoverlapping _ | nonNullNewUnchecked _ | ptrCast _ =>
       cases dst with
