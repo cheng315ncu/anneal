@@ -1556,13 +1556,15 @@ fn str_and_slice_refs_admitted_in_nested_ref_locals_and_rejected_in_ref_enum_v2(
         }),
     };
     assert!(shared_str.is_supported_v2_local());
-    assert!(!mut_str.is_supported_v2_local());
+    assert!(mut_str.is_supported_v2_local());
     assert!(!shared_str.is_ref_enum_field_v2());
+    assert!(!mut_str.is_ref_enum_field_v2());
     assert!(!shared_slice.is_ref_enum_field_v2());
 
-    // Intra-body `&&str`, `&&[T]`, and `& &mut [T]` are admitted locals (and
-    // still flagged by `has_nested_ref_v2` so signatures refuse them).
-    for inner in [&shared_str, &shared_slice, &mut_slice] {
+    // Intra-body `&&str`, `& &mut str`, `&&[T]`, and `& &mut [T]` are admitted
+    // locals (and still flagged by `has_nested_ref_v2` so signatures refuse
+    // them).
+    for inner in [&shared_str, &mut_str, &shared_slice, &mut_slice] {
         let nested = Ty::Ref {
             mutability: Mutability::Shared,
             pointee: Box::new(inner.clone()),
@@ -1572,11 +1574,11 @@ fn str_and_slice_refs_admitted_in_nested_ref_locals_and_rejected_in_ref_enum_v2(
         assert_eq!(nested.v2_layout(), Some((8, 3)));
     }
 
-    // `& &mut str`, `&mut &str`, `&mut &[T]`, `&mut &mut [T]`, `&&[&u8]`, and
-    // `&&&str` remain rejected fail-closed.
+    // `&mut &mut str`, `&mut &str`, `&mut &[T]`, `&mut &mut [T]`, `&&[&u8]`,
+    // and `&&&str` remain rejected fail-closed.
     let bad_nested = [
         Ty::Ref {
-            mutability: Mutability::Shared,
+            mutability: Mutability::Mut,
             pointee: Box::new(mut_str),
         },
         Ty::Ref {

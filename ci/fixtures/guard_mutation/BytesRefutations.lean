@@ -2176,21 +2176,27 @@ private noncomputable def nestedWideRefMem : MemoryState := {
 }
 
 /-- Guards `bytes_v2_ref_valid_nested_str_shared_only`,
-`bytes_v2_ref_valid_nested_str_slot_bounds`, and
-`bytes_v2_ref_valid_nested_str_inner`: `&&str` admits only a shared outer
-reference to a live 16-byte slot holding an in-bounds initialized `&str`. -/
+`bytes_v2_ref_valid_nested_str_slot_bounds`,
+`bytes_v2_ref_valid_nested_str_inner`, and
+`bytes_v2_ref_valid_nested_str_inner_mut`: `&&str` and `& &mut str` admit only
+a shared outer reference to a live 16-byte slot holding a valid inner `str`
+reference whose mutability matches the inner backing allocation. -/
 theorem refute_bytes_v2_ref_valid_nested_str :
     refValidInMem nestedWideRefMem .mut (.ref .shared .str)
         (.ptr ⟨some 4, 0, .isize⟩) = .error .unsupported ∧
-    refValidInMem nestedWideRefMem .shared (.ref .mut .str)
+    refValidInMem nestedWideRefMem .mut (.ref .mut .str)
         (.ptr ⟨some 3, 0, .isize⟩) = .error .unsupported ∧
     refValidInMem nestedWideRefMem .shared (.ref .shared .str)
         (.ptr ⟨some 6, 0, .isize⟩) = .error .undefined ∧
     refValidInMem nestedWideRefMem .shared (.ref .shared .str)
         (.ptr ⟨some 5, 0, .isize⟩) = .error .undefined ∧
+    refValidInMem nestedWideRefMem .shared (.ref .mut .str)
+        (.ptr ⟨some 4, 0, .isize⟩) = .error .undefined ∧
+    refValidInMem nestedWideRefMem .shared (.ref .mut .str)
+        (.ptr ⟨some 3, 0, .isize⟩) = .ok () ∧
     refValidInMem nestedWideRefMem .shared (.ref .shared .str)
         (.ptr ⟨some 4, 0, .isize⟩) = .ok () :=
-  ⟨rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Guards `bytes_v2_ref_valid_nested_slice_shared_only`,
 `bytes_v2_ref_valid_nested_slice_slot_bounds`,
@@ -2265,5 +2271,16 @@ theorem refute_bytes_v2_eval_const_lit_float_width :
     evalConstLitV2 (.float .f32) (.scalar (BitVec.ofNat 128 0x7fc00001)) =
       .ok (.scalar ⟨.i32, false, BitVec.ofNat 128 0x7fc00001⟩) :=
   ⟨rfl, rfl⟩
+
+/-- Guard `bytes_v2_ref_valid_mut_str_mut_alloc`: non-empty `&mut str` requires
+a mutable backing allocation, while `&str` accepts a shared allocation. -/
+theorem refute_bytes_v2_ref_valid_mut_str_mut_alloc :
+    refValidInMem nestedWideRefMem .mut .str
+        (.slicePtr ⟨some 2, 0, .isize⟩ 2) = .error .undefined ∧
+    refValidInMem nestedWideRefMem .mut .str
+        (.slicePtr ⟨some 1, 0, .isize⟩ 2) = .ok () ∧
+    refValidInMem nestedWideRefMem .shared .str
+        (.slicePtr ⟨some 2, 0, .isize⟩ 2) = .ok () :=
+  ⟨rfl, rfl, rfl⟩
 
 end GuardMutation

@@ -821,19 +821,20 @@ mutual
   /-- Return `true` when `ty` may be a field of a non-recursive `Freeze`
   struct carrying borrowed references or raw pointers
   (`isPtrOrRefStructTyV2`):
-  - 1-level shared/mutable thin or slice references (or shared `&str`),
-    excluding two-level `&&T` / `& &mut T` and `&*const T`;
-  - 1-level `*const`/`*mut` raw pointers to `isSupportedV2PointeeTy` or
-    sized-no-ref slices `[T]`;
+  - 1-level shared/mutable thin, slice, or `str` references (`&str`,
+    `&mut str`), excluding two-level `&&T` / `& &mut T` and `&*const T`;
+  - 1-level `*const`/`*mut` raw pointers to `isSupportedV2PointeeTy`,
+    sized-no-ref slices `[T]`, or `str`;
   - nested non-recursive `isPtrOrRefStructTyV2` structs (or fixed-size
     arrays thereof);
   - heap-handle-free owned data
     (`isOwnedDataTyV2 ty && !tyHasHeapHandleV2 ty`). -/
   noncomputable def isPtrOrRefStructFieldTyV2 : MirTy → Bool
     | .ref _ (.slice elemTy) => isSizedNoRefV2Ty elemTy || isOwnedDataTyV2 elemTy
-    | .ref .shared .str => true
+    | .ref _ .str => true
     | .ref _ pointee => isNestedRefInnerPointeeV2 pointee
     | .rawPtr _ (.slice elemTy) => isSizedNoRefV2Ty elemTy
+    | .rawPtr _ .str => true
     | .rawPtr _ pointee => isSupportedV2PointeeTy pointee
     | .struct_ _ fs => isPtrOrRefStructFieldsV2 fs
     | .array (.struct_ _ fs) _ => isPtrOrRefStructFieldsV2 fs
@@ -885,18 +886,18 @@ mutual
   reference or raw-pointer fields (`isPtrOrRefStructTyV2`), fixed-size arrays
   `[T; N]` of data types, owned-data types, or `isPtrOrRefStructTyV2` structs,
   tuples, supported `Option`, `Range`/`RangeTo`/`RangeFrom` over `usize`,
-  shared `&str`, flat non-nested pointers or references to ref-free sized,
-  fixed-array, or slice pointees, and bounded two-level shared `&&T`,
-  `& &mut T`, `&&[T]`, `& &mut [T]`, and `&&str` intra-body references whose
-  inner 1-level reference is itself an admitted local, as `<&T as PartialEq>`
-  temporaries, slice/byteorder loops, and match-guard bindings create).
-  Structs matching `isPtrOrRefStructTyV2` are admitted only as
-  locals, arguments, returns, fixed-array elements, and tuple elements — never
-  behind a reference or raw pointer, inside `Option`, or inside `Vec`/`Box` —
-  and any body (or struct) mixing references and raw pointers remains refused
-  by `bodyMixesRefsAndRawPtrsV2`. All other nested references/pointers (`&&&T`,
-  `&mut &T`, `&mut &mut T`, `& &mut str`, `&mut &[T]`, `&mut &str`,
-  `&&[&T]`, `*mut &T`, `&[&T]`, `[&T; N]`,
+  shared and mutable `&str`/`&mut str`, flat non-nested pointers or references
+  to ref-free sized, fixed-array, or slice pointees, and bounded two-level
+  shared `&&T`, `& &mut T`, `&&[T]`, `& &mut [T]`, `&&str`, and `& &mut str`
+  intra-body references whose inner 1-level reference is itself an admitted
+  local, as `<&T as PartialEq>` temporaries, slice/byteorder loops, and
+  match-guard bindings create). Structs matching `isPtrOrRefStructTyV2` are
+  admitted only as locals, arguments, returns, fixed-array elements, and tuple
+  elements — never behind a reference or raw pointer, inside `Option`, or
+  inside `Vec`/`Box` — and any body (or struct) mixing references and raw
+  pointers remains refused by `bodyMixesRefsAndRawPtrsV2`. All other nested
+  references/pointers (`&&&T`, `&mut &T`, `&mut &mut T`, `&mut &[T]`,
+  `&mut &str`, `&mut &mut str`, `&&[&T]`, `*mut &T`, `&[&T]`, `[&T; N]`,
   `Option<&&T>`, `&StructWithRef`, `&[StructWithRef]`) are rejected
   fail-closed, and `BodyStaticAdmittedV2` rejects all two-level references in
   function signatures so entry/return reference checks stay complete at
@@ -934,24 +935,25 @@ mutual
     | .box pt => isOwnedDataTyV2 pt
     | .ref _ (.slice elem) => isSizedNoRefV2Ty elem || isOwnedDataTyV2 elem
     | .rawPtr _ (.slice elem) => isSizedNoRefV2Ty elem
-    | .ref .shared .str => true
+    | .ref _ .str => true
     | .ref _ (.vec elem) => isOwnedDataTyV2 elem
     | .ref _ (.box (.slice elem)) => isOwnedDataTyV2 elem
     | .ref _ (.box pt) => isOwnedDataTyV2 pt
     -- The outer shared reference points at a slot holding the inner one,
-    -- which must be an admitted 1-level reference (thin, slice, or shared
-    -- `&str`). A `& &mut T` or `& &mut [T]` is the view a match guard on
-    -- `&mut self` has of a mutable reference binding; capture admits only
-    -- reads through it and through the `&mut` reference copied out of it.
+    -- which must be an admitted 1-level reference (thin, slice, or `&str` /
+    -- `&mut str`). A `& &mut T`, `& &mut [T]`, or `& &mut str` is the view a
+    -- match guard on `&mut self` has of a mutable reference binding; capture
+    -- admits only reads through it and through the `&mut` reference copied
+    -- out of it.
     | .ref .shared (.ref _ (.slice elem)) =>
       isSizedNoRefV2Ty elem || isOwnedDataTyV2 elem
-    | .ref .shared (.ref .shared .str) => true
+    | .ref .shared (.ref _ .str) => true
     | .ref .shared (.ref _ pt) => isNestedRefInnerPointeeV2 pt
     | .ref _ pt => isSupportedV2PointeeTy pt || isOwnedDataTyV2 pt
     -- A raw `*const str` / `*mut str` is a wide `(ptr, byte_len)` pointer
-    -- with no validity invariant on its target: unlike `&str`, neither
-    -- dereferenceability nor UTF-8 is required, so both mutabilities are
-    -- admitted. `&mut str` stays refused above.
+    -- with no validity invariant on its target: unlike `&str` / `&mut str`,
+    -- neither dereferenceability nor initialization is required, so both
+    -- mutabilities are admitted.
     | .rawPtr _ .str => true
     | .rawPtr _ pt => isSupportedV2PointeeTy pt
     | .rangeTo (.int .isize false) | .rangeFrom (.int .isize false) => true
@@ -1258,7 +1260,7 @@ mutual
     | .slicePtr p _, .rawPtr _ (.slice _) => IntWidth.beq p.width .isize
     | .slicePtr p _, .rawPtr _ .str => IntWidth.beq p.width .isize
     | .slicePtr p _, .ref _ (.slice _) => IntWidth.beq p.width .isize
-    | .slicePtr p _, .ref .shared .str => IntWidth.beq p.width .isize
+    | .slicePtr p _, .ref _ .str => IntWidth.beq p.width .isize
     -- A `Vec`'s capacity is `alloc`'s `Cap`, `UsizeNoHighBit`, whose
     -- values are "usize is 0..=HALF_USIZE", that is, at most `isize::MAX`
     -- (`library/alloc/src/raw_vec/mod.rs:39`,

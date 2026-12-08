@@ -157,13 +157,13 @@ theorem_name = "refute_bytes_v2_ref_valid_nested_inner_mut_heap"
 guard_id = "bytes_v2_ref_valid_nested_str_shared_only"
 target_file = "trusted/lean/Trusted/MirSemantics/Bytes.lean"
 target_module = "Trusted/MirSemantics/Bytes"
-description = "refValidInMem admits `&&str` only with a shared outer reference"
+description = "refValidInMem admits `&&str` and `& &mut str` only with a shared outer reference"
 anchor = '''
-  | .ref .shared .str, .ptr p =>
+  | .ref innerMut .str, .ptr p =>
     if !Mutability.beq reqMut .shared then
       .error .unsupported'''
 replacement = '''
-  | .ref .shared .str, .ptr p =>
+  | .ref innerMut .str, .ptr p =>
     if false then
       .error .unsupported'''
 fixture_module = "BytesRefutations"
@@ -173,20 +173,20 @@ theorem_name = "refute_bytes_v2_ref_valid_nested_str"
 guard_id = "bytes_v2_ref_valid_nested_str_slot_bounds"
 target_file = "trusted/lean/Trusted/MirSemantics/Bytes.lean"
 target_module = "Trusted/MirSemantics/Bytes"
-description = "refValidInMem checks liveness, 16-byte bounds, and 8-byte alignment of the outer `&&str` slot"
+description = "refValidInMem checks liveness, 16-byte bounds, and 8-byte alignment of the outer `&&str`/`& &mut str` slot"
 anchor = '''
           if !a.live || !isInBounds a p.offsetBytes.toNat 16 ||
               !isAligned a p.offsetBytes.toNat 3 then
             .error .undefined
           else
             let sliceBytes := (a.bytes.drop p.offsetBytes.toNat).take 16
-            match decodeValV2 profileV2TargetEndian (.ref .shared .str)'''
+            match decodeValV2 profileV2TargetEndian (.ref innerMut .str)'''
 replacement = '''
           if false then
             .error .undefined
           else
             let sliceBytes := (a.bytes.drop p.offsetBytes.toNat).take 16
-            match decodeValV2 profileV2TargetEndian (.ref .shared .str)'''
+            match decodeValV2 profileV2TargetEndian (.ref innerMut .str)'''
 fixture_module = "BytesRefutations"
 theorem_name = "refute_bytes_v2_ref_valid_nested_str"
 
@@ -194,13 +194,27 @@ theorem_name = "refute_bytes_v2_ref_valid_nested_str"
 guard_id = "bytes_v2_ref_valid_nested_str_inner"
 target_file = "trusted/lean/Trusted/MirSemantics/Bytes.lean"
 target_module = "Trusted/MirSemantics/Bytes"
-description = "refValidInMem validates the inner `&str` slice of a `&&str`"
+description = "refValidInMem validates the inner `&str`/`&mut str` slice of a `&&str`/`& &mut str`"
 anchor = '''
             | .ok (some (.slicePtr innerP len)) =>
-              match sliceFromRawPartsCheck m false 1 0 innerP len with'''
+              match sliceFromRawPartsCheck m (Mutability.beq innerMut .mut) 1 0 innerP len with'''
 replacement = '''
             | .ok (some (.slicePtr _ _)) =>
               match (Except.ok () : Except FaultKind Unit) with'''
+fixture_module = "BytesRefutations"
+theorem_name = "refute_bytes_v2_ref_valid_nested_str"
+
+[[guards]]
+guard_id = "bytes_v2_ref_valid_nested_str_inner_mut"
+target_file = "trusted/lean/Trusted/MirSemantics/Bytes.lean"
+target_module = "Trusted/MirSemantics/Bytes"
+description = "refValidInMem checks inner backing allocation mutability for `& &mut str`"
+anchor = '''
+            | .ok (some (.slicePtr innerP len)) =>
+              match sliceFromRawPartsCheck m (Mutability.beq innerMut .mut) 1 0 innerP len with'''
+replacement = '''
+            | .ok (some (.slicePtr innerP len)) =>
+              match sliceFromRawPartsCheck m false 1 0 innerP len with'''
 fixture_module = "BytesRefutations"
 theorem_name = "refute_bytes_v2_ref_valid_nested_str"
 
@@ -1818,4 +1832,18 @@ replacement = """
       .error .unsupported"""
 fixture_module = "BytesRefutations"
 theorem_name = "refute_bytes_v2_eval_const_lit_float_width"
+
+[[guards]]
+guard_id = "bytes_v2_ref_valid_mut_str_mut_alloc"
+target_file = "trusted/lean/Trusted/MirSemantics/Bytes.lean"
+target_module = "Trusted/MirSemantics/Bytes"
+description = "refValidInMem requires a writable allocation for non-empty `&mut str`"
+anchor = """
+  | .str, .slicePtr p len =>
+    match sliceFromRawPartsCheck m (Mutability.beq reqMut .mut) 1 0 p len with"""
+replacement = """
+  | .str, .slicePtr p len =>
+    match sliceFromRawPartsCheck m false 1 0 p len with"""
+fixture_module = "BytesRefutations"
+theorem_name = "refute_bytes_v2_ref_valid_mut_str_mut_alloc"
 sanity_module = "PositiveSanity"

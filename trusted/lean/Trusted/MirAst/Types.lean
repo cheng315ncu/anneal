@@ -412,8 +412,8 @@ Constructor correspondence:
 
   > "/// The pointee of an array slice. Written as `[T]`.
   > Slice(I::Ty),"
-- `.str` corresponds to `TyKind::Str`; it is unsized and appears behind shared
-  `.ref` on string slices (`&str`, Profile v2)
+- `.str` corresponds to `TyKind::Str`; it is unsized and appears behind `.ref`
+  (`&str`, `&mut str`) or `.rawPtr` (`*const str`, `*mut str`, Profile v2)
   (`compiler/rustc_type_ir/src/ty_kind.rs:131-132`, same pin):
 
   > "/// The pointee of a string slice. Written as `str`.

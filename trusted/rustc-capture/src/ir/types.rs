@@ -1463,9 +1463,9 @@ impl Ty {
     /// (`Trusted.MirSemantics.isPtrOrRefStructFieldTyV2`).
     pub fn is_ptr_or_ref_struct_field_v2(&self) -> bool {
         match self {
-            Self::Ref { mutability, pointee } => match &**pointee {
+            Self::Ref { pointee, .. } => match &**pointee {
                 Self::Slice { elem } => elem.is_sized_no_ref() || elem.is_owned_data(),
-                Self::Str => *mutability == Mutability::Shared,
+                Self::Str => true,
                 Self::RawPtr { .. } | Self::Ref { .. } => false,
                 other => Self::Ref {
                     mutability: Mutability::Shared,
@@ -1475,6 +1475,7 @@ impl Ty {
             },
             Self::RawPtr { pointee, .. } => match &**pointee {
                 Self::Slice { elem } => elem.is_sized_no_ref(),
+                Self::Str => true,
                 other => other.is_supported_v2_pointee(),
             },
             Self::Struct(sty) => sty.fields().iter().all(Self::is_ptr_or_ref_struct_field_v2),
@@ -1597,19 +1598,19 @@ impl Ty {
             // encoding (`Trusted.MirSemantics.encodeValV2`) does not match.
             Self::Ref { mutability, pointee } => match &**pointee {
                 Self::Slice { elem } => elem.is_sized_no_ref() || elem.is_owned_data(),
-                Self::Str if *mutability == Mutability::Shared => true,
+                Self::Str => true,
                 Self::Vec { .. } | Self::Box { .. } => {
                     pointee.handle_payload_is_owned_data()
                 }
                 // An intra-body two-level shared reference (`&&T`, `& &mut T`,
-                // `&&[T]`, `& &mut [T]`, or `&&str`): the outer shared
-                // reference points at a slot holding an admitted 1-level
+                // `&&[T]`, `& &mut [T]`, `&&str`, or `& &mut str`): the outer
+                // shared reference points at a slot holding an admitted 1-level
                 // reference (`Trusted.MirSemantics.isSupportedV2LocalTy`).
-                // A match guard on `&mut self` also views a `&mut T` or
-                // `&mut [T]` binding through a shared reference. Capture only
-                // admits reads through such a local and through the `&mut`
-                // reference copied out of it (`check_nested_mut_ref_copies`
-                // in `extract/places.rs`).
+                // A match guard on `&mut self` also views a `&mut T`,
+                // `&mut [T]`, or `&mut str` binding through a shared
+                // reference. Capture only admits reads through such a local
+                // and through the `&mut` reference copied out of it
+                // (`check_nested_mut_ref_copies` in `extract/places.rs`).
                 Self::Ref {
                     mutability: Mutability::Shared | Mutability::Mut,
                     pointee: inner_pt,
@@ -1624,8 +1625,7 @@ impl Ty {
                 // A raw `*const str` / `*mut str` is a wide `(ptr, byte_len)`
                 // pointer with no validity invariant on its target, so both
                 // mutabilities are admitted
-                // (`Trusted.MirSemantics.isSupportedV2LocalTy`); `&mut str`
-                // stays refused above.
+                // (`Trusted.MirSemantics.isSupportedV2LocalTy`).
                 Self::Str => true,
                 other => other.is_supported_v2_pointee(),
             },

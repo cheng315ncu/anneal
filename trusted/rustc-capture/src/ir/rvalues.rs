@@ -431,11 +431,8 @@ pub(super) fn check_binary_types(op: BinOp, l_ty: &Ty, r_ty: &Ty, dst_ty: &Ty) -
 pub(super) fn check_unary_types(op: UnOp, op_ty: &Ty, dst_ty: &Ty) -> Result<(), String> {
     if op == UnOp::PtrMetadata {
         return match op_ty {
-            Ty::Ref {
-                mutability,
-                pointee,
-            } => match (&**pointee, mutability) {
-                (Ty::Slice { .. }, _) | (Ty::Str, Mutability::Shared)
+            Ty::Ref { pointee, .. } => match &**pointee {
+                Ty::Slice { .. } | Ty::Str
                     if *dst_ty
                         == Ty::Int(IntTy {
                             width: IntWidth::Isize,
@@ -444,7 +441,7 @@ pub(super) fn check_unary_types(op: UnOp, op_ty: &Ty, dst_ty: &Ty) -> Result<(),
                 {
                     Ok(())
                 }
-                (pt, _) if pt.is_sized() && *dst_ty == Ty::Unit => Ok(()),
+                pt if pt.is_sized() && *dst_ty == Ty::Unit => Ok(()),
                 _ => Err(format!(
                     "invalid PtrMetadata destination {dst_ty:?} for {op_ty:?}"
                 )),

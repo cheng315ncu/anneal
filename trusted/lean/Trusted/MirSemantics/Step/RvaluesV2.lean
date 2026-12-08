@@ -1126,11 +1126,11 @@ noncomputable def evalRvalueV2 (bodyLocals : List MirTy) (locals : List LocalSlo
             .ok (.scalar ⟨.isize, false,
               truncateBits .isize (BitVec.ofNat 128 len.toNat)⟩,
               locals1, mem1)
-      | .ref .shared .str, .slicePtr p len =>
+      | .ref srcMut .str, .slicePtr p len =>
         if !MirTy.beq dstTy (.int .isize false) then
           .error .unsupported
         else
-          match refValidInMem mem1 .shared .str (.slicePtr p len) with
+          match refValidInMem mem1 srcMut .str (.slicePtr p len) with
           | .error k => .error k
           | .ok () =>
             .ok (.scalar ⟨.isize, false,

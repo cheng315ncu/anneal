@@ -597,18 +597,16 @@ pub(super) fn u32_alloc(alloc_id: u64, val: u32) -> LeanAllocation {
 }
 
 pub(super) fn render_lean_query_literal(q: &LeanQuery) -> String {
-    let render_ptr = |p: LeanPtrVal| -> String {
+    fn render_ptr(p: LeanPtrVal) -> String {
         let aid = p.alloc_id.map_or_else(|| "none".to_owned(), |id| format!("(some {id})"));
         format!(
             "({{ allocId := {aid}, offsetBytes := UInt64.ofNat {}, width := {} }} : PtrVal)",
             p.offset_bytes,
             width_str(p.width).0,
         )
-    };
-    let args = q
-        .args
-        .iter()
-        .map(|v| match v {
+    }
+    fn render_val(v: &LeanVal) -> String {
+        match v {
             LeanVal::Bool(b) => format!("(Val.bool {b})"),
             LeanVal::Scalar(s) => format!(
                 "(Val.scalar ({{ width := {}, signed := {}, bits := BitVec.ofNat 128 {} }} : ScalarVal))",
@@ -620,10 +618,14 @@ pub(super) fn render_lean_query_literal(q: &LeanQuery) -> String {
             LeanVal::SlicePtr { ptr, len } => {
                 format!("(Val.slicePtr {} (UInt64.ofNat {len}))", render_ptr(*ptr))
             }
+            LeanVal::Tuple(elems) => {
+                let inner = elems.iter().map(render_val).collect::<Vec<_>>().join(", ");
+                format!("(Val.tuple [{inner}])")
+            }
             other => panic!("unexpected LeanVal in batch renderer: {other:?}"),
-        })
-        .collect::<Vec<_>>()
-        .join(", ");
+        }
+    }
+    let args = q.args.iter().map(render_val).collect::<Vec<_>>().join(", ");
     let allocs = q
         .caller_mem
         .iter()

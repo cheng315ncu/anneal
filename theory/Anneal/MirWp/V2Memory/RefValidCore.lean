@@ -136,6 +136,12 @@ theorem eq_shared_int_ref_of_isSharedIntRef {rm : Mutability}
     | int w s => intro _; exact ⟨rfl, w, s, rfl⟩
     | _ => exact Function.comp False.elim bool_false_ne_true
 
+theorem eq_str_of_isStrTy {t : MirTy} :
+    isStrTy t = true → t = .str := by
+  cases t with
+  | str => intro _; rfl
+  | _ => exact Function.comp False.elim bool_false_ne_true
+
 theorem eq_shared_str_ref_of_isSharedStrRef {rm : Mutability}
     {rpt : MirTy} :
     isSharedStrRef (.ref rm rpt) = true →
@@ -297,7 +303,7 @@ theorem refValidInMem_ptr_eq (m : MemoryState) (reqMut : Mutability)
 theorem refValidInMem_nestedRef_eq (m : MemoryState)
     (reqMut innerMut : Mutability) (innerPt : MirTy) (p : PtrVal)
     (hNotSR : isSharedIntRef (.ref innerMut innerPt) = false)
-    (hNotSStr : isSharedStrRef (.ref innerMut innerPt) = false)
+    (hNotStr : isStrTy innerPt = false)
     (hNotSl : isSliceTy innerPt = false) :
     refValidInMem m reqMut (.ref innerMut innerPt) (.ptr p) =
       refNestedRefBody m reqMut innerMut innerPt p := by
@@ -306,12 +312,13 @@ theorem refValidInMem_nestedRef_eq (m : MemoryState)
     cases innerMut with
     | «mut» =>
       cases innerPt with
+      | str => cases hNotStr
       | slice _ => cases hNotSl
       | _ => unfold refValidInMem refNestedRefBody; dsimp only; rw [h1]; rfl
     | shared =>
       cases innerPt with
       | int _ _ => cases hNotSR
-      | str => cases hNotSStr
+      | str => cases hNotStr
       | slice _ => cases hNotSl
       | _ => unfold refValidInMem refNestedRefBody; dsimp only; rw [h1]; rfl
   | false =>
@@ -321,12 +328,13 @@ theorem refValidInMem_nestedRef_eq (m : MemoryState)
       cases innerMut with
       | «mut» =>
         cases innerPt with
+        | str => cases hNotStr
         | slice _ => cases hNotSl
         | _ => rfl
       | shared =>
         cases innerPt with
         | int _ _ => cases hNotSR
-        | str => cases hNotSStr
+        | str => cases hNotStr
         | slice _ => cases hNotSl
         | _ => rfl
     | some aid =>
@@ -335,12 +343,13 @@ theorem refValidInMem_nestedRef_eq (m : MemoryState)
         cases innerMut with
         | «mut» =>
           cases innerPt with
+          | str => cases hNotStr
           | slice _ => cases hNotSl
           | _ => unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]
         | shared =>
           cases innerPt with
           | int _ _ => cases hNotSR
-          | str => cases hNotSStr
+          | str => cases hNotStr
           | slice _ => cases hNotSl
           | _ => unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]
       | some a =>
@@ -349,13 +358,14 @@ theorem refValidInMem_nestedRef_eq (m : MemoryState)
           cases innerMut with
           | «mut» =>
             cases innerPt with
+            | str => cases hNotStr
             | slice _ => cases hNotSl
             | _ =>
               unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]; dsimp only; rw [hB]; rfl
           | shared =>
             cases innerPt with
             | int _ _ => cases hNotSR
-            | str => cases hNotSStr
+            | str => cases hNotStr
             | slice _ => cases hNotSl
             | _ =>
               unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]; dsimp only; rw [hB]; rfl
@@ -366,13 +376,14 @@ theorem refValidInMem_nestedRef_eq (m : MemoryState)
             cases innerMut with
             | «mut» =>
               cases innerPt with
+              | str => cases hNotStr
               | slice _ => cases hNotSl
               | _ =>
                 unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]; dsimp only; rw [hB, hDec]
             | shared =>
               cases innerPt with
               | int _ _ => cases hNotSR
-              | str => cases hNotSStr
+              | str => cases hNotStr
               | slice _ => cases hNotSl
               | _ =>
                 unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]; dsimp only; rw [hB, hDec]
@@ -382,13 +393,14 @@ theorem refValidInMem_nestedRef_eq (m : MemoryState)
               cases innerMut with
               | «mut» =>
                 cases innerPt with
+                | str => cases hNotStr
                 | slice _ => cases hNotSl
                 | _ =>
                   unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]; dsimp only; rw [hB, hDec]
               | shared =>
                 cases innerPt with
                 | int _ _ => cases hNotSR
-                | str => cases hNotSStr
+                | str => cases hNotStr
                 | slice _ => cases hNotSl
                 | _ =>
                   unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]; dsimp only; rw [hB, hDec]
@@ -396,6 +408,7 @@ theorem refValidInMem_nestedRef_eq (m : MemoryState)
               cases innerMut with
               | «mut» =>
                 cases innerPt with
+                | str => cases hNotStr
                 | slice _ => cases hNotSl
                 | _ =>
                   unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]; dsimp only; rw [hB, hDec]
@@ -403,7 +416,7 @@ theorem refValidInMem_nestedRef_eq (m : MemoryState)
               | shared =>
                 cases innerPt with
                 | int _ _ => cases hNotSR
-                | str => cases hNotSStr
+                | str => cases hNotStr
                 | slice _ => cases hNotSl
                 | _ =>
                   unfold refValidInMem refNestedRefBody; dsimp only; rw [h1, hF]; dsimp only; rw [hB, hDec]

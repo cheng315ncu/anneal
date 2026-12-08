@@ -778,26 +778,13 @@ theorem ptrMeta_keep {bl : List MirTy} {l : List LocalSlot}
               cases t with
               | ref mu pt =>
                 cases pt with
-                | slice _ =>
+                | slice _ | str =>
                   cases w with
                   | slicePtr _ _ =>
                     dsimp only; intro h
                     let ⟨_, a, b⟩ := refOk_inv (ite_err_ok h); exact ⟨a, b⟩
                   | ptr _ => intro h; exact False.elim (eq_error_not_ok (ite_err_ok h))
                   | _ => exact Function.comp False.elim eq_error_not_ok
-                | str =>
-                  cases mu with
-                  | shared =>
-                    cases w with
-                    | slicePtr _ _ =>
-                      dsimp only; intro h
-                      let ⟨_, a, b⟩ := refOk_inv (ite_err_ok h); exact ⟨a, b⟩
-                    | ptr _ => intro h; exact False.elim (eq_error_not_ok (ite_err_ok h))
-                    | _ => exact Function.comp False.elim eq_error_not_ok
-                  | _ =>
-                    cases w with
-                    | ptr _ => intro h; exact False.elim (eq_error_not_ok (ite_err_ok h))
-                    | _ => exact Function.comp False.elim eq_error_not_ok
                 | _ =>
                   cases w with
                   | ptr p =>

@@ -167,11 +167,18 @@ fn check_drop_ty<'tcx>(
                 let _ = check_drop_ty(tcx, tenv, inner, visiting, next)?;
                 return Some(true);
             }
-            if args.len() == 1
-                && ((adt.is_enum() && classify::is_core_opt(tcx, adt.did()))
-                    || classify::is_core_range(tcx, adt.did()))
-            {
+            if args.len() == 1 && adt.is_enum() && classify::is_core_opt(tcx, adt.did()) {
                 return check_drop_ty(tcx, tenv, args[0].as_type()?, visiting, next);
+            }
+            if adt.is_struct() {
+                if let Some(rk) = classify::core_range_kind(tcx, adt.did()) {
+                    if rk == classify::CoreRangeKind::Full {
+                        return args.is_empty().then_some(false);
+                    }
+                    return (args.len() == 1)
+                        .then(|| check_drop_ty(tcx, tenv, args[0].as_type()?, visiting, next))
+                        .flatten();
+                }
             }
             if is_ordering_enum(tcx, adt, args)
                 || (adt.did().is_local()
@@ -928,9 +935,15 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                                 && !adt.has_dtor(self.tcx)
                                 && adt.variants().iter().all(|v| v.fields.is_empty())
                                 && adt.variants().get(*var).is_some())
-                            || (args.len() == 1
-                                && var.as_usize() == 0
-                                && classify::is_core_range(self.tcx, *did))
+                            || (var.as_usize() == 0
+                                && classify::core_range_kind(self.tcx, *did).is_some_and(|rk| {
+                                    match rk {
+                                        classify::CoreRangeKind::Full => {
+                                            args.is_empty() && ops.is_empty()
+                                        }
+                                        _ => args.len() == 1,
+                                    }
+                                }))
                             || (args.len() == 1
                                 && classify::is_core_opt(self.tcx, *did)
                                 && matches!((var.as_usize(), ops.len()), (0, 0) | (1, 1)))
@@ -1297,16 +1310,35 @@ pub(super) fn owned_data_info<'tcx>(
                     && tcx.layout_of(mono.as_query_input(t)).is_ok_and(|l| !l.is_uninhabited());
                 return (ok, ok);
             }
-            if args.len() == 1 && adt.is_struct() && classify::is_core_range(tcx, adt.did()) {
-                let Some(idx) = args[0].as_type() else { return (false, false) };
-                if matches!(idx.kind(), ty::Uint(ty::UintTy::Usize)) {
-                    return (false, false);
+            if adt.is_struct() {
+                if let Some(rk) = classify::core_range_kind(tcx, adt.did()) {
+                    if rk == classify::CoreRangeKind::Full {
+                        let ok = args.is_empty()
+                            && tcx
+                                .layout_of(mono.as_query_input(t))
+                                .is_ok_and(|l| !l.is_unsized() && !l.is_uninhabited());
+                        return (ok, ok);
+                    }
+                    if args.len() != 1 {
+                        return (false, false);
+                    }
+                    let Some(idx) = args[0].as_type() else { return (false, false) };
+                    if matches!(idx.kind(), ty::Uint(ty::UintTy::Usize))
+                        && matches!(
+                            rk,
+                            classify::CoreRangeKind::Range
+                                | classify::CoreRangeKind::To
+                                | classify::CoreRangeKind::From
+                        )
+                    {
+                        return (false, false);
+                    }
+                    let ok = owned_data_info(tcx, tenv, idx, visiting, next).0
+                        && tcx
+                            .layout_of(mono.as_query_input(t))
+                            .is_ok_and(|l| !l.is_unsized() && !l.is_uninhabited());
+                    return (ok, ok);
                 }
-                let ok = owned_data_info(tcx, tenv, idx, visiting, next).0
-                    && tcx
-                        .layout_of(mono.as_query_input(t))
-                        .is_ok_and(|l| !l.is_unsized() && !l.is_uninhabited());
-                return (ok, ok);
             }
             if !adt.did().is_local()
                 || !args.is_empty()
@@ -1376,10 +1408,13 @@ fn has_v2_layout<'tcx>(tcx: TyCtxt<'tcx>, tenv: TypingEnv<'tcx>, t: Ty<'tcx>) ->
     tuple_ok
         && !matches!(
             *t.kind(),
-            ty::Adt(a, _)
-                if !a.did().is_local()
-                    && Some(a.did().krate) == ctfe::sysroot_core_crate(tcx)
-                    && tcx.is_lang_item(a.did(), LangItem::Range)
+            ty::Adt(a, args)
+                if classify::core_range_kind(tcx, a.did())
+                    == Some(classify::CoreRangeKind::Range)
+                    && args.len() == 1
+                    && args[0]
+                        .as_type()
+                        .is_some_and(|x| matches!(x.kind(), ty::Uint(ty::UintTy::Usize)))
         )
         && t.is_sized(tcx, tenv)
         && tcx.layout_of(tenv.as_query_input(t)).is_ok()

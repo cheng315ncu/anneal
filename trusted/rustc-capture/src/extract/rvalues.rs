@@ -520,8 +520,13 @@ pub(super) fn rvalue<'tcx>(
                                 operand(tcx, typing_env, &ops[rustc_abi::FieldIdx::from_u32(1)])?;
                             ir::Rvalue::AggregateRange { elem_ty: *elem, start, end }
                         }
-                        (struct_ir @ ir::Ty::Struct(_), CoreRange::To | CoreRange::From, 1)
-                        | (struct_ir @ ir::Ty::Struct(_), CoreRange::Range, 2) => {
+                        (
+                            struct_ir @ ir::Ty::Struct(_),
+                            CoreRange::To | CoreRange::From | CoreRange::ToInclusive,
+                            1,
+                        )
+                        | (struct_ir @ ir::Ty::Struct(_), CoreRange::Range, 2)
+                        | (struct_ir @ ir::Ty::Struct(_), CoreRange::Inclusive, 3) => {
                             let mut fields = Vec::with_capacity(ops.len());
                             for op in ops.iter() {
                                 fields.push(operand(tcx, typing_env, op)?);
@@ -561,6 +566,26 @@ pub(super) fn rvalue<'tcx>(
                     }
                 } else {
                     return Err(format!("unsupported non-core ADT aggregate: {value:?}"));
+                }
+            }
+            // `core::ops::RangeFull` (`..`) is a zero-field ZST sysroot struct
+            // lowered to a synthetic `MirTy.struct_`.
+            mir::AggregateKind::Adt(adt_did, variant, substs, _, None)
+                if substs.is_empty()
+                    && ops.is_empty()
+                    && matches!(core_range(tcx, *adt_did), Some(CoreRange::Full)) =>
+            {
+                if *variant != rustc_abi::VariantIdx::ZERO || !tcx.adt_def(*adt_did).is_struct() {
+                    return Err(format!("unsupported ADT aggregate: {value:?}"));
+                }
+                let range_raw = ty::Ty::new_adt(tcx, tcx.adt_def(*adt_did), substs);
+                let struct_ir = ty(tcx, range_raw)?;
+                if !matches!(struct_ir, ir::Ty::Struct(_)) {
+                    return Err(format!("unsupported ADT aggregate: {value:?}"));
+                }
+                ir::Rvalue::AggregateStruct {
+                    ty: struct_ir,
+                    fields: Vec::new(),
                 }
             }
             // `core::cmp::Ordering` (`#[lang = "Ordering"]`, `#[repr(i8)]` with

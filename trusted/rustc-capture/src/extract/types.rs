@@ -588,31 +588,49 @@ pub(super) fn ty_in<'tcx>(
         // `MirTy.{rangeTo,rangeFrom,range}` for `Idx = usize` so existing
         // `SliceIndex` contracts stay unchanged. For every other owned-data
         // index type with a Profile v2 layout (`Idx != usize`, such as `u64`,
-        // `u32`, `i64`, etc.), lower to a `tcx.layout_of`-verified synthetic
-        // `MirTy.struct_` (`StructTy::try_new_synthetic`) so `#[repr(Rust)]`
-        // field offsets come directly from `rustc` without extending Ring-0
-        // Lean AST/semantics. Non-owned-data or layout-less index types (such
-        // as `&u64`, `*const u64`, or `(u8, u16)`) fail closed. They are
-        // identified by lang item within the authenticated sysroot `core`
+        // `u32`, `i64`, etc.), and for `RangeInclusive<Idx>`,
+        // `RangeToInclusive<Idx>` (for all owned-data index types including
+        // `usize`), and `RangeFull`, lower to a `tcx.layout_of`-verified
+        // synthetic `MirTy.struct_` (`StructTy::try_new_synthetic`) so
+        // `#[repr(Rust)]` field offsets come directly from `rustc` without
+        // extending Ring-0 Lean AST/semantics. Non-owned-data or layout-less
+        // index types (such as `&u64`, `*const u64`, or `(u8, u16)`) fail
+        // closed. They are identified within the authenticated sysroot `core`
         // crate ([`core_range`]), never by printed path, so a look-alike local
         // struct or enum cannot acquire these range types.
         // https://github.com/rust-lang/rust/blob/f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1/library/core/src/ops/range.rs#L77-L89
         // https://github.com/rust-lang/rust/blob/f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1/library/core/src/ops/range.rs#L192-L201
         // https://github.com/rust-lang/rust/blob/f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1/library/core/src/ops/range.rs#L276-L285
-        ty::Adt(adt, args)
-            if args.len() == 1 && adt.is_struct() && core_range(tcx, adt.did()).is_some() =>
-        {
+        // https://github.com/rust-lang/rust/blob/f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1/library/core/src/ops/range.rs#L353-L370
+        ty::Adt(adt, args) if adt.is_struct() && core_range(tcx, adt.did()).is_some() => {
             let range = core_range(tcx, adt.did()).expect("checked above");
+            if matches!(range, CoreRange::Full) {
+                if !args.is_empty() {
+                    return Err(format!("unsupported core ADT argument: {t:?}"));
+                }
+                return struct_ty_with_args(
+                    tcx,
+                    t,
+                    adt,
+                    args,
+                    StructIdentity::Synthetic(std_adt_key(t)),
+                    visiting,
+                );
+            }
+            if args.len() != 1 {
+                return Err(format!("unsupported core ADT argument: {t:?}"));
+            }
             let Some(arg_ty) = args[0].as_type() else {
                 return Err(format!("unsupported core ADT argument: {t:?}"));
             };
             let elem = ty_in(tcx, arg_ty, visiting)?;
             if elem == ir::Ty::Int(IntTy { width: IntWidth::Isize, signed: false }) {
-                return match range {
-                    CoreRange::To => Ok(ir::Ty::RangeTo { elem: Box::new(elem) }),
-                    CoreRange::From => Ok(ir::Ty::RangeFrom { elem: Box::new(elem) }),
-                    CoreRange::Range => Ok(ir::Ty::Range { elem: Box::new(elem) }),
-                };
+                match range {
+                    CoreRange::To => return Ok(ir::Ty::RangeTo { elem: Box::new(elem) }),
+                    CoreRange::From => return Ok(ir::Ty::RangeFrom { elem: Box::new(elem) }),
+                    CoreRange::Range => return Ok(ir::Ty::Range { elem: Box::new(elem) }),
+                    CoreRange::Inclusive | CoreRange::ToInclusive | CoreRange::Full => {}
+                }
             }
             if !elem.is_owned_data() || elem.v2_layout().is_none() {
                 return Err(format!("unsupported range index type in {t:?}"));
@@ -1090,8 +1108,8 @@ pub(super) fn tuple_ty<'tcx>(tcx: TyCtxt<'tcx>, t: ty::Ty<'tcx>, fields: Vec<ir:
 
 /// Canonical pre-hash identity key for a monomorphic sysroot ADT instantiation
 /// (`Result<T, E>`, an `Option<T>` without a `MirTy.option` layout,
-/// `ControlFlow<B, C>`, or a non-`usize` `Range`/`RangeTo`/`RangeFrom<I>`
-/// lowered to a synthetic struct), using defining paths
+/// `ControlFlow<B, C>`, or a `core::ops::Range*` lowered to a synthetic
+/// struct), using defining paths
 /// (`with_no_trimmed_paths` and `with_no_visible_paths`) so visible re-exports
 /// (such as `std::ops::Range` vs `core::ops::range::Range`) cannot alter the
 /// key.

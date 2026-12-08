@@ -174,13 +174,13 @@ needs_wf_helper = false
 guard_id = "step_v2_ptr_metadata_str_dst_ty"
 target_file = "trusted/lean/Trusted/MirSemantics/Step/RvaluesV2.lean"
 target_module = "Trusted/MirSemantics/Step/RvaluesV2"
-description = "evalRvalueV2 UnOp.ptrMetadata on &str requires usize destination type"
+description = "evalRvalueV2 UnOp.ptrMetadata on &str/&mut str requires usize destination type"
 anchor = '''
-      | .ref .shared .str, .slicePtr p len =>
+      | .ref srcMut .str, .slicePtr p len =>
         if !MirTy.beq dstTy (.int .isize false) then
           .error .unsupported'''
 replacement = '''
-      | .ref .shared .str, .slicePtr p len =>
+      | .ref srcMut .str, .slicePtr p len =>
         if false then
           .error .unsupported'''
 fixture_module = "StepRvaluesRefutations"
@@ -192,9 +192,9 @@ needs_wf_helper = false
 guard_id = "step_v2_ptr_metadata_str_ref_valid"
 target_file = "trusted/lean/Trusted/MirSemantics/Step/RvaluesV2.lean"
 target_module = "Trusted/MirSemantics/Step/RvaluesV2"
-description = "evalRvalueV2 UnOp.ptrMetadata on &str validates refValidInMem on the source string slice"
+description = "evalRvalueV2 UnOp.ptrMetadata on &str/&mut str validates refValidInMem on the source string slice"
 anchor = '''
-          match refValidInMem mem1 .shared .str (.slicePtr p len) with
+          match refValidInMem mem1 srcMut .str (.slicePtr p len) with
           | .error k => .error k
           | .ok () =>'''
 replacement = '''

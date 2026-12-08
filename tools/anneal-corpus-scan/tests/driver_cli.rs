@@ -364,16 +364,18 @@ pub fn bad_uninhabited_tuple_enum(x: (Zero, Tag)) -> (Zero, Tag) { x }
 pub fn bad_uninhabited_tuple_box(x: (Zero, Box<u8>)) -> (Zero, Box<u8>) { x }
 pub fn bad_opt_opt(x: Option<Option<u8>>) -> Option<Option<u8>> { x }
 pub fn bad_opt_ref_ref<'a>(x: Option<&'a &'a u8>) -> Option<&'a &'a u8> { x }
-pub fn bad_mut_str(s: &mut str) -> usize { s.len() }
+pub fn ok_mut_str(s: &mut str) -> usize { s.len() }
 pub fn ok_raw_str(p: *const str) -> *const str { p }
 pub fn ok_raw_str_casts(p: *mut [u8]) -> (*mut str, *mut [u8], *const u8) {
     let s = p as *mut str;
     (s, s as *mut [u8], s as *const u8)
 }
 pub fn bad_raw_str_const_to_mut(p: *const str) -> *mut str { p as *mut str }
-pub fn bad_u32_range(r: Range<u32>) -> Range<u32> { r }
-pub fn bad_full_range(r: RangeFull) -> RangeFull { r }
-pub fn bad_inc_range(r: RangeInclusive<usize>) -> RangeInclusive<usize> { r }
+pub fn ok_u32_range(r: Range<u32>) -> Range<u32> { r }
+pub fn ok_full_range(r: RangeFull) -> RangeFull { r }
+pub fn ok_inc_range(r: RangeInclusive<usize>) -> RangeInclusive<usize> { r }
+pub fn ok_to_inc_range(r: core::ops::RangeToInclusive<u32>) -> core::ops::RangeToInclusive<u32> { r }
+pub fn bad_range_ref_idx<'a>(r: Range<&'a u32>) -> Range<&'a u32> { r }
 pub fn bad_packed(p: Packed) -> Packed { p } pub fn bad_drop(d: WithDrop) -> WithDrop { d }
 pub fn bad_cell(c: WithCell) -> WithCell { c } pub fn bad_ref_field<'a>(r: WithRef<'a>) -> WithRef<'a> { r }
 pub fn bad_mut_rec(a: MutA) -> MutA { a } pub fn bad_mixed(r: &u8, p: *const u8) -> (*const u8, u8) { (p, *r) }
@@ -402,7 +404,8 @@ pub fn bad_eq_str(s: &str, t: &str) -> bool { s == t }
 pub fn ok_nested_slice_local(s: &[u8]) -> usize { let r: &&[u8] = &s; (*r).len() }
 pub fn ok_nested_str_local(s: &str) -> usize { let r: &&str = &s; (*r).as_bytes().len() }
 pub fn ok_nested_mut_slice_local(s: &mut [u8]) -> usize { let r: &&mut [u8] = &s; (*r).len() }
-pub fn bad_nested_mut_str_local(s: &mut str) -> usize { let r: &&mut str = &s; (*r).len() }
+pub fn ok_nested_mut_str_local(s: &mut str) -> usize { let r: &&mut str = &s; (*r).len() }
+pub fn bad_mut_nested_mut_str_local(mut s: &mut str) -> usize { let r: &mut &mut str = &mut s; (*r).len() }
 pub fn bad_mut_nested_slice_local(mut s: &[u8]) -> usize { let r: &mut &[u8] = &mut s; (*r).len() }
 pub fn ok_prim_tuple_ref(p: &(u32, u8)) -> u32 { p.0 }
 pub fn ok_prim_tuple_array(a: [(u8, u16); 2]) -> u16 { a[0].1 }
@@ -433,11 +436,17 @@ pub fn bad_ref_ref_raw_dyn_slice<'a>(s: &'a &'a [*const dyn Debug]) -> usize { s
         "ok_vec_opt_ref",
         "ok_zero_enum",
         "ok_zero_slice_empty",
+        "ok_mut_str",
         "ok_raw_str",
         "ok_raw_str_casts",
+        "ok_u32_range",
+        "ok_full_range",
+        "ok_inc_range",
+        "ok_to_inc_range",
         "ok_nested_slice_local",
         "ok_nested_str_local",
         "ok_nested_mut_slice_local",
+        "ok_nested_mut_str_local",
         "ok_prim_tuple_ref",
         "ok_prim_tuple_array",
         "ok_float_copy",
@@ -461,16 +470,6 @@ pub fn bad_ref_ref_raw_dyn_slice<'a>(s: &'a &'a [*const dyn Debug]) -> usize { s
             ],
         ),
         (
-            "ty_mut_str_bare_str_nonusize_range",
-            &[
-                "bad_mut_str",
-                "bad_u32_range",
-                "bad_full_range",
-                "bad_inc_range",
-                "bad_ref_ref_mut_str",
-            ],
-        ),
-        (
             "ty_struct_packed_simd_unsafecell_ref_fields_drop",
             &[
                 "bad_packed",
@@ -484,6 +483,7 @@ pub fn bad_ref_ref_raw_dyn_slice<'a>(s: &'a &'a [*const dyn Debug]) -> usize { s
                 "bad_uninhabited_tuple_enum",
                 "bad_uninhabited_tuple_box",
                 "bad_uninhabited_prim_tuple",
+                "bad_range_ref_idx",
             ],
         ),
         (
@@ -505,7 +505,7 @@ pub fn bad_ref_ref_raw_dyn_slice<'a>(s: &'a &'a [*const dyn Debug]) -> usize { s
                 "bad_slice_box_pat",
                 "bad_ref_raw_float",
                 "bad_ref_raw_dyn",
-                "bad_nested_mut_str_local",
+                "bad_mut_nested_mut_str_local",
                 "bad_mut_nested_slice_local",
                 "bad_ref_ref_str",
                 "bad_ref_ref_mut_str",
