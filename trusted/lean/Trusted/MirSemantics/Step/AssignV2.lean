@@ -60,6 +60,25 @@ noncomputable def updateValAtProjV2 :
             match setElem? vs idx elem' with
             | some vs' => .ok (.array vs')
             | none => .error .unsupported
+  | .array elem len, .array vs, .subslice fromIdx toIdx fromEnd :: rest,
+    newVal =>
+    if !Nat.beq vs.length len then
+      .error .unsupported
+    else
+      match subsliceRange len fromIdx toIdx fromEnd with
+      | .error k => .error k
+      | .ok (startIdx, subLen) =>
+        let oldSub := (vs.drop startIdx).take subLen
+        match updateValAtProjV2 (.array elem subLen) (.array oldSub) rest
+            newVal with
+        | .error k => .error k
+        | .ok (.array sub') =>
+          if !Nat.beq sub'.length subLen then
+            .error .unsupported
+          else
+            .ok (.array
+              (vs.take startIdx ++ sub' ++ vs.drop (startIdx + subLen)))
+        | .ok _ => .error .unsupported
   | .tuple fs, .tuple vs, .field idx fTy :: rest, newVal =>
     match getElem? fs idx, getElem? vs idx with
     | some elemTy, some oldElem =>
@@ -160,6 +179,10 @@ noncomputable def validatePlaceProjV2 :
     match constantIndexOffset len off minLen fromEnd with
     | .error k => .error k
     | .ok _ => validatePlaceProjV2 elem rest
+  | .array elem len, .subslice fromIdx toIdx fromEnd :: rest =>
+    match subsliceRange len fromIdx toIdx fromEnd with
+    | .error k => .error k
+    | .ok (_, subLen) => validatePlaceProjV2 (.array elem subLen) rest
   | .tuple fs, .field idx fTy :: rest
   | .struct_ _ fs, .field idx fTy :: rest =>
     match getElem? fs idx with
@@ -638,6 +661,7 @@ noncomputable def isMemoryCopyReprTyV2 (ty : MirTy) : Bool :=
 inductive ImmProjStepV2 where
   | field (idx : Nat)
   | index (idx : Nat)
+  | subslice (startIdx len : Nat)
 
 /-- Storage span of a place for `Assign` overlap / in-place aliasing checks. -/
 inductive CopyPlaceSpanV2 where
@@ -645,13 +669,21 @@ inductive CopyPlaceSpanV2 where
   | immPath (localId : LocalId) (steps : List ImmProjStepV2)
 
 /-- Symmetric prefix relation on immediate-local projection paths: two paths in
-the same immediate local overlap iff one is a prefix of the other. -/
+the same immediate local overlap iff one is a prefix of the other (or two array
+index/subslice steps at the same level overlap on at least one element). -/
 noncomputable def immProjPrefixSymV2 :
     List ImmProjStepV2 → List ImmProjStepV2 → Bool
   | [], _ => true
   | _, [] => true
   | .field i :: r1, .field j :: r2 => Nat.beq i j && immProjPrefixSymV2 r1 r2
   | .index i :: r1, .index j :: r2 => Nat.beq i j && immProjPrefixSymV2 r1 r2
+  | .subslice s1 l1 :: _, .subslice s2 l2 :: _ =>
+    Nat.blt 0 l1 && Nat.blt 0 l2 &&
+      Nat.blt s1 (s2 + l2) && Nat.blt s2 (s1 + l1)
+  | .subslice s l :: _, .index i :: _ =>
+    Nat.blt 0 l && Nat.ble s i && Nat.blt i (s + l)
+  | .index i :: _, .subslice s l :: _ =>
+    Nat.blt 0 l && Nat.ble s i && Nat.blt i (s + l)
   | _, _ => false
 
 /-- Return `true` when two `CopyPlaceSpanV2` storage spans overlap on `> 0`
@@ -714,6 +746,16 @@ noncomputable def normalizeImmProjPathV2 :
     match constantIndexOffset len off minLen fromEnd with
     | .ok idx => (normalizeImmProjPathV2 elem rest).map (.index idx :: ·)
     | .error _ => none
+  | .array elem len, .subslice fromIdx toIdx fromEnd :: rest =>
+    match subsliceRange len fromIdx toIdx fromEnd with
+    | .ok (startIdx, subLen) =>
+      match normalizeImmProjPathV2 (.array elem subLen) rest with
+      | none => none
+      | some [] => some [.subslice startIdx subLen]
+      | some (.index i :: tail) => some (.index (startIdx + i) :: tail)
+      | some (.subslice s l :: tail) => some (.subslice (startIdx + s) l :: tail)
+      | some (.field _ :: _) => none
+    | .error _ => none
   | _, _ => none
 
 /-- Compute the `CopyPlaceSpanV2` of a resolved assignment destination `dest`
@@ -750,6 +792,15 @@ noncomputable def destCopySpanV2 (locals : List LocalSlot) (dest : PlaceDestV2)
   | .derefSlice leafTy aid off =>
     (layoutOfTyV2 leafTy).map (fun lay => .memRange aid off lay.size)
 
+/-- Append an array element index `idx` to a normalized immediate-local path,
+folding into a trailing `.subslice s _` step when writing into an array
+subslice destination. -/
+noncomputable def appendArrayIndexStepV2 (idx : Nat) :
+    List ImmProjStepV2 → List ImmProjStepV2
+  | [] => [.index idx]
+  | [.subslice s _] => [.index (s + idx)]
+  | step :: rest => step :: appendArrayIndexStepV2 idx rest
+
 /-- Sub-destination span for field/element `idx` of an `AggregateTuple`
 (`isArray = false`) or `AggregateArray` (`isArray = true`) written into `base`
 of aggregate type `aggTy`. -/
@@ -757,9 +808,14 @@ noncomputable def destAggregateSubSpanV2 (base : CopyPlaceSpanV2)
     (aggTy elemTy : MirTy) (isArray : Bool) (idx : Nat) :
     Option CopyPlaceSpanV2 :=
   match base with
-  | .immPath lid steps =>
+  | .immPath lid [] =>
     let step := if isArray then ImmProjStepV2.index idx else .field idx
-    some (.immPath lid (steps ++ [step]))
+    some (.immPath lid ([] ++ [step]))
+  | .immPath lid steps =>
+    if isArray then
+      some (.immPath lid (appendArrayIndexStepV2 idx steps))
+    else
+      some (.immPath lid (steps ++ [.field idx]))
   | .memRange aid baseOff _ =>
     if isArray then
       (layoutOfTyV2 elemTy).map (fun lay =>

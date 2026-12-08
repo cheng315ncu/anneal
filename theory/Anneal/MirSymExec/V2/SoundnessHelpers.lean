@@ -451,7 +451,8 @@ theorem symEvalRvalueWithTreesV2_sound {bodyLocals : List MirTy}
       | nil => cases hRv
       | cons e rest =>
         cases e with
-        | field _ _ | index _ | constantIndex _ _ _ | downcast _ | unsupported =>
+        | field _ _ | index _ | constantIndex _ _ _ | subslice _ _ _
+        | downcast _ | unsupported =>
           cases rest <;> cases hRv
         | deref =>
           cases rest with
@@ -521,7 +522,8 @@ theorem symEvalRvalueWithTreesV2_sound {bodyLocals : List MirTy}
       | nil => cases hRv
       | cons e rest =>
         cases e with
-        | field _ _ | index _ | constantIndex _ _ _ | downcast _ | unsupported =>
+        | field _ _ | index _ | constantIndex _ _ _ | subslice _ _ _
+        | downcast _ | unsupported =>
           cases rest <;> cases hRv
         | deref =>
           cases rest with
@@ -588,7 +590,8 @@ theorem symEvalRvalueWithTreesV2_sound {bodyLocals : List MirTy}
       | nil => cases hRv
       | cons e rest =>
         cases e with
-        | field _ _ | index _ | constantIndex _ _ _ | downcast _ | unsupported =>
+        | field _ _ | index _ | constantIndex _ _ _ | subslice _ _ _
+        | downcast _ | unsupported =>
           cases rest <;> cases hRv
         | deref =>
           cases rest with
@@ -1197,7 +1200,8 @@ theorem symEvalRvalueWithTreesV2_sound {bodyLocals : List MirTy}
                     | rangeTo _ | rangeFrom _ | range _ _ | optionVal _
                     | char _ | ordering _ | unit | enumVal _ _ | tuple _
                     | array _ | adtVal _ _ | bytes _ => cases hEv
-        | field _ _ | constantIndex _ _ _ | downcast _ | index _ | unsupported =>
+        | field _ _ | constantIndex _ _ _ | subslice _ _ _ | downcast _
+        | index _ | unsupported =>
           cases hRv
   | aggregateTuple fields =>
     dsimp only [symEvalRvalueWithTreesV2] at hRv

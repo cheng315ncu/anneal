@@ -996,6 +996,7 @@ theorem collectProjElem_spec (acc : List MirTy) (e : ProjectionElem) :
   cases e with
   | deref => exact ⟨SubTable.refl acc, fun _ _ => rfl⟩
   | constantIndex _ _ _ => exact ⟨SubTable.refl acc, fun _ _ => rfl⟩
+  | subslice _ _ _ => exact ⟨SubTable.refl acc, fun _ _ => rfl⟩
   | downcast _ => exact ⟨SubTable.refl acc, fun _ _ => rfl⟩
   | index _ => exact ⟨SubTable.refl acc, fun _ _ => rfl⟩
   | unsupported => exact ⟨SubTable.refl acc, fun _ _ => rfl⟩
@@ -1445,7 +1446,8 @@ theorem collectProjElem_canonical (acc : List MirTy) (e : ProjectionElem)
     (h : typesAreCanonical acc = true) :
     typesAreCanonical (collectProjElem acc e) = true := by
   cases e with
-  | deref | constantIndex _ _ _ | downcast _ | unsupported | index _ => exact h
+  | deref | constantIndex _ _ _ | subslice _ _ _ | downcast _ | unsupported
+  | index _ => exact h
   | field _ ty => exact collectTy_canonical acc ty h
 
 theorem collectPlace_canonical (acc : List MirTy) (p : Place)

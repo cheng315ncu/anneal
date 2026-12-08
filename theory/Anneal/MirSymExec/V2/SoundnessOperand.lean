@@ -869,7 +869,7 @@ theorem resolveIndexProjsV2_static {bodyLocals : List MirTy}
     | constantIndex _ _ _ =>
       dsimp only [resolveIndexProjsV2]
       rw [resolveIndexProjsV2_static hTail]; rfl
-    | deref | downcast _ | index _ | unsupported => cases hHead
+    | deref | subslice _ _ _ | downcast _ | index _ | unsupported => cases hHead
 
 private theorem isNotAggSymVal_projField (idx : Nat) (sv : SymValV2) :
     (∀ svs, SymValV2.projField idx sv ≠ .tuple svs) ∧
@@ -973,7 +973,7 @@ private theorem symProjectValV2_eval_nonAgg (args : List Val) (base : MemoryStat
           cases hS : sv.evalFrom args base with
           | none => rw [hS] at hW; cases hW
           | some v => exact ⟨v, rfl⟩
-    | deref | downcast _ | index _ | unsupported => cases hP
+    | deref | subslice _ _ _ | downcast _ | index _ | unsupported => cases hP
 
 theorem valProjField?_inv {idx : Nat} {v elemV : Val}
     (h : valProjField? idx v = some elemV) :
@@ -1218,7 +1218,7 @@ theorem symProjectValV2_sound (args : List Val) (base : MemoryState) :
         | ref _ _ | rawPtr _ _ | slice _ | str | vec _ | box _ | rangeTo _
         | rangeFrom _ | range _ | option _ | struct_ _ _ | recAdt _ _
         | recSelf _ | nonZero _ _ | float _ | adtEnum _ _ | unsupported => cases hArr
-    | deref | downcast _ | index _ | unsupported => cases hP
+    | deref | subslice _ _ _ | downcast _ | index _ | unsupported => cases hP
 
 /-! ## 4. Dereference Resolution & Memory Read Helpers -/
 
@@ -1390,7 +1390,11 @@ private theorem symResolveDerefPlaceV2_ptrOrRef_aux {bodyLocals : List MirTy}
                    | .array _ _ | .vec _ | .box _ | .rangeTo _ | .rangeFrom _
                    | .range _ | .option _ | .struct_ _ _ | .recAdt _ _
                    | .recSelf _ | .nonZero _ _ | .float _ | .adtEnum _ _ | .unsupported => none
-               | .deref | .field _ _ | .downcast _ | .unsupported => none) =
+               | .deref => none
+               | .field _ _ => none
+               | .subslice _ _ _ => none
+               | .downcast _ => none
+               | .unsupported => none) =
         some (ptrSv, elemTy, isSliceElem, obs))
     (hObs : symObligationsHoldV2From args base obs)
     (hPtr : isSliceElem = false → ∃ pv, ptrSv.evalFrom args base = some (.ptr pv)) :
@@ -1543,7 +1547,7 @@ private theorem symResolveDerefPlaceV2_ptrOrRef_aux {bodyLocals : List MirTy}
               | box _ | rangeTo _ | rangeFrom _ | range _ | option _
               | struct_ _ _ | recAdt _ _ | recSelf _ | nonZero _ _ | float _ | adtEnum _ _
               | unsupported => cases hRes
-          | deref | field _ _ | downcast _ | unsupported => cases hRes
+          | deref | field _ _ | subslice _ _ _ | downcast _ | unsupported => cases hRes
       | bool | int _ _ | unit | never | char | ordering | enum _
       | tuple _ | ref _ _ | rawPtr _ _ | str | array _ _ | vec _
       | box _ | rangeTo _ | rangeFrom _ | range _ | option _
@@ -1593,7 +1597,8 @@ theorem symResolveDerefPlaceV2_sound {bodyLocals : List MirTy}
     | nil => cases hRes
     | cons hd rest =>
       cases hd with
-      | field _ _ | constantIndex _ _ _ | downcast _ | index _ | unsupported => cases hRes
+      | field _ _ | constantIndex _ _ _ | subslice _ _ _ | downcast _ | index _
+      | unsupported => cases hRes
       | deref =>
         dsimp only [symResolveDerefPlaceV2] at hRes
         rw [binTreeGet?_ofList] at hRes
@@ -1980,7 +1985,7 @@ theorem symEvalOperandWithTreesV2_sound {bodyLocals : List MirTy}
                     rw [Bool.false_and, ite_bool_false rfl, hRes]
                     dsimp only
                     rw [hProj]; rfl
-        | downcast _ | index _ | unsupported =>
+        | subslice _ _ _ | downcast _ | index _ | unsupported =>
           dsimp only [symEvalOperandWithTreesV2] at hOp
           rw [binTreeGet?_ofList] at hOp
           cases hTy : Trusted.MirSemantics.getElem? bodyLocals lid with
@@ -2359,7 +2364,8 @@ theorem symEvalOperandWithTreesV2_sound {bodyLocals : List MirTy}
               | box _ | rangeTo _ | rangeFrom _ | range _ | option _
               | struct_ _ _ | recAdt _ _ | recSelf _ | nonZero _ _ | float _ | adtEnum _ _
               | unsupported => cases hOp
-        | deref | constantIndex _ _ _ | downcast _ | index _ | unsupported =>
+        | deref | constantIndex _ _ _ | subslice _ _ _ | downcast _ | index _
+        | unsupported =>
           cases hOp
 
 theorem symEvalOperandsWithTreesV2_sound {bodyLocals : List MirTy}

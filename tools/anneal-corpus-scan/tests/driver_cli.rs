@@ -607,7 +607,7 @@ pub fn bad_float_cmp(a: f64, b: f64) -> bool { a < b } pub fn bad_float_lit(x: f
 pub fn bad_float_const_cmp() -> bool { 1.0_f64 < 2.0_f64 } pub fn bad_float_cast(x: u32) -> f32 { x as f32 }
 pub unsafe fn bad_ptr_upgrade(p: *const u8) -> *mut u8 { p as *mut u8 } pub unsafe fn bad_isize_ptr(x: isize) -> *const u8 { x as *const u8 }
 pub unsafe fn bad_expose(p: *const u8) -> usize { p as usize } pub unsafe fn bad_transmute(p: *const u8) -> usize { unsafe { transmute(p) } }
-pub fn bad_ptr_eq(p: *const u8, q: *const u8) -> bool { p == q } pub fn bad_subslice(s: &[u8]) -> usize { match s { [_, m @ .., _] => m.len(), _ => 0 } }
+pub fn bad_ptr_eq(p: *const u8, q: *const u8) -> bool { p == q } pub fn ok_subslice(s: &[u8]) -> usize { match s { [_, m @ .., _] => m.len(), _ => 0 } }
 pub fn ok_place_mention(r: &u8) { let _ = *r; } pub fn bad_place_mention_slice(s: &[u8]) { match *s { _ => () } }
 pub fn helper() {} pub fn bad_fn_cast() -> *const () { helper as *const () }
 pub fn bad_unsize_wrap(w: &WrapUnsize<[u8; 2]>) -> &WrapUnsize<[u8]> { w } pub fn ok_enum_agg(b: bool) -> Tag { if b { Tag::A } else { Tag::B } }
@@ -629,6 +629,7 @@ pub unsafe fn bad_asm() { unsafe { core::arch::asm!("") } } #[unsafe(naked)] pub
         "ok_tup_opt_u32_vec",
         "ok_enum_agg",
         "ok_place_mention",
+        "ok_subslice",
     ]
     .into_iter()
     .for_each(ok);
@@ -653,7 +654,7 @@ pub unsafe fn bad_asm() { unsafe { core::arch::asm!("") } } #[unsafe(naked)] pub
         ("cast_float_numeric", "bad_float_cast"),
         (
             pb,
-            "bad_subslice bad_slice_ci bad_move_tup_nested bad_tup_opt_bool_vec bad_tup_opt_unit_vec bad_tup_opt_veczst_vec bad_tup_opt_bool_drop bad_opt_mem_bool bad_opt_copy_prom bad_opt_move_prom bad_place_mention_slice",
+            "bad_slice_ci bad_move_tup_nested bad_tup_opt_bool_vec bad_tup_opt_unit_vec bad_tup_opt_veczst_vec bad_tup_opt_bool_drop bad_opt_mem_bool bad_opt_copy_prom bad_opt_move_prom bad_place_mention_slice",
         ),
         ("rvalue_aggregate_closure_coroutine_rawptr_union_enum", "bad_clo_agg"),
         ("ty_union", "bad_union_acc"),

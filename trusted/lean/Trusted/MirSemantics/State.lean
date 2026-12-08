@@ -760,7 +760,8 @@ projection's index local). -/
 noncomputable def projElemMentionsLocalV2 (lid : LocalId) :
     ProjectionElem → Bool
   | .index i => Nat.beq i lid
-  | .deref | .field _ _ | .constantIndex _ _ _ | .downcast _ | .unsupported =>
+  | .deref | .field _ _ | .constantIndex _ _ _ | .subslice _ _ _
+  | .downcast _ | .unsupported =>
     false
 
 /-- Return `true` when `p` accesses local `lid`, as its base local or as the

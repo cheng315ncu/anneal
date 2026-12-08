@@ -329,11 +329,13 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                         ty::Ref(_, pt, m) | ty::RawPtr(pt, m) => Some((pt, m)),
                         _ => None,
                     };
+                    let after_subslice =
+                        p.projection[i + 1..].iter().find(|e| !matches!(e, PE::Subslice { .. }));
                     if i != 0
                         || saw_dc
                         || (role == Role::Write && !deref.is_some_and(|(_, m)| m.is_mut()))
                         || (!matches!(role, Role::Ref | Role::Addr)
-                            && !matches!(p.projection.get(i + 1), Some(PE::Index(_)))
+                            && !matches!(after_subslice, Some(PE::Index(_)))
                             && !deref.is_some_and(|(pt, _)| self.sized(pt)))
                     {
                         self.blk(PLACE_B);
@@ -371,6 +373,29 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                         _ => false,
                     };
                     if saw_dc || !cidx_ok {
+                        self.blk(PLACE_B);
+                    }
+                }
+                PE::Subslice { from, to, from_end } => {
+                    let sub_ok = match *cur.kind() {
+                        ty::Array(_, c) => c.try_to_target_usize(self.tcx).is_some_and(|l| {
+                            if from_end {
+                                from.checked_add(to).is_some_and(|sum| sum <= l)
+                            } else {
+                                from <= to && to <= l
+                            }
+                        }),
+                        ty::Slice(_) => {
+                            saw_deref
+                                && if from_end {
+                                    from.checked_add(to).is_some()
+                                } else {
+                                    from <= to
+                                }
+                        }
+                        _ => false,
+                    };
+                    if saw_dc || !sub_ok {
                         self.blk(PLACE_B);
                     }
                 }

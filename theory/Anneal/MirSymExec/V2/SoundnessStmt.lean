@@ -629,8 +629,8 @@ theorem checkAssignCopyHazardV2_of_derefSafe {bodyLocals : List MirTy}
                         some (srcPtrSv, srcTy, isSliceSrc, srcObs) := hRes
                     rw [hRes'] at hOp; cases hOp
                     exact (symObligationsHoldV2_appendObs.mp hOpObs).1
-                  | field _ _ | constantIndex _ _ _ | downcast _ | index _
-                  | unsupported => cases hRes
+                  | field _ _ | constantIndex _ _ _ | subslice _ _ _
+                  | downcast _ | index _ | unsupported => cases hRes
             have hSrcSpan := derefPlace_exact_srcPlaceCopySpanV2 hMem hWf hConc
               hRes hSrcObs hSLN hEvSN hAidSN
             rw [hDS, hSrcSpan]; dsimp only; rw [hNoOv]; rfl
@@ -680,8 +680,8 @@ theorem checkAssignCopyHazardV2_of_derefSafe {bodyLocals : List MirTy}
               | cons pr _ =>
                 cases pr with
                 | deref => cases hOp
-                | field _ _ | constantIndex _ _ _ | downcast _ | index _
-                | unsupported => cases hRes
+                | field _ _ | constantIndex _ _ _ | subslice _ _ _ | downcast _
+                | index _ | unsupported => cases hRes
   cases rv with
   | use op =>
     cases op with
@@ -875,7 +875,7 @@ private theorem symResolveDerefPlaceV2_sliceTail_kind
               cases ep with
               | constantIndex o ml fe => exact .inl ⟨o, ml, fe, rfl⟩
               | index idxL => exact .inr ⟨idxL, rfl⟩
-              | deref | field _ _ | downcast _ | unsupported =>
+              | deref | field _ _ | subslice _ _ _ | downcast _ | unsupported =>
                 dsimp only at hRes
                 cases hAsSl : asSliceTy? r.2.2 with
                 | none => rw [hAsSl] at hRes; cases hRes
@@ -1301,7 +1301,7 @@ theorem symStepStmtWithTreesV2_sound {p : Program} {body : Body}
                                     | rangeTo _ | rangeFrom _ | range _
                                     | option _ | struct_ _ _ | recAdt _ _
                                     | recSelf _ | nonZero _ _ | float _ | adtEnum _ _ | unsupported => cases hRes
-                                | deref | field _ _ | downcast _ | unsupported => cases hRes
+                                | deref | field _ _ | subslice _ _ _ | downcast _ | unsupported => cases hRes
                         | true =>
                           dsimp only [symResolveDerefPlaceV2] at hRes
                           rw [binTreeGet?_ofList, hTy, hSl] at hRes
@@ -1354,7 +1354,7 @@ theorem symStepStmtWithTreesV2_sound {p : Program} {body : Body}
                                         | rangeTo _ | rangeFrom _ | range _
                                         | option _ | struct_ _ _ | recAdt _ _
                                         | recSelf _ | nonZero _ _ | float _ | adtEnum _ _ | unsupported => cases hRes
-                                    | deref | field _ _ | downcast _ | unsupported => cases hRes
+                                    | deref | field _ _ | subslice _ _ _ | downcast _ | unsupported => cases hRes
                                   subst hPtEq
                                   refine ⟨isRefB, ?_⟩
                                   cases baseTy <;> cases hBase <;> subst hMutEq <;> exact hTy
@@ -1451,7 +1451,7 @@ theorem symStepStmtWithTreesV2_sound {p : Program} {body : Body}
                                       | rangeTo _ | rangeFrom _ | range _
                                       | option _ | struct_ _ _ | recAdt _ _
                                       | recSelf _ | nonZero _ _ | float _ | adtEnum _ _ | unsupported => cases hRes
-                                  | deref | field _ _ | downcast _ | unsupported => cases hRes
+                                  | deref | field _ _ | subslice _ _ _ | downcast _ | unsupported => cases hRes
                         cases hLay : layoutOfTyV2 dstPtTy with
                         | none => rw [hLay] at hLayOpt; cases hLayOpt
                         | some lay =>
@@ -1474,7 +1474,8 @@ theorem symStepStmtWithTreesV2_sound {p : Program} {body : Body}
                                   hHaz hRv hObs
                               exact ⟨memNext, ls', hMN, hWf', hConc', rfl, rfl,
                                 rfl, hEvStep⟩
-        | field _ _ | constantIndex _ _ _ | downcast _ | index _ | unsupported =>
+        | field _ _ | constantIndex _ _ _ | subslice _ _ _ | downcast _
+        | index _ | unsupported =>
           cases hStep
   | placeMention _ | unsupported => cases hStep
 

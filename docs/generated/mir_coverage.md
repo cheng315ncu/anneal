@@ -48,7 +48,7 @@ and governed by
 | Float Widths | [`FloatWidth`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`FloatWidth`](../../trusted/rustc-capture/src/ir/types.rs) | 2 | 2 | 2 | 0 | 0 |
 | Enum Tag Representations | [`EnumTagRepr`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`EnumTagRepr`](../../trusted/rustc-capture/src/ir/types.rs) | 2 | 2 | 2 | 0 | 0 |
 | ADT Tag Encodings | [`AdtTagEncoding`](../../trusted/lean/Trusted/MirAst/Types.lean) | [`AdtTagEncoding`](../../trusted/rustc-capture/src/ir/types.rs) | 3 | 3 | 3 | 0 | 0 |
-| Place Projections | [`ProjectionElem`](../../trusted/lean/Trusted/MirAst/Places.lean) | [`PlaceElem`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 6 | 5 | 5 | 1 | 0 |
+| Place Projections | [`ProjectionElem`](../../trusted/lean/Trusted/MirAst/Places.lean) | [`PlaceElem`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 7 | 6 | 6 | 1 | 0 |
 | Operands | [`Operand`](../../trusted/lean/Trusted/MirAst/Places.lean) | [`Operand`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 3 | 5 | 3 | 0 | 2 |
 | Constant Literals | [`ConstLit`](../../trusted/lean/Trusted/MirAst/Places.lean) | [`ConstLit`](../../trusted/rustc-capture/src/ir/types.rs) | 4 | 4 | 4 | 0 | 0 |
 | Rvalues | [`Rvalue`](../../trusted/lean/Trusted/MirAst/Rvalues.lean) | [`Rvalue`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 20 | 19 | 19 | 1 | 0 |
@@ -63,7 +63,7 @@ and governed by
 | Core Call Operations | [`CoreCallOp`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`CoreCallOp`](../../trusted/rustc-capture/src/ir/terminators.rs) | 87 | 87 | 87 | 0 | 0 |
 | Sysroot Numeric Call Kinds | [`SysrootNumKind`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`SysrootNumKind`](../../trusted/rustc-capture/src/ir/terminators.rs) | 6 | 6 | 6 | 0 | 0 |
 | Call Dispatch Modes | [`CallVia`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`CallVia`](../../trusted/rustc-capture/src/ir/terminators.rs) | 3 | 3 | 3 | 0 | 0 |
-| **Total** | | | **238** | **236** | **230** | **8** | **6** |
+| **Total** | | | **239** | **237** | **231** | **8** | **6** |
 
 ## Types and Layouts
 
@@ -161,9 +161,9 @@ and governed by
 
 ### Place Projections
 
-- Lean (6):
+- Lean (7):
   [`ProjectionElem`](../../trusted/lean/Trusted/MirAst/Places.lean)
-- Rust capture IR (5):
+- Rust capture IR (6):
   [`PlaceElem`](../../trusted/rustc-capture/src/ir/rvalues.rs)
 
 | Lean Constructor | Rust IR Variant | Status |
@@ -171,6 +171,7 @@ and governed by
 | `deref` | `Deref` | Captured & Modeled |
 | `field` | `Field` | Captured & Modeled |
 | `constantIndex` | `ConstantIndex` | Captured & Modeled |
+| `subslice` | `Subslice` | Captured & Modeled |
 | `downcast` | `Downcast` | Captured & Modeled |
 | `index` | `Index` | Captured & Modeled |
 | `unsupported` | — | Fail-Closed Sentinel |

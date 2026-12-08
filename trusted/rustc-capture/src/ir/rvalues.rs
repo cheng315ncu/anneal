@@ -23,6 +23,11 @@ pub enum PlaceElem {
         min_length: usize,
         from_end: bool,
     },
+    Subslice {
+        from: usize,
+        to: usize,
+        from_end: bool,
+    },
     Downcast { variant_idx: usize },
     Index {
         local: u32,
@@ -51,6 +56,7 @@ impl Place {
             .map(|elem| match elem {
                 PlaceElem::Deref
                 | PlaceElem::ConstantIndex { .. }
+                | PlaceElem::Subslice { .. }
                 | PlaceElem::Downcast { .. }
                 | PlaceElem::Index { .. } => 1,
                 PlaceElem::Field { ty, .. } => 1 + ty.ast_nodes(),

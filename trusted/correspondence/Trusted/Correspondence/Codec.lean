@@ -35,6 +35,7 @@ inductive RefProjectionElem where
   | deref
   | field (fieldIdx : FieldIdx) (ty : TyId)
   | constantIndex (offset : Nat) (minLength : Nat) (fromEnd : Bool)
+  | subslice (fromIdx : Nat) (toIdx : Nat) (fromEnd : Bool)
   | downcast (variantIdx : Nat)
   | index (localId : LocalId)
   | unsupported
@@ -262,7 +263,8 @@ noncomputable def mapOption {α β : Type} (f : α → Option β) :
 noncomputable def collectProjElem (acc : List MirTy) :
     ProjectionElem → List MirTy
   | .field _ ty => collectTy acc ty
-  | .deref | .constantIndex _ _ _ | .downcast _ | .index _ | .unsupported =>
+  | .deref | .constantIndex _ _ _ | .subslice _ _ _ | .downcast _ | .index _
+  | .unsupported =>
     acc
 
 /-- Intern all `MirTy` descriptors carried in `p.projection`. -/
@@ -343,6 +345,7 @@ noncomputable def encodeProjElem (ts : List MirTy) :
   | .deref => .deref
   | .field idx ty => .field idx (lookupTyId ts ty)
   | .constantIndex off minLen fromEnd => .constantIndex off minLen fromEnd
+  | .subslice fromIdx toIdx fromEnd => .subslice fromIdx toIdx fromEnd
   | .downcast v => .downcast v
   | .index l => .index l
   | .unsupported => .unsupported
@@ -454,6 +457,8 @@ noncomputable def decodeProjElem (ts : List MirTy) :
     optMap (ProjectionElem.field idx) (MirSemantics.getElem? ts tyId)
   | .constantIndex off minLen fromEnd =>
     some (.constantIndex off minLen fromEnd)
+  | .subslice fromIdx toIdx fromEnd =>
+    some (.subslice fromIdx toIdx fromEnd)
   | .downcast v => some (.downcast v)
   | .index l => some (.index l)
   | .unsupported => some .unsupported

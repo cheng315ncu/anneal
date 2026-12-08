@@ -192,6 +192,34 @@ noncomputable def constantIndexOffset (len off minLen : Nat)
     else
       .ok off
 
+/-- Compute `(startIdx, subLen)` for `ProjectionElem.subslice`
+(`ProjectionElem::Subslice { from, to, from_end }` in
+`compiler/rustc_middle/src/mir/syntax.rs` and `project_subslice` in
+`compiler/rustc_const_eval/src/interpret/projection.rs`, `rust-lang/rust`
+`f8a08b688cbe60acc386ed1fbd1b7cbaaf5576b1`):
+
+- When `fromEnd = true`, `toIdx` counts elements from the end: requires
+  `fromIdx + toIdx < 2^64` and `fromIdx + toIdx <= len`, yielding
+  `(fromIdx, len - (fromIdx + toIdx))`.
+- When `fromEnd = false`, `[fromIdx .. toIdx)` requires `toIdx < 2^64` and
+  `fromIdx <= toIdx <= len`, yielding `(fromIdx, toIdx - fromIdx)`.
+
+Returns `.error .undefined` when out of bounds or underflowing. -/
+noncomputable def subsliceRange (len fromIdx toIdx : Nat) (fromEnd : Bool) :
+    Except FaultKind (Nat × Nat) :=
+  if fromEnd then
+    let sum := fromIdx + toIdx
+    if !Nat.blt sum (Nat.pow 2 64) || !Nat.ble sum len then
+      .error .undefined
+    else
+      .ok (fromIdx, len - sum)
+  else
+    if !Nat.blt toIdx (Nat.pow 2 64) || !Nat.ble fromIdx toIdx ||
+        !Nat.ble toIdx len then
+      .error .undefined
+    else
+      .ok (fromIdx, toIdx - fromIdx)
+
 /-- Project one tuple, range, or fixed-size array element through an immediate
 `Val` in Profile v2, factored out so `projectValFieldV2`'s equation lemma
 stays free of `Quot.sound`. -/
@@ -288,6 +316,20 @@ noncomputable def projectOneElemV2 (ty : MirTy) (v : Val)
             | none => .error .undefined
       | _ => .error .unsupported
     | _ => .error .unsupported
+  | .subslice fromIdx toIdx fromEnd =>
+    match ty with
+    | .array elem len =>
+      match v with
+      | .array vs =>
+        if !Nat.beq vs.length len then
+          .error .unsupported
+        else
+          match subsliceRange len fromIdx toIdx fromEnd with
+          | .error k => .error k
+          | .ok (startIdx, subLen) =>
+            .ok (.array elem subLen, .array ((vs.drop startIdx).take subLen))
+      | _ => .error .unsupported
+    | _ => .error .unsupported
   | .deref => .error .unsupported
   | .downcast _ => .error .unsupported
   | .index _ => .error .unsupported
@@ -370,6 +412,17 @@ noncomputable def projectMemoryLayoutV2 :
         match projectMemoryLayoutV2 elem rest with
         | .error k => .error k
         | .ok (leafTy, subOff) => .ok (leafTy, idx * elemLay.size + subOff)
+  | .array elem len, .subslice fromIdx toIdx fromEnd :: rest =>
+    match layoutOfTyV2 elem with
+    | none => .error .unsupported
+    | some elemLay =>
+      match subsliceRange len fromIdx toIdx fromEnd with
+      | .error k => .error k
+      | .ok (startIdx, subLen) =>
+        match projectMemoryLayoutV2 (.array elem subLen) rest with
+        | .error k => .error k
+        | .ok (leafTy, subOff) =>
+          .ok (leafTy, startIdx * elemLay.size + subOff)
   | .tuple [.int w s, .bool], .field 0 fTy :: rest =>
     if !MirTy.beq (.int w s) fTy then
       .error .unsupported
@@ -503,15 +556,21 @@ noncomputable def stepProjectedTyV2 : MirTy → List ProjectionElem → Option M
       none
   | .array elem _, .constantIndex _ _ _ :: rest => stepProjectedTyV2 elem rest
   | .array elem _, .index _ :: rest => stepProjectedTyV2 elem rest
+  | .array elem len, .subslice fromIdx toIdx fromEnd :: rest =>
+    match subsliceRange len fromIdx toIdx fromEnd with
+    | .ok (_, subLen) => stepProjectedTyV2 (.array elem subLen) rest
+    | .error _ => none
   | _, _ => none
 
 /-- Step the static `MirTy` of a dereferenced unsized slice pointee `[T]`
-along a leading element projection (`Index` or `ConstantIndex`) and the
-projections that follow it. -/
+along leading `.subslice` / element projections (`Index` or `ConstantIndex`)
+and the projections that follow them. -/
 noncomputable def sliceProjectedTyV2 :
     MirTy → List ProjectionElem → Option MirTy
   | .slice elem, .index _ :: rest => stepProjectedTyV2 elem rest
   | .slice elem, .constantIndex _ _ _ :: rest => stepProjectedTyV2 elem rest
+  | .slice elem, .subslice _ _ _ :: rest =>
+    sliceProjectedTyV2 (.slice elem) rest
   | _, _ => none
 
 /-- Resolve the static `MirTy` of a `Place` in Profile v2, supporting single-
@@ -601,6 +660,9 @@ noncomputable def resolveIndexProjsV2 (bodyLocals : List MirTy)
   | .constantIndex off minLen fromEnd :: rest =>
     consResolvedProjV2 (.constantIndex off minLen fromEnd)
       (resolveIndexProjsV2 bodyLocals locals mem rest)
+  | .subslice fromIdx toIdx fromEnd :: rest =>
+    consResolvedProjV2 (.subslice fromIdx toIdx fromEnd)
+      (resolveIndexProjsV2 bodyLocals locals mem rest)
   | .downcast v :: rest =>
     consResolvedProjV2 (.downcast v)
       (resolveIndexProjsV2 bodyLocals locals mem rest)
@@ -608,10 +670,29 @@ noncomputable def resolveIndexProjsV2 (bodyLocals : List MirTy)
     consResolvedProjV2 .unsupported
       (resolveIndexProjsV2 bodyLocals locals mem rest)
 
+/-- Step a dereferenced slice wide pointer `(p, len)` of element type `elem`
+along a chain of `.subslice` projections, advancing `p` via `ptrAddInMem`
+(`OffsetMode::Inbounds`) and updating the slice length metadata. -/
+noncomputable def sliceSubslicePtrV2 (mem : MemoryState) (elem : MirTy)
+    (p : PtrVal) (len : Nat) :
+    List ProjectionElem → Except FaultKind (PtrVal × UInt64)
+  | [] => .ok (p, UInt64.ofNat len)
+  | .subslice fromIdx toIdx fromEnd :: rest =>
+    match layoutOfTyV2 elem with
+    | none => .error .unsupported
+    | some elemLay =>
+      match subsliceRange len fromIdx toIdx fromEnd with
+      | .error k => .error k
+      | .ok (startIdx, subLen) =>
+        match ptrAddInMem mem elemLay.size p startIdx with
+        | .error k => .error k
+        | .ok p' => sliceSubslicePtrV2 mem elem p' subLen rest
+  | _ :: _ => .error .unsupported
+
 /-- Resolve the element place `(*p)[i].rest` of a slice `[elem]` addressed by
-the wide pointer `(p, len)`, where `projs` starts with the element projection
-`.constantIndex` (after `resolveIndexProjsV2`), returning the leaf type, its
-allocation, and its byte offset.
+the wide pointer `(p, len)`, where `projs` starts with optional `.subslice`
+projections followed by `.constantIndex` (after `resolveIndexProjsV2`),
+returning the leaf type, its allocation, and its byte offset.
 
 The element index must be in bounds (`constantIndexOffset`), and the whole
 element must lie in bounds of a live allocation at its alignment
@@ -620,6 +701,16 @@ zero-sized elements) is unsupported. -/
 noncomputable def sliceElemAddrV2 (mem : MemoryState) (elem : MirTy)
     (p : PtrVal) (len : Nat) :
     List ProjectionElem → Except FaultKind (MirTy × AllocId × Nat)
+  | .subslice fromIdx toIdx fromEnd :: rest =>
+    match layoutOfTyV2 elem with
+    | none => .error .unsupported
+    | some elemLay =>
+      match subsliceRange len fromIdx toIdx fromEnd with
+      | .error k => .error k
+      | .ok (startIdx, subLen) =>
+        match ptrAddInMem mem elemLay.size p startIdx with
+        | .error k => .error k
+        | .ok p' => sliceElemAddrV2 mem elem p' subLen rest
   | .constantIndex off minLen fromEnd :: rest =>
     match layoutOfTyV2 elem with
     | none => .error .unsupported
@@ -1167,7 +1258,8 @@ noncomputable def readPlaceV2 (bodyLocals : List MirTy) (locals : List LocalSlot
                 | some _, some none => .error .undefined
                 | _, _ => .error .unsupported
               | _ => .error .unsupported
-    | .constantIndex _ _ _ :: _ | .downcast _ :: _ | .index _ :: _ =>
+    | .constantIndex _ _ _ :: _ | .subslice _ _ _ :: _
+    | .downcast _ :: _ | .index _ :: _ =>
       -- Only an immediate `Option` local (`(x as Some).0`) or a single-field
       -- variant of an immediate payload enum (`(x as V).0`, including
       -- heap-owning and recursive enums) may be moved out of through a
@@ -1358,6 +1450,13 @@ noncomputable def tbProjectOneElem (ty : MirTy) (tval : TbTagVal) : ProjectionEl
       | .ok idx => (getElem? ts idx).getD .none
       | .error _ => .none
     | _, _ => .none
+  | .subslice fromIdx toIdx fromEnd =>
+    match ty, tval with
+    | .array _ len, .seq ts =>
+      match subsliceRange len fromIdx toIdx fromEnd with
+      | .ok (startIdx, subLen) => .seq ((ts.drop startIdx).take subLen)
+      | .error _ => .none
+    | _, _ => .none
   | _ => .none
 
 /-- Project `TbTagVal` across a list of resolved projections. -/
@@ -1419,6 +1518,23 @@ noncomputable def tbUpdateTagAtProj :
     match constantIndexOffset len off minLen fromEnd with
     | .error k => .error k
     | .ok idx => tbUpdateChildTag (fun s => tbUpdateTagAtProj elem s rest newT) len idx ts rest newT
+  | .array elem len, ts, .subslice fromIdx toIdx fromEnd :: rest, newT =>
+    match subsliceRange len fromIdx toIdx fromEnd with
+    | .error k => .error k
+    | .ok (startIdx, subLen) =>
+      let ts0 := tbPadTagList len ts
+      let subTs := (ts0.drop startIdx).take subLen
+      let subRes :=
+        if rest.isEmpty then .ok newT
+        else tbUpdateTagAtProj (.array elem subLen) subTs rest newT
+      match subRes with
+      | .error k => .error k
+      | .ok (.seq newSub) =>
+        let padded := tbPadTagList subLen newSub
+        .ok (.seq (ts0.take startIdx ++ padded.take subLen ++ ts0.drop (startIdx + subLen)))
+      | .ok .none =>
+        .ok (.seq (ts0.take startIdx ++ List.replicate subLen .none ++ ts0.drop (startIdx + subLen)))
+      | .ok _ => .error .unsupported
   | .tuple fs, ts, .field idx _ :: rest, newT
   | .struct_ _ fs, ts, .field idx _ :: rest, newT =>
     match getElem? fs idx with

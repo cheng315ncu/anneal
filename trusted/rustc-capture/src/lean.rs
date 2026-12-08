@@ -423,6 +423,13 @@ fn place_at(tys: &TyDefs, place: &Place, indent: usize) -> String {
             } => format!(
                 "(Trusted.MirAst.ProjectionElem.constantIndex {offset} {min_length} {from_end})"
             ),
+            PlaceElem::Subslice {
+                from,
+                to,
+                from_end,
+            } => format!(
+                "(Trusted.MirAst.ProjectionElem.subslice {from} {to} {from_end})"
+            ),
             PlaceElem::Downcast { variant_idx } => {
                 format!("(Trusted.MirAst.ProjectionElem.downcast {variant_idx})")
             }

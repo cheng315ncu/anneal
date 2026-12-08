@@ -44,6 +44,7 @@ pub(super) fn place_mentions_local_v2(place: &Place, lid: u32) -> bool {
             PlaceElem::Deref
             | PlaceElem::Field { .. }
             | PlaceElem::ConstantIndex { .. }
+            | PlaceElem::Subslice { .. }
             | PlaceElem::Downcast { .. } => false,
         })
 }
@@ -762,13 +763,16 @@ impl Body {
                                     return Err("cannot write through shared pointer/reference".into());
                                 }
                                 // An unsized slice pointee is admitted only
-                                // as the base of a following `Index`
-                                // projection, which yields a sized element
-                                // place.
-                                let indexed = matches!(
-                                    place.projection.get(step + 1),
-                                    Some(PlaceElem::Index { .. })
-                                );
+                                // as the base of optional `Subslice`
+                                // projections followed by an `Index`
+                                // projection (yielding a sized element place),
+                                // or when `allow_unsized_deref` permits
+                                // borrowing/reborrowing the slice itself.
+                                let after_subslice = place.projection[step + 1..]
+                                    .iter()
+                                    .find(|e| !matches!(e, PlaceElem::Subslice { .. }));
+                                let indexed =
+                                    matches!(after_subslice, Some(PlaceElem::Index { .. }));
                                 if !allow_unsized_deref && !indexed && !pointee.is_sized() {
                                     return Err(format!(
                                         "unsized deref of {pointee:?} is unsupported here"
@@ -955,6 +959,65 @@ impl Body {
                             ));
                         }
                         cur = (**elem).clone();
+                    }
+                    PlaceElem::Subslice { from, to, from_end } => {
+                        if downcast_variant.is_some() {
+                            return Err(
+                                "downcast projection must be followed by field projection".into(),
+                            );
+                        }
+                        match &cur {
+                            Ty::Array { elem, len } => {
+                                let sub_len = if *from_end {
+                                    let Some(sum) = from.checked_add(*to) else {
+                                        return Err(format!(
+                                            "Subslice [{from}..-{to}] overflows usize for array length {len}"
+                                        ));
+                                    };
+                                    if sum > *len {
+                                        return Err(format!(
+                                            "Subslice [{from}..-{to}] out of bounds for array length {len}"
+                                        ));
+                                    }
+                                    *len - sum
+                                } else {
+                                    if *from > *to || *to > *len {
+                                        return Err(format!(
+                                            "Subslice [{from}..{to}] out of bounds for array length {len}"
+                                        ));
+                                    }
+                                    *to - *from
+                                };
+                                cur = Ty::Array {
+                                    elem: elem.clone(),
+                                    len: sub_len,
+                                };
+                            }
+                            Ty::Slice { .. } => {
+                                if !saw_deref {
+                                    return Err(
+                                        "Subslice projection on an unsized slice requires a deref"
+                                            .into(),
+                                    );
+                                }
+                                if *from_end {
+                                    if from.checked_add(*to).is_none() {
+                                        return Err(format!(
+                                            "Subslice [{from}..-{to}] overflows usize"
+                                        ));
+                                    }
+                                } else if *from > *to {
+                                    return Err(format!(
+                                        "Subslice [{from}..{to}] has from > to"
+                                    ));
+                                }
+                            }
+                            _ => {
+                                return Err(format!(
+                                    "Subslice projection requires an array or dereferenced slice, got {cur:?}"
+                                ));
+                            }
+                        }
                     }
                     PlaceElem::Index { local } => {
                         if downcast_variant.is_some() {
