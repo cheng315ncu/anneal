@@ -318,6 +318,23 @@ pub(super) fn promote_box_as_ref(
                             break 'scan;
                         }
                     }
+                    ir::Statement::IntrinsicAssume { cond } => {
+                        if !operand_only_shared_deref_reads(cond, lid) {
+                            eligible = false;
+                            break 'scan;
+                        }
+                    }
+                    ir::Statement::IntrinsicCopyNonoverlapping {
+                        src, dst, count, ..
+                    } => {
+                        if !operand_only_shared_deref_reads(src, lid)
+                            || !operand_only_shared_deref_reads(dst, lid)
+                            || !operand_only_shared_deref_reads(count, lid)
+                        {
+                            eligible = false;
+                            break 'scan;
+                        }
+                    }
                     ir::Statement::StorageLive { .. }
                     | ir::Statement::StorageDead { .. }
                     | ir::Statement::PlaceMention { .. }
@@ -559,6 +576,22 @@ pub(super) fn collect_mir_fake_ptr_metadata_locals(
                     | mir::StatementKind::Coverage(_) => {}
                     mir::StatementKind::PlaceMention(p) => {
                         if mir_place_mentions_local(p, lid) {
+                            valid = false;
+                            break 'blocks;
+                        }
+                    }
+                    mir::StatementKind::Intrinsic(intrinsic) => {
+                        let mentions = match &**intrinsic {
+                            mir::NonDivergingIntrinsic::Assume(cond) => {
+                                mir_operand_mentions_local(cond, lid)
+                            }
+                            mir::NonDivergingIntrinsic::CopyNonOverlapping(cno) => {
+                                mir_operand_mentions_local(&cno.src, lid)
+                                    || mir_operand_mentions_local(&cno.dst, lid)
+                                    || mir_operand_mentions_local(&cno.count, lid)
+                            }
+                        };
+                        if mentions {
                             valid = false;
                             break 'blocks;
                         }

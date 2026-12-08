@@ -87,6 +87,9 @@ inductive RefStatementKind where
   | storageDead (localId : LocalId)
   | nop
   | placeMention (place : RefPlace)
+  | intrinsicAssume (cond : RefOperand)
+  | intrinsicCopyNonoverlapping (elemTy : TyId)
+      (src : RefOperand) (dst : RefOperand) (count : RefOperand)
   | unsupported
 
 /-- Reference MIR terminator (`Miri.MIR.TerminatorKind`). -/
@@ -306,6 +309,9 @@ noncomputable def collectRvalue (acc : List MirTy) : Rvalue → List MirTy
 noncomputable def collectStmt (acc : List MirTy) : StatementKind → List MirTy
   | .assign dst rv => collectRvalue (collectPlace acc dst) rv
   | .placeMention p => collectPlace acc p
+  | .intrinsicAssume cond => collectOperand acc cond
+  | .intrinsicCopyNonoverlapping elemTy src dst count =>
+    collectTy (collectOperand (collectOperand (collectOperand acc src) dst) count) elemTy
   | .storageLive _ | .storageDead _ | .nop | .unsupported => acc
 
 /-- Intern all `MirTy` descriptors carried in a `TerminatorKind`. -/
@@ -398,6 +404,10 @@ noncomputable def encodeStmt (ts : List MirTy) :
   | .storageDead id => .storageDead id
   | .nop => .nop
   | .placeMention p => .placeMention (encodePlace ts p)
+  | .intrinsicAssume cond => .intrinsicAssume (encodeOperand ts cond)
+  | .intrinsicCopyNonoverlapping elemTy src dst count =>
+    .intrinsicCopyNonoverlapping (lookupTyId ts elemTy)
+      (encodeOperand ts src) (encodeOperand ts dst) (encodeOperand ts count)
   | .unsupported => .unsupported
 
 /-- Encode a `TerminatorKind` against type table `ts`. -/
@@ -527,6 +537,13 @@ noncomputable def decodeStmt (ts : List MirTy) :
   | .storageDead id => some (.storageDead id)
   | .nop => some .nop
   | .placeMention p => optMap StatementKind.placeMention (decodePlace ts p)
+  | .intrinsicAssume cond => optMap StatementKind.intrinsicAssume (decodeOperand ts cond)
+  | .intrinsicCopyNonoverlapping tyId src dst count =>
+    match MirSemantics.getElem? ts tyId, decodeOperand ts src,
+        decodeOperand ts dst, decodeOperand ts count with
+    | some ty, some sOp, some dOp, some cOp =>
+      some (.intrinsicCopyNonoverlapping ty sOp dOp cOp)
+    | _, _, _, _ => none
   | .unsupported => some .unsupported
 
 /-- Decode a `RefTerminatorKind` against type table `ts`. -/

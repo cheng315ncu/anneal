@@ -235,6 +235,21 @@ pub(super) fn is_fake_ptr_metadata_local_v2(
                         return false;
                     }
                 }
+                Statement::IntrinsicAssume { cond } => {
+                    if operand_mentions_local_v2(cond, lid_u32) {
+                        return false;
+                    }
+                }
+                Statement::IntrinsicCopyNonoverlapping {
+                    src, dst, count, ..
+                } => {
+                    if operand_mentions_local_v2(src, lid_u32)
+                        || operand_mentions_local_v2(dst, lid_u32)
+                        || operand_mentions_local_v2(count, lid_u32)
+                    {
+                        return false;
+                    }
+                }
             }
         }
         if terminator_mentions_local_v2(&bb.terminator, lid_u32) {
@@ -1641,6 +1656,51 @@ impl Body {
                             promoted_locals.contains(&place.local),
                         )?;
                     }
+                    Statement::IntrinsicAssume { cond } => {
+                        let cond_ty = check_operand(&local_tys, cond)?;
+                        if cond_ty != Ty::Bool {
+                            return Err(format!(
+                                "IntrinsicAssume condition must be bool, got {cond_ty:?}"
+                            ));
+                        }
+                    }
+                    Statement::IntrinsicCopyNonoverlapping {
+                        elem,
+                        src,
+                        dst,
+                        count,
+                    } => {
+                        let src_ty = check_operand(&local_tys, src)?;
+                        let dst_ty = check_operand(&local_tys, dst)?;
+                        let count_ty = check_operand(&local_tys, count)?;
+                        let usize_ty = Ty::Int(IntTy {
+                            width: IntWidth::Isize,
+                            signed: false,
+                        });
+                        match (&src_ty, &dst_ty) {
+                            (
+                                Ty::RawPtr {
+                                    mutability: Mutability::Shared,
+                                    pointee: s_pt,
+                                },
+                                Ty::RawPtr {
+                                    mutability: Mutability::Mut,
+                                    pointee: d_pt,
+                                },
+                            ) if **s_pt == *elem
+                                && **d_pt == *elem
+                                && elem.is_sized()
+                                && elem.is_supported_v2_pointee()
+                                && count_ty == usize_ty => {}
+                            _ => {
+                                return Err(format!(
+                                    "invalid IntrinsicCopyNonoverlapping operand types: \
+                                     elem={elem:?}, src={src_ty:?}, dst={dst_ty:?}, \
+                                     count={count_ty:?}"
+                                ));
+                            }
+                        }
+                    }
                     Statement::Nop => {}
                 }
             }
@@ -2877,6 +2937,13 @@ impl Body {
                     Statement::PlaceMentionPlace { .. } => {
                         return Some(format!("bb{bb}[{idx}]: projected `PlaceMention`"));
                     }
+                    // Profile v1 faults on statement intrinsics.
+                    Statement::IntrinsicAssume { .. } => {
+                        return Some(format!("bb{bb}[{idx}]: `Intrinsic::Assume`"));
+                    }
+                    Statement::IntrinsicCopyNonoverlapping { .. } => {
+                        return Some(format!("bb{bb}[{idx}]: `Intrinsic::CopyNonOverlapping`"));
+                    }
                     Statement::Assign { value, .. } => match value {
                         Rvalue::Use { operand, .. } => {
                             if operand.is_profile_v2() {
@@ -3060,6 +3127,22 @@ impl Body {
                     Statement::Assign { value, .. } => (None, Some(value)),
                     Statement::AssignPlace { place, value } => (Some(place), Some(value)),
                     Statement::PlaceMentionPlace { place } => (Some(place), None),
+                    Statement::IntrinsicAssume { cond } => {
+                        cond.for_each_ty(f);
+                        (None, None)
+                    }
+                    Statement::IntrinsicCopyNonoverlapping {
+                        elem,
+                        src,
+                        dst,
+                        count,
+                    } => {
+                        f(elem);
+                        src.for_each_ty(f);
+                        dst.for_each_ty(f);
+                        count.for_each_ty(f);
+                        (None, None)
+                    }
                     Statement::StorageLive { .. }
                     | Statement::StorageDead { .. }
                     | Statement::PlaceMention { .. }

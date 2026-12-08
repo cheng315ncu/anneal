@@ -938,7 +938,8 @@ theorem writePlaceBy_eq (tyEq : MirTy → MirTy → Bool)
             .step { frames :=
                       [{ frame with stmtIdx := frame.stmtIdx + 1, locals := localsAfterWrite }],
                     callerMem, mem := memAfterWrite }
-  | .placeMention _ | .unsupported => .fault .unsupported
+  | .placeMention _ | .intrinsicAssume _ | .intrinsicCopyNonoverlapping _ _ _ _
+  | .unsupported => .fault .unsupported
 
 /-- Agreement between `evalStatementBy` and `evalStatement` when `tyEq` agrees
 with `MirTy.beq`. -/
@@ -949,7 +950,8 @@ theorem evalStatementBy_eq (tyEq : MirTy → MirTy → Bool)
     evalStatementBy tyEq body frame mem callerMem stmt =
       evalStatement body frame mem callerMem stmt := by
   cases stmt with
-  | nop | placeMention _ | unsupported => rfl
+  | nop | placeMention _ | intrinsicAssume _ | intrinsicCopyNonoverlapping _ _ _ _
+  | unsupported => rfl
   | storageLive localId =>
     dsimp only [evalStatementBy, evalStatement]
     rw [compGetElem?_eq, compGetElem?_eq]
@@ -1902,6 +1904,7 @@ theorem discriminantTypesValidBy_eq (tyEq : MirTy → MirTy → Bool)
   refine listAll_congr body.basicBlocks (fun bb => listAll_congr bb.statements (fun stmt => ?_))
   cases stmt with
   | nop | storageLive _ | storageDead _ | placeMention _
+  | intrinsicAssume _ | intrinsicCopyNonoverlapping _ _ _ _
   | unsupported => rfl
   | assign dst rv =>
     cases rv with
@@ -1967,6 +1970,7 @@ theorem castTypesValidBy_eq (tyEq : MirTy → MirTy → Bool)
   refine listAll_congr body.basicBlocks (fun bb => listAll_congr bb.statements (fun stmt => ?_))
   cases stmt with
   | nop | storageLive _ | storageDead _ | placeMention _
+  | intrinsicAssume _ | intrinsicCopyNonoverlapping _ _ _ _
   | unsupported => rfl
   | assign dst rv =>
     cases rv with
@@ -2113,6 +2117,7 @@ theorem assignTypesValidBy_eq (tyEq : MirTy → MirTy → Bool)
   refine listAll_congr body.basicBlocks (fun bb => listAll_congr bb.statements (fun stmt => ?_))
   cases stmt with
   | nop | storageLive _ | storageDead _ | placeMention _
+  | intrinsicAssume _ | intrinsicCopyNonoverlapping _ _ _ _
   | unsupported => rfl
   | assign dst rv =>
     dsimp only

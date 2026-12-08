@@ -861,6 +861,12 @@ noncomputable def stmtRespectsFakePtrMetadataLocalV2 (locals : List MirTy)
       true
   -- A `PlaceMention` evaluates its place, so it may not read the local.
   | .placeMention p => !placeMentionsLocalV2 lid p
+  -- Statement intrinsics evaluate their operands, so they may not read the
+  -- fake-metadata local.
+  | .intrinsicAssume cond => !operandMentionsLocalV2 lid cond
+  | .intrinsicCopyNonoverlapping _ src dst count =>
+    !operandMentionsLocalV2 lid src && !operandMentionsLocalV2 lid dst &&
+      !operandMentionsLocalV2 lid count
   | .storageLive _ | .storageDead _ | .nop | .unsupported => true
 
 /-- Return `true` when local `lid` of `body` is a compiler-synthesized

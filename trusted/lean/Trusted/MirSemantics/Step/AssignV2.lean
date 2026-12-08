@@ -1310,6 +1310,47 @@ noncomputable def evalStatementV2 (body : Body) (frame : FrameState)
           callerMem
           mem
         }
+  | .intrinsicAssume cond =>
+    match evalOperandToSlotV2 body.locals frame.locals mem cond with
+    | .error k => .fault k
+    | .ok (.bool, none, _, _) => .fault .undefined
+    | .ok (.bool, some (.bool true), locals1, mem1) =>
+      .step {
+        frames := [{
+          frame with
+          stmtIdx := frame.stmtIdx + 1
+          locals := locals1
+        }]
+        callerMem
+        mem := mem1
+      }
+    | .ok (.bool, some (.bool false), _, _) => .fault .undefined
+    | .ok (_, _, _, _) => .fault .unsupported
+  | .intrinsicCopyNonoverlapping elem src dst count =>
+    match evalArgOperandsV2 body.locals frame.locals mem [src, dst, count] with
+    | .error k => .fault k
+    | .ok ([(.rawPtr .shared sPt, .ptr srcPtr),
+            (.rawPtr .mut dPt, .ptr dstPtr),
+            (.int .isize false, .scalar countSv)], locals1, mem1) =>
+      if !MirTy.beq elem sPt || !MirTy.beq elem dPt ||
+          countSv.signed || !countSv.wf ||
+          !IntWidth.beq countSv.width .isize then
+        .fault .unsupported
+      else
+        match execPtrCopyNonoverlapping mem1 elem srcPtr dstPtr
+            (truncateBits .isize countSv.bits).toNat with
+        | .error k => .fault k
+        | .ok (_, mem2) =>
+          .step {
+            frames := [{
+              frame with
+              stmtIdx := frame.stmtIdx + 1
+              locals := locals1
+            }]
+            callerMem
+            mem := mem2
+          }
+    | .ok (_, _, _) => .fault .unsupported
   | .unsupported => .fault .unsupported
 
 
@@ -1562,6 +1603,8 @@ noncomputable def evalStatementTb (tmeta : TbTypeMeta) (body : Body)
               | false => .step { st2 with
                 frames := { f with frame := { f.frame with stmtIdx := f.frame.stmtIdx + 1 } } :: rest }
     | _, _ => .fault .unsupported
+  | .intrinsicAssume _ | .intrinsicCopyNonoverlapping _ _ _ _ =>
+    .fault .unsupported
   | .unsupported => .fault .unsupported
 
 end Trusted.MirSemantics

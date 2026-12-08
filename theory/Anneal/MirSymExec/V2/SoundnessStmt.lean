@@ -1476,7 +1476,8 @@ theorem symStepStmtWithTreesV2_sound {p : Program} {body : Body}
                                 rfl, hEvStep⟩
         | field _ _ | constantIndex _ _ _ | downcast _ | index _ | unsupported =>
           cases hStep
-  | placeMention _ | unsupported => cases hStep
+  | placeMention _ | intrinsicAssume _ | intrinsicCopyNonoverlapping _ _ _ _
+  | unsupported => cases hStep
 
 end Anneal.MirSymExec.V2
 

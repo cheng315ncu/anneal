@@ -316,6 +316,22 @@ pub enum Statement {
     /// read and discards the value. [`super::Body::try_new`] checks the place
     /// as a read operand.
     PlaceMentionPlace { place: Place },
+    /// `StatementKind::Intrinsic(NonDivergingIntrinsic::Assume(cond))`
+    /// (`Trusted.MirAst.StatementKind.intrinsicAssume`). Evaluates
+    /// `cond: bool`; if `true`, execution continues with no state change other
+    /// than any move of `cond`; if `false` (or uninitialized), execution
+    /// faults with `.undefined`.
+    IntrinsicAssume { cond: Operand },
+    /// `StatementKind::Intrinsic(NonDivergingIntrinsic::CopyNonOverlapping)`
+    /// (`Trusted.MirAst.StatementKind.intrinsicCopyNonoverlapping`). Copies
+    /// `count * size_of::<elem>()` untyped bytes from `src: *const elem` to
+    /// `dst: *mut elem`, reusing `execPtrCopyNonoverlapping`.
+    IntrinsicCopyNonoverlapping {
+        elem: Ty,
+        src: Operand,
+        dst: Operand,
+        count: Operand,
+    },
     Nop,
 }
 
@@ -325,6 +341,13 @@ impl Statement {
             Self::Assign { value, .. } => 1 + value.ast_nodes(),
             Self::AssignPlace { place, value } => 1 + place.ast_nodes() + value.ast_nodes(),
             Self::PlaceMentionPlace { place } => 1 + place.ast_nodes(),
+            Self::IntrinsicAssume { cond } => 1 + cond.ast_nodes(),
+            Self::IntrinsicCopyNonoverlapping {
+                elem,
+                src,
+                dst,
+                count,
+            } => 1 + elem.ast_nodes() + src.ast_nodes() + dst.ast_nodes() + count.ast_nodes(),
             Self::StorageLive { .. }
             | Self::StorageDead { .. }
             | Self::PlaceMention { .. }

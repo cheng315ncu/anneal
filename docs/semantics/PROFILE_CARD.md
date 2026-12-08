@@ -11,7 +11,7 @@ those terms. -->
        python3 -I -B ci/generate_semantics_profile_card.py --write
      Schema: anneal-semantics-profile-card/1
      Canonical-Content-SHA256:
-       f45d01438960c1c80624605fb8169ccb84427d377c8440026329bd0ad9f544d9 -->
+       5cbc2268fe529c2bafa9b80469671652ffd657910b21da83468896bf14bf23e7 -->
 
 # Anneal Semantics Profile Card
 
@@ -40,7 +40,7 @@ specific verification run.
 | Field | Value |
 | :--- | :--- |
 | Schema | `anneal-semantics-profile-card/1` |
-| Canonical Content Hash (`SHA-256`) | `f45d01438960c1c80624605fb8169ccb84427d377c8440026329bd0ad9f544d9` |
+| Canonical Content Hash (`SHA-256`) | `5cbc2268fe529c2bafa9b80469671652ffd657910b21da83468896bf14bf23e7` |
 | Lean Toolchain (`trusted/lean/lean-toolchain`) | `leanprover/lean4:v4.35.0` |
 | Sysroot Foundation Manifest (`SHA-256`) | `8b5ba347abb4df0b4c0113ced81ba23099de6a420051b9aa2d8d693134fbceb9` |
 | Profile v1 Identifier | `mir-profile-v1` (`mirProfileVersion = 1`, locked Pass 2 correspondence) |
@@ -94,7 +94,7 @@ and `trusted/lean/Trusted/MirModel.lean`:
 | `BinOp` | 26 | `add`, `addUnchecked`, `addWithOverflow`, `sub`, `subUnchecked`, `subWithOverflow`, `mul`, `mulUnchecked`, `mulWithOverflow`, `div`, `rem`, `bitXor`, `bitAnd`, `bitOr`, `shl`, `shlUnchecked`, `shr`, `shrUnchecked`, `eq`, `lt`, `le`, `ne`, `ge`, `gt`, `cmp`, `offset` |
 | `CastKind` | 7 | `intToInt`, `ptrToPtr`, `intToPtr`, `unsize`, `boxAsRef`, `transmute`, `unsupported` |
 | `Rvalue` | 20 | `use`, `binaryOp`, `unaryOp`, `cast`, `discriminant`, `useRetag`, `ref`, `addressOf`, `fakeAddressOf`, `aggregateTuple`, `aggregateArray`, `repeat_`, `aggregateRangeTo`, `aggregateRangeFrom`, `aggregateRange`, `aggregateOption`, `aggregateStruct`, `aggregateAdtEnum`, `aggregateOrdering`, `unsupported` |
-| `StatementKind` | 6 | `assign`, `storageLive`, `storageDead`, `nop`, `placeMention`, `unsupported` |
+| `StatementKind` | 8 | `assign`, `storageLive`, `storageDead`, `nop`, `placeMention`, `intrinsicAssume`, `intrinsicCopyNonoverlapping`, `unsupported` |
 | `AssertKind` | 8 | `overflow`, `overflowNeg`, `divByZero`, `remByZero`, `boundsCheck`, `misalignedPtrDeref`, `nullPtrDeref`, `unsupported` |
 | `TerminatorKind` | 13 | `goto`, `switchInt`, `return_`, `unreachable`, `unwindResume`, `assert`, `call`, `coreCall`, `sysrootCall`, `callNe`, `callVia`, `drop`, `unsupported` |
 | `CoreCallOp` | 87 | `sliceLen`, `sliceGetUncheckedRangeTo`, `sliceGetUncheckedRangeFrom`, `sliceGetUncheckedRange`, `sliceGetUncheckedIndex`, `sliceIndexRange`, `sliceIndexRangeFrom`, `sliceIsEmpty`, `sliceSplitAt`, `numIsMultipleOf`, `numNextMultipleOf`, `numDivCeil`, `numCheckedAdd`, `numCheckedMul`, `numCheckedSub`, `numCheckedShl`, `numSaturatingAdd`, `numWrappingShl`, `numWrappingShr`, `numRotateLeft`, `numRotateRight`, `numLeadingZeros`, `numCountOnes`, `numTrailingZeros`, `numNextPowerOfTwo`, `numIsPowerOfTwo`, `numOverflowingAdd`, `numOverflowingSub`, `numOverflowingMul`, `nonZeroGet`, `nonZeroNew`, `nonZeroNewUnchecked`, `cmpMin`, `cmpMax`, `memReplace`, `memSizeOf`, `memZeroed`, `memSizeOfVal`, `strAsBytes`, `ptrCast`, `optionIsSome`, `optionIsNone`, `optionTake`, `optionUnwrap`, `tryBranchResult`, `tryBranchOption`, `fromResidualResult`, `fromResidualOption`, `defaultVal`, `refIntPartialEq`, `refIntOrdCmp`, `unitPartialEq`, `ptrAdd`, `ptrIsNull`, `ptrIsAligned`, `ptrReadUnaligned`, `ptrWriteUnaligned`, `ptrCopyNonoverlapping`, `ptrCopyFromNonoverlapping`, `nonNullNewUnchecked`, `usizeUncheckedSub`, `intToLeBytes`, `intFromLeBytes`, `intToBeBytes`, `intFromBeBytes`, `intToNeBytes`, `intFromNeBytes`, `arrayEq`, `panicAbort`, `vecNew`, `vecWithCapacity`, `vecLen`, `vecPush`, `vecResize`, `vecExtendFromSlice`, `vecIndex`, `vecIndexMut`, `vecDeref`, `vecDerefMut`, `vecReserve`, `boxFromVec`, `boxDeref`, `boxDerefMut`, `boxClone`, `boxNew`, `partialEqNe`, `scalarClone` |

@@ -904,7 +904,41 @@ impl<'a, 'tcx> BodyWalker<'a, 'tcx> {
                 self.place(p, sp, Role::Read);
             }
             SK::SetDiscriminant { .. } => self.blk("stmt_set_discriminant"),
-            SK::Intrinsic(_) => self.fail(UnsafeCls::RawPtrDeref, "stmt_intrinsic", sp),
+            SK::Intrinsic(intr) => {
+                self.uop(UnsafeCls::RawPtrDeref, "stmt_intrinsic", sp);
+                match &**intr {
+                    mir::NonDivergingIntrinsic::Assume(cond) => {
+                        self.operand(cond, sp);
+                        if !cond.ty(&self.body.local_decls, self.tcx).is_bool() {
+                            self.blk("stmt_intrinsic");
+                        }
+                    }
+                    mir::NonDivergingIntrinsic::CopyNonOverlapping(cno) => {
+                        self.operand(&cno.src, sp);
+                        self.operand(&cno.dst, sp);
+                        self.operand(&cno.count, sp);
+                        let src_ty = cno.src.ty(&self.body.local_decls, self.tcx);
+                        let dst_ty = cno.dst.ty(&self.body.local_decls, self.tcx);
+                        let count_ty = cno.count.ty(&self.body.local_decls, self.tcx);
+                        let ok = match (*src_ty.kind(), *dst_ty.kind()) {
+                            (
+                                ty::RawPtr(s_pt, Mutability::Not),
+                                ty::RawPtr(d_pt, Mutability::Mut),
+                            ) => {
+                                matches!(count_ty.kind(), ty::Uint(ty::UintTy::Usize))
+                                    && self.sized(s_pt)
+                                    && self.sized(d_pt)
+                                    && has_v2_layout(self.tcx, self.tenv, s_pt)
+                                    && has_v2_layout(self.tcx, self.tenv, d_pt)
+                            }
+                            _ => false,
+                        };
+                        if !ok {
+                            self.blk("stmt_intrinsic");
+                        }
+                    }
+                }
+            }
             SK::FakeRead(_)
             | SK::AscribeUserType(..)
             | SK::Coverage(_)

@@ -678,17 +678,22 @@ pub unsafe fn bad_asm() { unsafe { core::arch::asm!("") } } #[unsafe(naked)] pub
         pub fn slice_cast_ok(p: *const [u8]) -> *const [u16] { p as *const [u16] }\n\
         pub fn slice_cast_thin_ok(p: *const [u16]) -> *const u8 { p as *const u8 }\n\
         pub fn slice_cast_mut_bad(p: *const [u8]) -> *mut [u16] { p as *mut [u16] }\n\
-        pub unsafe fn asm_u(b: bool) { unsafe { core::intrinsics::assume(b) } }\n";
+        pub unsafe fn asm_u(b: bool) { unsafe { core::intrinsics::assume(b) } }\n\
+        pub unsafe fn cno_u(src: *const u32, dst: *mut u32, n: usize) {\n\
+            unsafe { core::intrinsics::copy_nonoverlapping(src, dst, n) }\n\
+        }\n";
     let ir = x.lib(intr, &[]);
     let f = |n: &str| ir.functions.iter().find(|f| f.def_path.ends_with(n)).unwrap();
     assert!(f("off").unsafe_ops.iter().any(|o| o.construct_id == "binop_offset"));
     assert!(f("off_u").unsafe_ops.iter().any(|o| o.construct_id == "binop_offset"));
-    for n in ["off", "off_u", "shl_u", "shr_u", "slice_cast_ok", "slice_cast_thin_ok"] {
+    assert!(f("asm_u").unsafe_ops.iter().any(|o| o.construct_id == "stmt_intrinsic"));
+    assert!(f("cno_u").unsafe_ops.iter().any(|o| o.construct_id == "stmt_intrinsic"));
+    for n in
+        ["off", "off_u", "shl_u", "shr_u", "slice_cast_ok", "slice_cast_thin_ok", "asm_u", "cno_u"]
+    {
         assert!(f(n).direct_blockers.is_empty(), "{n}: {:?}", f(n).direct_blockers);
     }
-    for (n, b) in
-        [("slice_cast_mut_bad", "cast_transmute_and_box_as_raw_ptr"), ("asm_u", "stmt_intrinsic")]
-    {
+    for (n, b) in [("slice_cast_mut_bad", "cast_transmute_and_box_as_raw_ptr")] {
         assert!(has(&f(n).direct_blockers, b), "{n}: {:?}", f(n).direct_blockers);
     }
 }

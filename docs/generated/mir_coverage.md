@@ -55,7 +55,7 @@ and governed by
 | Binary Operators | [`BinOp`](../../trusted/lean/Trusted/MirAst/Rvalues.lean) | [`BinOp`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 26 | 26 | 26 | 0 | 0 |
 | Unary Operators | [`UnOp`](../../trusted/lean/Trusted/MirAst/Rvalues.lean) | [`UnOp`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 3 | 3 | 3 | 0 | 0 |
 | Cast Kinds | [`CastKind`](../../trusted/lean/Trusted/MirAst/Rvalues.lean) | [`CastKind`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 7 | 7 | 6 | 1 | 1 |
-| Statements | [`StatementKind`](../../trusted/lean/Trusted/MirAst/Statements.lean) | [`Statement`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 6 | 7 | 5 | 1 | 2 |
+| Statements | [`StatementKind`](../../trusted/lean/Trusted/MirAst/Statements.lean) | [`Statement`](../../trusted/rustc-capture/src/ir/rvalues.rs) | 8 | 9 | 7 | 1 | 2 |
 | Terminators | [`TerminatorKind`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`Terminator`](../../trusted/rustc-capture/src/ir/terminators.rs) | 13 | 12 | 12 | 1 | 0 |
 | Assert Kinds | [`AssertKind`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`AssertKind`](../../trusted/rustc-capture/src/ir/terminators.rs) | 8 | 7 | 7 | 1 | 0 |
 | Unwind Actions | [`UnwindAction`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`UnwindAction`](../../trusted/rustc-capture/src/ir/terminators.rs) | 4 | 3 | 3 | 1 | 0 |
@@ -63,7 +63,7 @@ and governed by
 | Core Call Operations | [`CoreCallOp`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`CoreCallOp`](../../trusted/rustc-capture/src/ir/terminators.rs) | 87 | 87 | 87 | 0 | 0 |
 | Sysroot Numeric Call Kinds | [`SysrootNumKind`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`SysrootNumKind`](../../trusted/rustc-capture/src/ir/terminators.rs) | 6 | 6 | 6 | 0 | 0 |
 | Call Dispatch Modes | [`CallVia`](../../trusted/lean/Trusted/MirAst/Terminators.lean) | [`CallVia`](../../trusted/rustc-capture/src/ir/terminators.rs) | 3 | 3 | 3 | 0 | 0 |
-| **Total** | | | **238** | **236** | **230** | **8** | **6** |
+| **Total** | | | **240** | **238** | **232** | **8** | **6** |
 
 ## Types and Layouts
 
@@ -307,9 +307,9 @@ and governed by
 
 ### Statements
 
-- Lean (6):
+- Lean (8):
   [`StatementKind`](../../trusted/lean/Trusted/MirAst/Statements.lean)
-- Rust capture IR (7):
+- Rust capture IR (9):
   [`Statement`](../../trusted/rustc-capture/src/ir/rvalues.rs)
 
 | Lean Constructor | Rust IR Variant | Status |
@@ -319,6 +319,8 @@ and governed by
 | `storageDead` | `StorageDead` | Captured & Modeled |
 | `nop` | `Nop` | Captured & Modeled |
 | `placeMention` | `PlaceMention` | Captured & Modeled |
+| `intrinsicAssume` | `IntrinsicAssume` | Captured & Modeled |
+| `intrinsicCopyNonoverlapping` | `IntrinsicCopyNonoverlapping` | Captured & Modeled |
 | `unsupported` | — | Fail-Closed Sentinel |
 | — | `AssignPlace` | Capture-Only / Lowered |
 | — | `PlaceMentionPlace` | Capture-Only / Lowered |

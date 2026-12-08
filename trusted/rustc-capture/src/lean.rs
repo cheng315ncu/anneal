@@ -650,6 +650,22 @@ fn statement_at(tys: &TyDefs, stmt: &Statement, indent: usize) -> String {
         Statement::PlaceMentionPlace { place } => {
             format!("(Trusted.MirAst.StatementKind.placeMention {})", place_at(tys, place, indent))
         }
+        Statement::IntrinsicAssume { cond } => format!(
+            "(Trusted.MirAst.StatementKind.intrinsicAssume {})",
+            operand_at(tys, cond, indent)
+        ),
+        Statement::IntrinsicCopyNonoverlapping {
+            elem,
+            src,
+            dst,
+            count,
+        } => format!(
+            "(Trusted.MirAst.StatementKind.intrinsicCopyNonoverlapping {} {} {} {})",
+            ty_at(tys, elem, indent),
+            operand_at(tys, src, indent),
+            operand_at(tys, dst, indent),
+            operand_at(tys, count, indent),
+        ),
     }
 }
 

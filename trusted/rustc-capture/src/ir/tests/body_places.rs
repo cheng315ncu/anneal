@@ -1139,6 +1139,165 @@ fn projected_place_mention_is_checked_as_a_read() {
 }
 
 #[test]
+fn intrinsic_statements_validate_operands_and_types() {
+    let u32_ty = Ty::Int(IntTy {
+        width: IntWidth::I32,
+        signed: false,
+    });
+    let u8_ty = Ty::Int(IntTy {
+        width: IntWidth::I8,
+        signed: false,
+    });
+    let usize_ty = Ty::Int(IntTy {
+        width: IntWidth::Isize,
+        signed: false,
+    });
+    let const_u32 = Ty::RawPtr {
+        mutability: Mutability::Shared,
+        pointee: Box::new(u32_ty.clone()),
+    };
+    let mut_u32 = Ty::RawPtr {
+        mutability: Mutability::Mut,
+        pointee: Box::new(u32_ty.clone()),
+    };
+    let const_u8 = Ty::RawPtr {
+        mutability: Mutability::Shared,
+        pointee: Box::new(u8_ty.clone()),
+    };
+
+    // Valid `IntrinsicAssume` on bool clears validation and marks Profile v2.
+    let assume_ok = Body::try_new(
+        1,
+        true,
+        vec![Ty::Unit, Ty::Bool],
+        vec![Block {
+            statements: vec![Statement::IntrinsicAssume {
+                cond: Operand::Copy { local: 1 },
+            }],
+            terminator: Terminator::Ret,
+        }],
+        "rust-path-v1::assume_ok".into(),
+    )
+    .unwrap();
+    assert!(assume_ok.uses_profile_v2());
+    let assume_json = serde_json::to_value(&assume_ok).unwrap();
+    assert_eq!(assume_json["blocks"][0]["statements"][0]["kind"], "intrinsic_assume");
+
+    // Non-bool condition is rejected.
+    let assume_bad = Body::try_new(
+        1,
+        true,
+        vec![Ty::Unit, u32_ty.clone()],
+        vec![Block {
+            statements: vec![Statement::IntrinsicAssume {
+                cond: Operand::Copy { local: 1 },
+            }],
+            terminator: Terminator::Ret,
+        }],
+        "rust-path-v1::assume_bad".into(),
+    )
+    .unwrap_err();
+    assert!(assume_bad.contains("IntrinsicAssume condition must be bool"), "{assume_bad}");
+
+    // Valid `IntrinsicCopyNonoverlapping` clears validation (Profile v2).
+    let cno_ok = Body::try_new(
+        3,
+        true,
+        vec![Ty::Unit, const_u32.clone(), mut_u32.clone(), usize_ty.clone()],
+        vec![Block {
+            statements: vec![Statement::IntrinsicCopyNonoverlapping {
+                elem: u32_ty.clone(),
+                src: Operand::Copy { local: 1 },
+                dst: Operand::Copy { local: 2 },
+                count: Operand::Copy { local: 3 },
+            }],
+            terminator: Terminator::Ret,
+        }],
+        "rust-path-v1::cno_ok".into(),
+    )
+    .unwrap();
+    assert!(cno_ok.uses_profile_v2());
+    let cno_json = serde_json::to_value(&cno_ok).unwrap();
+    assert_eq!(
+        cno_json["blocks"][0]["statements"][0]["kind"],
+        "intrinsic_copy_nonoverlapping"
+    );
+
+    // Mismatched elem/pointee, swapped mutability, non-usize count, and
+    // unsized elem fail closed.
+    for (label, local_tys, elem) in [
+        (
+            "mismatched-elem",
+            vec![Ty::Unit, const_u32.clone(), mut_u32.clone(), usize_ty.clone()],
+            u8_ty.clone(),
+        ),
+        (
+            "mismatched-src-pointee",
+            vec![Ty::Unit, const_u8.clone(), mut_u32.clone(), usize_ty.clone()],
+            u32_ty.clone(),
+        ),
+        (
+            "mut-src",
+            vec![Ty::Unit, mut_u32.clone(), mut_u32.clone(), usize_ty.clone()],
+            u32_ty.clone(),
+        ),
+        (
+            "shared-dst",
+            vec![Ty::Unit, const_u32.clone(), const_u32.clone(), usize_ty.clone()],
+            u32_ty.clone(),
+        ),
+        (
+            "u32-count",
+            vec![Ty::Unit, const_u32.clone(), mut_u32.clone(), u32_ty.clone()],
+            u32_ty.clone(),
+        ),
+        (
+            "unsized-slice-elem",
+            vec![
+                Ty::Unit,
+                Ty::RawPtr {
+                    mutability: Mutability::Shared,
+                    pointee: Box::new(Ty::Slice {
+                        elem: Box::new(u8_ty.clone()),
+                    }),
+                },
+                Ty::RawPtr {
+                    mutability: Mutability::Mut,
+                    pointee: Box::new(Ty::Slice {
+                        elem: Box::new(u8_ty.clone()),
+                    }),
+                },
+                usize_ty.clone(),
+            ],
+            Ty::Slice {
+                elem: Box::new(u8_ty),
+            },
+        ),
+    ] {
+        let err = Body::try_new(
+            3,
+            true,
+            local_tys,
+            vec![Block {
+                statements: vec![Statement::IntrinsicCopyNonoverlapping {
+                    elem,
+                    src: Operand::Copy { local: 1 },
+                    dst: Operand::Copy { local: 2 },
+                    count: Operand::Copy { local: 3 },
+                }],
+                terminator: Terminator::Ret,
+            }],
+            format!("rust-path-v1::cno_{label}"),
+        )
+        .unwrap_err();
+        assert!(
+            err.contains("invalid IntrinsicCopyNonoverlapping operand types"),
+            "{label}: {err}"
+        );
+    }
+}
+
+#[test]
 fn body_collect_enum_ids_visits_locals_and_constant_operands() {
     let isize_discr = IntTy {
         width: IntWidth::Isize,

@@ -47,6 +47,13 @@ fn use_retag_is_admitted_only_for_retag_noop_types() {
 }
 
 #[test]
+fn unsupported_statement_default_deny_fails_closed() {
+    let err = reject_unsupported_statement(&mir::StatementKind::ConstEvalCounter)
+        .expect_err("ConstEvalCounter must fail closed");
+    assert!(err.contains("unsupported statement"), "{err}");
+}
+
+#[test]
 fn enum_ty_constructor_enforces_discriminant_and_tag_invariants() {
     let isize_discr = IntTy {
         width: IntWidth::Isize,
