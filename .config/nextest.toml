@@ -99,6 +99,15 @@ filter = 'binary(ndjson_comparator_e2e) | test(/enforces_ancestor_and_cargo_home
 threads-required = 2
 slow-timeout = { period = "90s", terminate-after = 4 }
 
+# `inspect_profile_v2_e2e::real_profile_v2_zerocopy_receipt_and_artifacts_pass_strict_inspect_e2e`
+# verifies full Profile v2 semantics on real `zerocopy` sources before running
+# strict `inspect` checks (its in-process `VERIFY_TIMEOUT` is 600s) and has
+# timed out at the default 120s on contended CI runners.
+[[profile.default.overrides]]
+filter = 'test(/real_profile_v2_zerocopy_receipt_and_artifacts_pass_strict_inspect_e2e/)'
+threads-required = 2
+slow-timeout = { period = "90s", terminate-after = 4 }
+
 # `batch_verify` exercises multi-unit `--batch` verification including a
 # 20-unit `(e)`-analog canary at `--batch-jobs 4`.
 [[profile.default.overrides]]

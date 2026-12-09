@@ -3875,19 +3875,23 @@ class AuditShardTests(unittest.TestCase):
         nextest_cfg = tomllib.loads(
             (REPO_ROOT / ".config" / "nextest.toml").read_text(encoding="utf-8")
         )
-        matching = [
-            ov
-            for ov in nextest_cfg["profile"]["default"]["overrides"]
-            if "populated_prebuilt_supports_readonly_no_cache_and_precedes_disk"
-            in ov.get("filter", "")
-        ]
-        self.assertEqual(len(matching), 1)
-        ov = matching[0]
-        self.assertEqual(ov.get("threads-required"), 2)
-        self.assertEqual(
-            ov.get("slow-timeout"),
-            {"period": "90s", "terminate-after": 4},
-        )
+        for test_name in (
+            "populated_prebuilt_supports_readonly_no_cache_and_precedes_disk",
+            "real_profile_v2_zerocopy_receipt_and_artifacts_pass_strict_inspect_e2e",
+        ):
+            with self.subTest(test_name=test_name):
+                matching = [
+                    ov
+                    for ov in nextest_cfg["profile"]["default"]["overrides"]
+                    if test_name in ov.get("filter", "")
+                ]
+                self.assertEqual(len(matching), 1)
+                ov = matching[0]
+                self.assertEqual(ov.get("threads-required"), 2)
+                self.assertEqual(
+                    ov.get("slow-timeout"),
+                    {"period": "90s", "terminate-after": 4},
+                )
 
 
 if __name__ == "__main__":
