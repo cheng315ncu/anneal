@@ -1,0 +1,78 @@
+{
+  "schema": "anneal-specimen/1",
+  "id": "tour-08-live-rust-spec",
+  "group": "Tour · Stop 8",
+  "title": "Edit a Live Rust #[anneal::spec] & Verify Real MIR",
+  "engine": "lean4",
+  "tier": 2,
+  "evidence_tier": "live_rust_spec",
+  "evidence_note": "Lowers #[anneal::spec(...)] live and checks Proof.verify against captured MIR semantics in Lean 4.",
+  "deep_link": "tour/live-rust-spec/",
+  "cli_hint": "cargo anneal verify --manifest-path Cargo.toml --select from_elem_count",
+  "spec_pipeline": {
+    "source_label": "lib.rs",
+    "format": "v1",
+    "panic": "abort",
+    "scope": "unit",
+    "safety_docs": "error",
+    "claim_kind": "unit_envelope",
+    "capture_fixture_id": "from_elem_count_capture",
+    "captured_lean_fixture_id": "from_elem_count_captured_lean",
+    "overlays": ["foundation_ir", "trusted"]
+  },
+  "tabs": {
+    "default": "rust",
+    "rust": {
+      "label": "Rust",
+      "source_ref": "zerocopy::PointerMetadata::from_elem_count",
+      "badge": "Live #[anneal::spec] · Pinned body",
+      "editable_mode": "spec_only",
+      "code": "#[anneal::spec(ensures(|ret| ret == elems))]\npub fn from_elem_count(elems: usize) -> usize {\n    elems\n}",
+      "locked_header": "",
+      "editable_spec": "#[anneal::spec(ensures(|ret| ret == elems))]",
+      "locked_fn_body": "pub fn from_elem_count(elems: usize) -> usize {\n    elems\n}",
+      "spec_presets": [
+        {
+          "id": "valid",
+          "label": "Valid: ret == elems",
+          "editable_spec": "#[anneal::spec(ensures(|ret| ret == elems))]"
+        },
+        {
+          "id": "lint_error",
+          "label": "Lint Error: elems + 1",
+          "editable_spec": "#[anneal::spec(ensures(|ret| ret == elems + 1))]"
+        },
+        {
+          "id": "false_spec",
+          "label": "False Spec: math(ret) == math(elems) + 1",
+          "editable_spec": "#[anneal::spec(ensures(|ret| math(ret) == math(elems) + 1))]"
+        }
+      ]
+    },
+    "spec": {
+      "label": "Spec.lean (Live)",
+      "badge": "Generated Live · TCB"
+    },
+    "mir": {
+      "label": "Captured.lean (MIR)",
+      "fixture_id": "from_elem_count_captured_lean"
+    }
+  },
+  "lean": {
+    "filename": "Proof.lean",
+    "target_theorem": "Proof.verify",
+    "locked_preamble": "prelude\nimport Init.NotationExtra\nimport Init.Data.List.Basic\nimport Trusted.MirSemantics\nimport Trusted.Framework.Bridge\nimport Expected\n\nnamespace Proof\n\nopen Trusted.MirAst Trusted.MirSemantics Trusted.Framework\n\nprivate theorem ne_empty_str {s : String} (h : (s == \"\") = false) : s ≠ \"\" := by\n  intro hEq\n  subst hEq\n  exact Bool.noConfusion h\n\nprivate noncomputable def s0 (v : Val) : State :=\n  { frames := [{ defId := 0, blockIdx := 0, stmtIdx := 0,\n                 locals := [.immediate none, .immediate (some v)] }],\n    callerMem := ⟨[]⟩,\n    mem := entryMemory }\n\nprivate noncomputable def s1 (v : Val) : State :=\n  { frames := [{ defId := 0, blockIdx := 0, stmtIdx := 1,\n                 locals := [.immediate (some v), .immediate (some v)] }],\n    callerMem := ⟨[]⟩,\n    mem := entryMemory }\n\nprivate theorem init_eq (v : Val) (hv : checkVal v (.int .isize false) = true) :\n    initState (entryProgForBody Captured.program 0) { args := [v], callerMem := ⟨[]⟩ } =\n      Except.ok (s0 v) := by\n  change (if !(checkVal v (.int .isize false) && true) then\n      Except.error FaultKind.unsupported else Except.ok (s0 v)) = Except.ok (s0 v)\n  rw [hv]\n  rfl\n\nprivate theorem step0_eq (v : Val) (hv : checkVal v (.int .isize false) = true) (c : Choice) :\n    evalStep (entryProgForBody Captured.program 0) c (s0 v) = StepResult.step (s1 v) := by\n  change attachCallers []\n      (match (if !checkVal v (.int .isize false) then Except.error FaultKind.unsupported\n              else Except.ok ([.immediate (some v), .immediate (some v)], entryMemory)) with\n       | Except.error k => StepResult.fault k\n       | Except.ok (ls, m) => StepResult.step {\n           frames := [{ defId := 0, blockIdx := 0, stmtIdx := 1, locals := ls }],\n           callerMem := ⟨[]⟩, mem := m }) = StepResult.step (s1 v)\n  rw [hv]\n  rfl\n\nprivate theorem step1_eq (v : Val) (c : Choice) :\n    evalStep (entryProgForBody Captured.program 0) c (s1 v) =\n      StepResult.done (TerminalOut.returned ⟨v, ⟨[]⟩⟩) :=\n  rfl\n\nprivate theorem reaches_cases (v : Val) (hv : checkVal v (.int .isize false) = true) (s : State)\n    (h : Reaches (entryProgForBody Captured.program 0) (s0 v) s) :\n    s = s0 v ∨ s = s1 v := by\n  induction h with\n  | refl => exact Or.inl rfl\n  | tail _ hStep ih =>\n    let ⟨c, _, hEval⟩ := hStep\n    cases ih with\n    | inl h0 =>\n      subst h0\n      rw [step0_eq v hv] at hEval\n      injection hEval with hEq\n      exact Or.inr hEq.symm\n    | inr h1 =>\n      subst h1\n      rw [step1_eq] at hEval\n      cases hEval\n\nprivate theorem well_formed_v (v : Val) (hv : checkVal v (.int .isize false) = true) :\n    WellFormed (entryProgForBody Captured.program 0) { args := [v], callerMem := ⟨[]⟩ } := by\n  refine ⟨⟨s0 v, init_eq v hv, fun _ _ => ⟨0, rfl⟩⟩, ?_⟩\n  intro k hFault\n  unfold ReachesResult at hFault\n  rw [init_eq v hv] at hFault\n  let ⟨s, hReach, c, _, hEval⟩ := hFault\n  cases reaches_cases v hv s hReach with\n  | inl h0 => subst h0; rw [step0_eq v hv] at hEval; cases hEval\n  | inr h1 => subst h1; rw [step1_eq] at hEval; cases hEval\n\nprivate theorem behavior_eq_v (v : Val) (hv : checkVal v (.int .isize false) = true)\n    (out : TerminalOut)\n    (hBeh : Behavior (entryProgForBody Captured.program 0) { args := [v], callerMem := ⟨[]⟩ } out) :\n    out = TerminalOut.returned ⟨v, ⟨[]⟩⟩ := by\n  unfold Behavior ReachesResult at hBeh\n  rw [init_eq v hv] at hBeh\n  let ⟨s, hReach, c, _, hEval⟩ := hBeh\n  cases reaches_cases v hv s hReach with\n  | inl h0 => subst h0; rw [step0_eq v hv] at hEval; cases hEval\n  | inr h1 => subst h1; rw [step1_eq] at hEval; injection hEval with hEq; exact hEq.symm\n\nprivate theorem not_diverges_v (v : Val) (hv : checkVal v (.int .isize false) = true) :\n    ¬ Diverges (entryProgForBody Captured.program 0) { args := [v], callerMem := ⟨[]⟩ } := by\n  intro ⟨sStart, hInit, trace, h0, hStep⟩\n  rw [init_eq v hv] at hInit\n  injection hInit with hStart\n  subst hStart\n  have h1 : trace 1 = s1 v := by\n    let ⟨c, _, hEval⟩ := hStep 0\n    rw [h0, step0_eq v hv] at hEval\n    injection hEval with hEq\n    exact hEq.symm\n  let ⟨c, _, hEval⟩ := hStep 1\n  rw [h1, step1_eq] at hEval\n  cases hEval\n\nprivate theorem args_singleton {args : List Val}\n    (h : ValidEntryArgs Captured.body_0 args) :\n    ∃ v : Val, args = [v] ∧ checkVal v (.int .isize false) = true := by\n  cases args with\n  | nil => exact Bool.noConfusion h\n  | cons v rest =>\n    cases rest with\n    | nil =>\n      change (checkVal v (.int .isize false) && true) = true at h\n      cases hV : checkVal v (.int .isize false) with\n      | false => rw [hV] at h; exact Bool.noConfusion h\n      | true => exact ⟨v, rfl, hV⟩\n    | cons _ _ =>\n      unfold ValidEntryArgs Captured.body_0 at h\n      dsimp only [List.drop, List.take, checkArgsMatch] at h\n      cases hV : checkVal v (.int .isize false) with\n      | false => rw [hV] at h; exact Bool.noConfusion h\n      | true => rw [hV] at h; exact Bool.noConfusion h\n\nprivate theorem zero_checkVal :\n    checkVal (.scalar ⟨.isize, false, BitVec.ofNat 128 0⟩) (.int .isize false) = true := by\n  have h0 : ∀ n : Nat, (BitVec.ofNat n 0).toNat = 0 := fun n => by\n    change 0 % Nat.pow 2 n = 0; exact Nat.zero_mod _\n  have hWf : ScalarVal.wf ⟨.isize, false, BitVec.ofNat 128 0⟩ = true := by\n    unfold ScalarVal.wf truncateBits bvZeroExtend bvExtractLsb bvExtractLsb'\n    change Nat.beq (BitVec.ofNat 128 (BitVec.ofNat 64 (Nat.shiftRight (BitVec.ofNat 128 0).toNat 0)).toNat).toNat\n      (BitVec.ofNat 128 0).toNat = true\n    rw [h0 128, show Nat.shiftRight 0 0 = 0 from rfl, h0 64, h0 128]\n    rfl\n  change (match if ScalarVal.wf ⟨.isize, false, BitVec.ofNat 128 0⟩ = true then\n      some (MirTy.int .isize false) else none with\n    | some vTy => MirTy.beq vTy (.int .isize false)\n    | none => false) = true\n  rw [hWf]\n  rfl\n\nprivate theorem non_vacuous_entry :\n    NonVacuousEntry MirProfileV1 Captured.body_0\n      (Spec.fn0_contract.effectiveBehaviorPre (MirProfileV1.bodyIsUnsafe Captured.body_0)) := by\n  refine Or.inl ⟨{ args := [.scalar ⟨.isize, false, BitVec.ofNat 128 0⟩], callerMem := ⟨[]⟩ },\n    ⟨?_, rfl⟩, ⟨fun h => Bool.noConfusion h, True.intro⟩⟩\n  change (checkVal (.scalar ⟨.isize, false, BitVec.ofNat 128 0⟩) (.int .isize false) && true) = true\n  rw [zero_checkVal]\n  rfl\n\nprivate theorem static_prog_admitted :\n    MirProfileV1.programAdmitted Captured.program = true := rfl\n\nprivate theorem static_body_admitted :\n    MirProfileV1.bodyAdmitted Captured.program Captured.body_0 = true := rfl\n\nprivate theorem static_unique_ids :\n    MirProfileV1.uniqueIdentities Captured.program = true := rfl\n\nprivate theorem static_body_id :\n    Captured.body_0.identity = Spec.fn0_id := rfl\n\nprivate theorem static_body_sig :\n    MirProfileV1.bodyMatchesSig Captured.body_0 Spec.fn0_sig = true := rfl",
+    "editable_starter": "/-- Discharge the live Rust postcondition `Spec.fn0_post` for `from_elem_count`. -/\ntheorem postcondition_holds (v : Val) (_hv : checkVal v (.int .isize false) = true) :\n    Spec.fn0_post { args := [v], callerMem := ⟨[]⟩ } v ⟨[]⟩ := by\n  unfold Spec.fn0_post Spec.specArg\n  rfl",
+    "solution": "/-- Discharge the live Rust postcondition `Spec.fn0_post` for `from_elem_count`. -/\ntheorem postcondition_holds (v : Val) (_hv : checkVal v (.int .isize false) = true) :\n    Spec.fn0_post { args := [v], callerMem := ⟨[]⟩ } v ⟨[]⟩ := by\n  unfold Spec.fn0_post Spec.specArg\n  rfl",
+    "sorry_cheat": "theorem postcondition_holds (v : Val) (_hv : checkVal v (.int .isize false) = true) :\n    Spec.fn0_post { args := [v], callerMem := ⟨[]⟩ } v ⟨[]⟩ := by\n  sorry",
+    "axiom_cheat": "axiom fake_post : ∀ v, Spec.fn0_post { args := [v], callerMem := ⟨[]⟩ } v ⟨[]⟩\ntheorem postcondition_holds (v : Val) (_hv : checkVal v (.int .isize false) = true) :\n    Spec.fn0_post { args := [v], callerMem := ⟨[]⟩ } v ⟨[]⟩ :=\n  fake_post v",
+    "locked_epilogue": "\nprivate theorem body_entry_satisfied :\n    BodySatisfiesEntry MirProfileV1 Captured.program 0 Spec.specs.gaps Captured.body_0\n      { identity := Spec.fn0_id, sig := Spec.fn0_sig, contract := Spec.fn0_contract } := by\n  refine ⟨rfl, static_body_id, static_body_sig, (fun _ h => by cases h), ?_, ?_,\n    Or.inl ⟨rfl, non_vacuous_entry⟩⟩\n  · intro q hDom _\n    cases q with\n    | mk args callerMem =>\n      let ⟨hArgs, hCm⟩ := hDom\n      dsimp at hArgs hCm; subst hCm\n      let ⟨v, hEq, hv⟩ := args_singleton hArgs\n      subst hEq\n      exact well_formed_v v hv\n  · intro q hDom _\n    cases q with\n    | mk args callerMem =>\n      let ⟨hArgs, hCm⟩ := hDom\n      dsimp at hArgs hCm; subst hCm\n      let ⟨v, hEq, hv⟩ := args_singleton hArgs\n      subst hEq\n      refine ⟨fun _ => not_diverges_v v hv, ?_, ?_, ?_⟩\n      · intro r m ⟨out, hBeh, hMap⟩\n        have hOut := behavior_eq_v v hv out hBeh\n        subst hOut\n        dsimp only [mapMirTerminalOut] at hMap\n        injection hMap with hR hM\n        subst hR hM\n        exact ⟨⟨hv, rfl⟩, postcondition_holds v hv⟩\n      · intro m ⟨out, hBeh, hMap⟩\n        have hOut := behavior_eq_v v hv out hBeh\n        subst hOut\n        dsimp only [mapMirTerminalOut] at hMap\n        cases hMap\n      · intro m ⟨out, hBeh, hMap⟩\n        have hOut := behavior_eq_v v hv out hBeh\n        subst hOut\n        dsimp only [mapMirTerminalOut] at hMap\n        cases hMap\n\ntheorem verify : Expected.claim := by\n  have hModel : mirEnvelopeModel Captured.program = MirProfileV1 := rfl\n  dsimp only [Expected.claim, UnitMirEnvelopeTheorem, MirEnvelopeHolds]\n  rw [hModel]\n  dsimp only [EnvelopeTheorem, mkEnvelope, AllSpecLaws, NoDupStrings,\n    Spec.specs, Spec.fn0_contract, List.map, List.append]\n  refine ⟨rfl, fun _ => List.Mem.head _,\n      ⟨⟨ne_empty_str rfl, static_prog_admitted, ?_, static_unique_ids,\n          fun _ => List.Mem.head _, ne_empty_str rfl, ?_,\n          fun _ hg => List.Mem.tail _ hg⟩,\n        ?_, ?_, ?_, (fun _ h => by cases h), (fun _ h => by cases h), ?_⟩,\n      True.intro, True.intro⟩\n  · intro defId b hGet\n    cases defId with\n    | zero => injection hGet with hEq; subst hEq; exact static_body_admitted\n    | succ _ => dsimp [Captured.program, Trusted.MirSemantics.getElem?] at hGet; cases hGet\n  · intro cs hMem\n    cases hMem with\n    | head => exact ⟨rfl, fun _ h => by cases h⟩\n    | tail _ h2 =>\n      cases h2 with\n      | head => exact ⟨rfl, fun _ h => by cases h⟩\n      | tail _ hNil => cases hNil\n  · intro e hMem\n    cases hMem with\n    | head => exact ⟨List.Mem.head _, fun _ => List.Mem.tail _ (List.Mem.head _)⟩\n    | tail _ hNil => cases hNil\n  · exact ⟨ne_empty_str rfl, (fun _ h => by cases h), True.intro⟩\n  · intro e hMem\n    cases hMem with\n    | head => exact ⟨0, Captured.body_0, rfl, body_entry_satisfied⟩\n    | tail _ hNil => cases hNil\n  · intro defId b hGet\n    cases defId with\n    | zero =>\n      injection hGet with hEq; subst hEq\n      change Captured.body_0.identity ∈ [Spec.fn0_id]\n      rw [static_body_id]\n      exact List.Mem.head _\n    | succ _ => dsimp [Captured.program, Trusted.MirSemantics.getElem?] at hGet; cases hGet\n\nend Proof\n\n#print axioms Proof.verify\n",
+    "allowed_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "expected_starter_verdict": "VERIFIED",
+    "expected_solution_verdict": "VERIFIED"
+  },
+  "static_preview": {
+    "verdict": "Edit #[anneal::spec(...)] above, then click Verify to check the proof against real MIR semantics.",
+    "summary": "Try `ret == elems + 1` (ambiguous arithmetic lint), `math(ret) == math(elems) + 1` (rejected by Lean 4), then restore `ret == elems` (VERIFIED)."
+  }
+}

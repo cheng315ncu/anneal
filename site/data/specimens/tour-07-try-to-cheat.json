@@ -1,0 +1,29 @@
+{
+  "schema": "anneal-specimen/1",
+  "id": "tour-07-try-to-cheat",
+  "group": "Tour · Stop 7",
+  "title": "Try to Cheat the Live Lean 4 Verifier",
+  "engine": "lean4",
+  "tier": 2,
+  "evidence_tier": "live_lean_kernel",
+  "evidence_note": "Elaborated and axiom-checked live by Lean 4 v4.35.0 WebAssembly; locked spec preamble and #print axioms epilogue are enforced inside the Worker.",
+  "deep_link": "tour/try-to-cheat-lean/",
+  "cli_hint": "cargo anneal verify --manifest-path Cargo.toml",
+  "lean": {
+    "filename": "TryCheat.lean",
+    "target_theorem": "add_zero_law",
+    "locked_preamble": "-- Specification (TCB — read-only, locked in Worker)\ndef AddZeroSpec : Prop :=\n  ∀ (n : Nat), n + 0 = n ∧ 0 + n = n",
+    "editable_starter": "-- Try clicking `+ Insert sorry` or `+ Insert custom axiom`,\n-- or try proving it dishonestly. Then fix it with `simp`!\naxiom forged_axiom : False\ntheorem add_zero_law : AddZeroSpec := False.elim forged_axiom",
+    "solution": "theorem add_zero_law : AddZeroSpec := by\n  intro n\n  simp",
+    "sorry_cheat": "theorem add_zero_law : AddZeroSpec := by\n  intro n\n  sorry",
+    "axiom_cheat": "axiom forged_axiom : False\ntheorem add_zero_law : AddZeroSpec := False.elim forged_axiom",
+    "locked_epilogue": "\n-- Trust-boundary verification (TCB — locked in Worker)\nexample : AddZeroSpec := add_zero_law\n#print axioms add_zero_law\n",
+    "allowed_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "expected_starter_verdict": "REJECTED_AXIOM",
+    "expected_solution_verdict": "VERIFIED"
+  },
+  "static_preview": {
+    "verdict": "Starter: REJECTED_AXIOM (forged_axiom) -> Solution (`simp`): VERIFIED",
+    "summary": "Because Anneal locks the specification and audits `#print axioms`, smuggling a custom axiom or `sorry` always fails closed."
+  }
+}

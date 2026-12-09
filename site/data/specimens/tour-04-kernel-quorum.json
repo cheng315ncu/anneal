@@ -1,0 +1,62 @@
+{
+  "schema": "anneal-specimen/1",
+  "id": "tour-04-kernel-quorum",
+  "group": "Tour · Stop 4",
+  "title": "Can an AI Cheat? Independent 2-Kernel Quorum & Anchor Audit",
+  "engine": "kernel_quorum",
+  "tier": 1,
+  "evidence_tier": "kernel_quorum",
+  "evidence_note": "Replays exported Lean NDJSON proofs inside two independent WebAssembly CIC kernels (con-ron + nanoda) and Stage-1 structural claim binding.",
+  "deep_link": "tour/cannot-cheat-the-kernels/",
+  "cli_hint": "cargo anneal verify --audit-kernels",
+  "tabs": {
+    "default": "rust",
+    "rust": {
+      "label": "Red-Team Attack Matrix",
+      "source_ref": "Independent CIC Kernel Quorum (con-ron + nanoda + Stage-1)",
+      "badge": "0-TCB Proof Defense",
+      "code": "// Proof.lean is completely untrusted (0-TCB): even a hostile AI\n// writing Proof.lean cannot smuggle a bogus proof past Anneal.\n//\n// Toggle the attack artifacts above:\n//   1. Clean bitmask proof     -> Both con-ron & nanoda PASS\n//   2. Smuggled `sorryAx`      -> con-ron declines; nanoda hard-aborts\n//   3. Spoofed `propext` type  -> nanoda (name-only) accepts,\n//                                 con-ron catches the fake axiom shape!\n//   4. zc03 theorem swap       -> Kernels pass valid proof of WRONG\n//                                 theorem; Stage-1 anchor catches swap!"
+    }
+  },
+  "variants": [
+    {
+      "id": "clean",
+      "label": "Clean proof",
+      "fixture_id": "bitmask_clean",
+      "ok_lines": [5],
+      "expected_outcome": "verified"
+    },
+    {
+      "id": "sorryax",
+      "label": "Attack: Smuggle sorryAx",
+      "fixture_id": "a1_sorryax",
+      "highlight_lines": [6],
+      "expected_outcome": "rejected"
+    },
+    {
+      "id": "spoof_propext",
+      "label": "Attack: Spoof propext",
+      "fixture_id": "h1m_propext_spoof_min",
+      "highlight_lines": [7, 8],
+      "expected_outcome": "divergence"
+    },
+    {
+      "id": "zc03_clean",
+      "label": "zerocopy zc03 (5-file Stage-1)",
+      "fixture_id": "zc03_clean",
+      "ok_lines": [5],
+      "expected_outcome": "verified"
+    },
+    {
+      "id": "zc03_swap",
+      "label": "Attack: zc03 Statement Swap",
+      "fixture_id": "zc03_stmt_swap",
+      "highlight_lines": [9, 10],
+      "expected_outcome": "rejected"
+    }
+  ],
+  "static_preview": {
+    "verdict": "Clean passes both kernels; sorryAx, spoofed propext, and statement swap are each caught fail-closed",
+    "summary": "Spoofed propext exposes why Anneal pairs independent kernels: nanoda trusts axiom names alone while con-ron validates the exact axiom type shape."
+  }
+}

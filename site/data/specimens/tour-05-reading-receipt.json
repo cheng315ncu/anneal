@@ -1,0 +1,39 @@
+{
+  "schema": "anneal-specimen/1",
+  "id": "tour-05-reading-receipt",
+  "group": "Tour · Stop 5",
+  "title": "Auditing the Trust Boundary with Receipt Diff",
+  "engine": "receipt_diff",
+  "tier": 1,
+  "evidence_tier": "receipt_audit",
+  "evidence_note": "Computes a structured Receipt Schema v3 trust-boundary diff via anneal-lean-host::core::inspect::diff_receipts.",
+  "deep_link": "tour/reading-the-receipt/",
+  "cli_hint": "cargo anneal inspect --diff base-receipt.json head-receipt.json",
+  "tabs": {
+    "default": "receipt",
+    "receipt": {
+      "label": "Base vs. Head Receipt Summary",
+      "code": "// Base: `status: crate_verified` (0 taint reasons, axioms: [propext])\n// Head: `status: tainted_crate_verified` (--allow-unstable-feature=specialization)\n//   + taint_reasons: [\"unmodeled_unstable_features\"]\n//   + assumptions:   \"unmodeled unstable rustc features allowed by operator...\"\n//   + audit.axioms:  \"Classical.choice\"\n//\n// Anneal's promise: a proof paired with an assumption or taint flag is a\n// human review obligation — never hidden behind a bare green checkmark."
+    }
+  },
+  "variants": [
+    {
+      "id": "clean_vs_tainted",
+      "label": "Clean vs. Added Assumptions",
+      "base_fixture_id": "receipt_clean",
+      "head_fixture_id": "receipt_tainted",
+      "expected_outcome": "diff_found"
+    },
+    {
+      "id": "clean_vs_clean",
+      "label": "Clean vs. Clean (No Regression)",
+      "base_fixture_id": "receipt_clean",
+      "head_fixture_id": "receipt_clean",
+      "expected_outcome": "no_diff"
+    }
+  ],
+  "static_preview": {
+    "verdict": "ASSUMED · REVIEW REQUIRED (+2 assumptions, +1 taint reason surfaced)",
+    "summary": "Reviewing a receipt diff lets code reviewers focus exclusively on newly added assumptions and specification changes."
+  }
+}

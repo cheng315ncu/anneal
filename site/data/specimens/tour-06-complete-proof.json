@@ -1,0 +1,29 @@
+{
+  "schema": "anneal-specimen/1",
+  "id": "tour-06-complete-proof",
+  "group": "Tour · Stop 6",
+  "title": "Complete a Real Length-Conservation Proof in Lean 4",
+  "engine": "lean4",
+  "tier": 2,
+  "evidence_tier": "live_lean_kernel",
+  "evidence_note": "Elaborated and axiom-checked live by Lean 4 v4.35.0 WebAssembly (51-module foundation pack: exact, rfl, simp, decide, induction).",
+  "deep_link": "tour/complete-a-proof/",
+  "cli_hint": "cargo anneal verify --manifest-path Cargo.toml",
+  "lean": {
+    "filename": "SplitLen.lean",
+    "target_theorem": "split_len_conserved",
+    "locked_preamble": "-- Specification (TCB — read-only, locked in Worker)\ndef SplitLenSpec : Prop :=\n  ∀ (len mid : Nat), mid ≤ len → mid + (len - mid) = len",
+    "editable_starter": "-- Untrusted Proof (0-TCB — edit freely below)\n-- Replace `sorry` with: `exact Nat.add_sub_of_le h`\ntheorem split_len_conserved : SplitLenSpec := by\n  intro len mid h\n  sorry",
+    "solution": "theorem split_len_conserved : SplitLenSpec := by\n  intro len mid h\n  exact Nat.add_sub_of_le h",
+    "sorry_cheat": "theorem split_len_conserved : SplitLenSpec := by\n  intro len mid h\n  sorry",
+    "axiom_cheat": "axiom cheat_len : False\ntheorem split_len_conserved : SplitLenSpec := False.elim cheat_len",
+    "locked_epilogue": "\n-- Trust-boundary verification (TCB — locked in Worker)\nexample : SplitLenSpec := split_len_conserved\n#print axioms split_len_conserved\n",
+    "allowed_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "expected_starter_verdict": "TAINTED_SORRY",
+    "expected_solution_verdict": "VERIFIED"
+  },
+  "static_preview": {
+    "verdict": "Starter: TAINTED_SORRY -> Solution: VERIFIED (axioms: [propext])",
+    "summary": "Click Load Lean 4 Verifier, then replace `sorry` with `exact Nat.add_sub_of_le h` and press Ctrl/⌘+Enter."
+  }
+}

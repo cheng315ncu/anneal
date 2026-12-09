@@ -1,0 +1,68 @@
+{
+  "schema": "anneal-specimen/1",
+  "id": "tour-03-real-mir",
+  "group": "Tour · Stop 3",
+  "title": "Real Compiler MIR, Not Pseudocode (Miri UB Corpus)",
+  "engine": "mir_eval",
+  "tier": 1,
+  "evidence_tier": "concrete_mir_eval",
+  "evidence_note": "Concrete MIR evaluation across real rustc Runtime(PostCleanup) MIR captures from Anneal's Miri UB parity corpus.",
+  "deep_link": "tour/real-mir-not-pseudocode/",
+  "cli_hint": "cargo test -p anneal-mir-eval",
+  "tabs": {
+    "default": "rust",
+    "rust": {
+      "label": "Program (Rust)",
+      "source_ref": "tests/corpora/miri_ub/mir/",
+      "badge": "Miri Parity Corpus",
+      "code": "// Toggle real MIR captures above to observe how Anneal catches\n// subtle compiler-level undefined behavior directly in MIR.\npub unsafe fn unchecked_add_overflow() -> i8 {\n    unsafe { 120i8.unchecked_add(20) }\n}"
+    },
+    "mir": {
+      "label": "MIR (Collapsed)",
+      "collapsed": true,
+      "fixture_id": "ub_unchecked_add_signed_overflow"
+    }
+  },
+  "variants": [
+    {
+      "id": "signed_overflow",
+      "label": "Signed unchecked_add UB",
+      "fixture_id": "ub_unchecked_add_signed_overflow",
+      "mode": "probe_all",
+      "highlight_lines": [3],
+      "code": "// Signed unchecked_add overflowing i8::MAX is immediate UB in MIR:\npub unsafe fn unchecked_add_overflow() -> i8 {\n    unsafe { 120i8.unchecked_add(20) }\n}",
+      "expected_outcome": "ub"
+    },
+    {
+      "id": "div_zero",
+      "label": "Divide by zero UB",
+      "fixture_id": "ub_div_zero_u32",
+      "mode": "probe_all",
+      "highlight_lines": [3],
+      "code": "// Unchecked division by zero faults at the MIR binary-op step:\npub fn div_zero_u32() -> u32 {\n    let d = 0u32;\n    10u32 / d\n}",
+      "expected_outcome": "ub"
+    },
+    {
+      "id": "dead_local",
+      "label": "Read after StorageDead UB",
+      "fixture_id": "ub_read_dead_local",
+      "mode": "probe_all",
+      "highlight_lines": [4],
+      "code": "// Reading a local slot after MIR `StorageDead` is immediate UB\n// (the exact MIR UB pattern triggered by lifetime-extension bugs):\n//   StorageLive(_1); _1 = 7; StorageDead(_1);\n//   _0 = Copy(_1); // <-- UB: read of dead local",
+      "expected_outcome": "ub"
+    },
+    {
+      "id": "valid_scalar",
+      "label": "Valid scalar control",
+      "fixture_id": "valid_scalar_return",
+      "mode": "probe_all",
+      "ok_lines": [3],
+      "code": "// Clean control: well-defined scalar arithmetic returns cleanly:\npub fn valid_scalar_return() -> u32 {\n    40u32 + 2u32\n}",
+      "expected_outcome": "returned"
+    }
+  ],
+  "static_preview": {
+    "verdict": "UB CAUGHT on all three UB captures; clean control returns cleanly",
+    "summary": "Inspect the collapsed MIR tab to see the exact rustc basic blocks and StorageDead/checked-op instructions Anneal evaluates."
+  }
+}

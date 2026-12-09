@@ -1,0 +1,30 @@
+{
+  "schema": "anneal-specimen/1",
+  "id": "tour-09-cell-to-mutex",
+  "group": "Tour · Stop 9",
+  "title": "From Cell to Mutex: Inline Specs & Local CLI",
+  "engine": "static_preview",
+  "tier": 1,
+  "evidence_tier": "static_preview",
+  "evidence_note": "Preview of Anneal's ratified 4-attribute / 3-hint inline specification syntax and expanding verification roadmap.",
+  "deep_link": "tour/from-cell-to-mutex/",
+  "cli_hint": "cargo install --locked cargo-anneal@<version>\ncargo anneal setup\ncargo anneal init --standalone && cargo anneal verify",
+  "tabs": {
+    "default": "rust",
+    "rust": {
+      "label": "Live Today (Profile v2)",
+      "source_ref": "trusted/cargo-anneal/assets/profile_v2/lib.rs",
+      "badge": "Live Today on main",
+      "code": "// Works today via `cargo anneal skill --example --profile v2`:\n#[anneal::spec(\n    safety_requires(/* valid aligned readable pointer */),\n    ensures(|ret| ret == *ptr)\n)]\npub unsafe fn load_u32(ptr: *const u32) -> u32 {\n    // SAFETY: Caller upholds alignment and read validity.\n    unsafe { ptr.read() }\n}"
+    },
+    "spec": {
+      "label": "Roadmap: MyCell -> Mutex",
+      "badge": "Landing Next (Slot-In Ready)",
+      "code": "// Ratified 4 attributes (#[anneal::{spec, pure, model, invariant}])\n// and 3 in-body hints (loop_invariant!, proof_assert!, snapshot!):\n\n#[anneal::model(ty = u64, decode = |c| c.data@)]\npub struct MyCell { data: core::cell::UnsafeCell<u64> }\n\nimpl MyCell {\n    #[anneal::spec(\n        requires(self@.no_overflow_add(delta)),\n        modifies(self),\n        ensures(|ret| ret == old(self)@ && math(self@) == math(old(self)@) + math(delta)),\n    )]\n    pub fn fetch_add(&self, delta: u64) -> u64 {\n        anneal::snapshot!(before = self@);\n        let old = unsafe { *self.data.get() };\n        anneal::proof_assert!(old == before);\n        unsafe { *self.data.get() = old + delta; }\n        old\n    }\n}\n// Next rungs: MyRefCell (invariant + Drop) -> unsafe trait RawLock -> Mutex"
+    }
+  },
+  "static_preview": {
+    "verdict": "Install locally with `cargo anneal setup` or explore all 22 fixtures in /play/",
+    "summary": "Zero-dependency crates wrap attributes in #[cfg_attr(anneal, anneal::...)] for zero runtime overhead and zero default dependencies."
+  }
+}

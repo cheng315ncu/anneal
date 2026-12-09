@@ -1,0 +1,47 @@
+{
+  "schema": "anneal-specimen/1",
+  "id": "tour-01-three-artifacts",
+  "group": "Tour · Stop 1",
+  "title": "Three Artifacts and a Receipt (Receipt Schema v3)",
+  "engine": "receipt",
+  "tier": 1,
+  "evidence_tier": "receipt_audit",
+  "evidence_note": "Parsed and schema-validated live in WebAssembly by anneal-lean-host::core::inspect.",
+  "deep_link": "tour/three-artifacts/",
+  "cli_hint": "cargo anneal verify --manifest-path Cargo.toml && cargo anneal inspect receipt.json",
+  "tabs": {
+    "default": "rust",
+    "rust": {
+      "label": "Program (Rust)",
+      "source_ref": "zerocopy::PointerMetadata::from_elem_count",
+      "badge": "Pinned rustc MIR",
+      "code": "// Program: real Rust code captured from rustc MIR\npub fn from_elem_count(elems: usize) -> usize {\n    elems\n}\n\n// Anneal checks three artifacts against each other:\n//   1. Program       (captured rustc MIR)\n//   2. Specification (human-reviewed contract)\n//   3. Proof         (untrusted Lean 4 proof)\n// and emits a Receipt separating Proven vs. Assumed."
+    },
+    "spec": {
+      "label": "Specification (TCB)",
+      "badge": "Human Review Surface",
+      "code": "-- Minimal specification reviewed by humans:\n-- No panic, no UB, and return value equals `elems`.\n#[cfg_attr(anneal, anneal::spec(\n    ensures(|ret| ret == elems)\n))]"
+    },
+    "mir": {
+      "label": "MIR (Collapsed)",
+      "collapsed": true,
+      "fixture_id": "zerocopy_01"
+    }
+  },
+  "variants": [
+    {
+      "id": "clean",
+      "label": "Clean Scoped Receipt",
+      "fixture_id": "receipt_clean"
+    },
+    {
+      "id": "tainted",
+      "label": "Receipt with Assumptions",
+      "fixture_id": "receipt_tainted"
+    }
+  ],
+  "static_preview": {
+    "verdict": "PROVEN · SCOPED (Receipt v3 valid, 0 taint reasons, axioms: [propext])",
+    "summary": "Every Anneal run emits a machine-checkable Receipt v3 enumerating exactly what was proven versus assumed."
+  }
+}

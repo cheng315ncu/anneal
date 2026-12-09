@@ -1,0 +1,64 @@
+{
+  "schema": "anneal-specimen/1",
+  "id": "tour-02-break-bounds",
+  "group": "Tour · Stop 2",
+  "title": "Break the Bounds on Unmodified zerocopy::split_at_unchecked",
+  "engine": "mir_eval",
+  "tier": 1,
+  "evidence_tier": "concrete_mir_eval",
+  "evidence_note": "Concrete MIR evaluation via anneal-mir-eval (bug-finder on chosen inputs, not a universal formal proof).",
+  "deep_link": "tour/break-the-bounds/",
+  "cli_hint": "cargo anneal verify --manifest-path Cargo.toml --profile v2",
+  "tabs": {
+    "default": "rust",
+    "rust": {
+      "label": "Program (Rust)",
+      "source_ref": "<&[u8] as zerocopy::SplitByteSlice>::split_at_unchecked",
+      "badge": "Unmodified zerocopy MIR",
+      "code": "// Captured verbatim from google/zerocopy (Profile v2 MIR)\npub unsafe fn split_at_unchecked(self, mid: usize) -> (Self, Self) {\n    let len = self.len();\n    // SAFETY: Caller must uphold `mid <= self.len()`.\n    unsafe {\n        (self.get_unchecked(..mid), self.get_unchecked(mid..len))\n    }\n}"
+    },
+    "spec": {
+      "label": "Spec (Inline Preview)",
+      "badge": "Safety Precondition",
+      "code": "/// # Safety\n/// `mid` must be `<= self.len()`.\n#[cfg_attr(anneal, anneal::spec(\n    safety_requires(mid <= self.len()),\n    ensures(|(l, r)| l.len() == mid && r.len() == self.len() - mid)\n))]"
+    },
+    "mir": {
+      "label": "MIR (Collapsed)",
+      "collapsed": true,
+      "fixture_id": "zerocopy_08"
+    }
+  },
+  "variants": [
+    {
+      "id": "valid",
+      "label": "Valid (mid = 2, len = 4)",
+      "fixture_id": "zerocopy_08",
+      "control": "slice_split",
+      "params": { "bytes": [10, 20, 30, 40], "mid": 2 },
+      "ok_lines": [6],
+      "expected_outcome": "returned"
+    },
+    {
+      "id": "mutant_oob",
+      "label": "Break it: OOB (mid = 5, len = 4)",
+      "fixture_id": "zerocopy_08",
+      "control": "slice_split",
+      "params": { "bytes": [10, 20, 30, 40], "mid": 5 },
+      "highlight_lines": [6],
+      "expected_outcome": "ub"
+    },
+    {
+      "id": "safe_checked",
+      "label": "Safe checked_split",
+      "fixture_id": "option_checked_split",
+      "mode": "probe_all",
+      "code": "// Safe checked wrapper returns None instead of UB when mid > len:\npub fn checked_split(bytes: &[u8], mid: usize) -> Option<(&[u8], &[u8])> {\n    if mid <= bytes.len() {\n        Some(unsafe { bytes.split_at_unchecked(mid) })\n    } else {\n        None\n    }\n}",
+      "ok_lines": [3, 6],
+      "expected_outcome": "returned"
+    }
+  ],
+  "static_preview": {
+    "verdict": "UB CAUGHT at MIR block_idx=0, stmt_idx=9 when mid > len (returns cleanly when mid <= len)",
+    "summary": "Drag the mid slider past len = 4 to trigger concrete slice_get_unchecked_out_of_bounds UB in unmodified zerocopy MIR."
+  }
+}
