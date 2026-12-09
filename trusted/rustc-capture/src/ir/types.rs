@@ -3139,8 +3139,11 @@ pub fn validate_constant(ty: &Ty, lit: &ConstLit) -> Result<(), String> {
                     }
                 ) =>
             {
-                let max_bytes = 1usize << 63;
-                if bytes.len() >= max_bytes || *align_log2 > 29 || *len >= max_bytes {
+                let max_bytes: u64 = 1u64 << 63;
+                if (bytes.len() as u64) >= max_bytes
+                    || *align_log2 > 29
+                    || (*len as u64) >= max_bytes
+                {
                     return Err(
                         "rodata str allocation or length exceeds size or alignment limit".into(),
                     );
