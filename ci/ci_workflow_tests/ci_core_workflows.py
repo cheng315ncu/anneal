@@ -1262,6 +1262,41 @@ class CiCoreWorkflowCases:
                 includes,
                 f"anneal-audit must include {required!r}",
             )
+
+        pass1_theory = checks_by_id["anneal-pass1-theory"]
+        pass1_includes = {
+            pat
+            for entry in pass1_theory.get("inputs", [])
+            if entry.get("kind") == "glob"
+            for pat in entry.get("include", [])
+        }
+        for required in (
+            "Cargo.toml",
+            "Cargo.lock",
+            "flake.nix",
+            "flake.lock",
+            "trusted/**",
+            "theory/**",
+            "correspondence/**",
+            "vendor/lean-miri/**",
+            "vendor/minirust/UPSTREAM_PIN.json",
+            "tests/**/Cargo.toml",
+            "tests/**/build.rs",
+            "tests/**/src/**",
+            "crates/**/Cargo.toml",
+            "crates/**/Cargo.lock",
+            "crates/**/build.rs",
+            "tools/**/Cargo.toml",
+            "tools/**/Cargo.lock",
+            "tools/**/build.rs",
+            *root_override_globs,
+        ):
+            self.assertIn(
+                required,
+                pass1_includes,
+                f"anneal-pass1-theory must include {required!r} so anneal-audit "
+                "hygiene, vendor pin, and correspondence provenance checks pass",
+            )
         for required in (
             "ci/check_pass2_canaries.py",
             "ci/fixtures/canaries/**",
