@@ -101,9 +101,10 @@ unvendored build and toolchain dependencies fetched at build time.
 - **Upstream repository:** `https://github.com/codemirror/dev`
 - **Copyright / authors:** Marijn Haverbeke and the CodeMirror contributors
 - **License:** MIT License
-- **Purpose:** Self-hosted ES module bundle powering the Rust and Lean 4
-  code editors in `/tour/` and `/play/`, built reproducibly via
-  `site/wasm/editor/build_editor.sh`.
+- **Purpose:** Self-hosted ES module bundle (including `@codemirror/lang-rust`
+  and `@codemirror/lang-json` and their MIT `@lezer/*` grammars) powering the
+  Rust, Lean 4, and JSON code editors in `/tour/` and `/play/`, built
+  reproducibly via `site/wasm/editor/build_editor.sh`.
 
 ### `site/static/js/vendor/browser_wasi_shim.mjs` (`@bjorn3/browser_wasi_shim`)
 
