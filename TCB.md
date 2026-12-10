@@ -112,6 +112,306 @@ properties within reason:
    verify that it was signed off. If this turns out to be tractable without
    undue complexity, consider promoting it to a hard goal.
 
+## Second-level hard goals
+
+The goals below are logically implied by the top-level hard goals above. To
+avoid over-constraining the design space, each goal is stated alongside a
+logically total set of exception conditions under which it may be relaxed
+without violating the top-level hard goals.
+
+### 1. Total, fail-closed TCB classification
+
+Every artifact, dependency, build step, and configuration input that
+participates in producing or running the distributed entry point, or in
+enforcing sign-off, must be unambiguously classified as either in-TCB or
+non-TCB, failing closed on anything unclassified.
+
+- **Exception:** An artifact may be omitted from classification only if it is
+  provably unreachable from both (a) building, packaging, or executing the
+  distributed entry point and (b) enforcing sign-off—and the reachability check
+  itself fails closed.
+
+### 2. No silent transitive influence from non-TCB to TCB (monotonicity)
+
+No non-TCB component `U` may influence any behavior of a TCB component `T`,
+where *behavior* is construed broadly across `T`'s entire lifecycle (from
+authoring and build through packaging, distribution, and runtime). Otherwise
+`U` could cause `T` to fail [`PRINCIPLES.md`](PRINCIPLES.md) or bypass
+sign-off without human review, contradicting Hard Goals 1 and 2. (Note that
+components whose sign-off is satisfied via delegation remain in the TCB and are
+governed by §7 below rather than treated as non-TCB.)
+
+- **Exceptions (logically total):**
+  1. **Certificate-checked, fail-closed boundary:** `U` executes inside a
+     containment boundary that prevents side effects on `T`, and `T` accepts
+     `U`'s output only after independently checking a self-sufficient
+     certificate against `T`'s own trusted inputs—failing closed otherwise (so
+     at worst `U` affects completeness or performance, never soundness).
+  2. **Irreversibly observed tainted channel
+     ([`PRINCIPLES.md`](PRINCIPLES.md), Footnote 2):** `T` guarantees—via
+     containment or irreversible happens-before observation—that `U` cannot
+     prevent taint reporting or influence any untainted result.
+  3. **Explicit out-of-scope assumption
+     ([`META_PRINCIPLES.md`](META_PRINCIPLES.md) §2):** The influence vector
+     lies outside the threat model and is explicitly declared as an external or
+     environment assumption.
+
+### 3. Build-, elaboration-, and cache-time execution isolation
+
+Building, compiling, elaborating, caching, or packaging a TCB artifact must
+never execute arbitrary non-TCB code in the same privilege domain (for example,
+Rust `build.rs` scripts or procedural macros, Lean metaprogramming or
+elaboration hooks, unisolated Python imports or bytecode, shell scripts, or
+shared mutable caches).
+
+- **Exceptions (logically total):**
+  1. **Strict containment plus a §2 exception:** Non-TCB code executes inside
+     an isolation boundary (OS sandbox, separate VM or container, or a verified
+     pure language subset enforced before execution) whose outputs cross back
+     into the TCB only via a §2 exception.
+  2. **Cache trust monotonicity or mechanical re-verification:** Every cache or
+     prebuilt artifact read by a TCB step is either (a) writable exclusively by
+     processes at least as trusted as the reader, or (b) mechanically
+     re-verified by the TCB reader against trusted inputs so a poisoned cache
+     can never produce a false pass.
+
+### 4. Tamper-resistant enforcement and no self-approval (bootstrap closure)
+
+A proposed change must never execute its own modified copy of the TCB boundary
+definition, sign-off checker, CI control plane, delegation rules, or release
+pipeline in order to approve or ship itself, nor weaken the boundary in the
+same change to un-classify files it edits.
+
+- **Exceptions (logically total):**
+  1. **Trusted-base enforcement with monotonic boundary evaluation:**
+     Enforcement runs from an already human-signed-off version of the
+     gatekeeper and evaluates against the union of old and new TCB boundaries,
+     requiring sign-off on any boundary or gatekeeper change before it takes
+     effect.
+  2. **Out-of-band human gate:** An authorized human directly reviews and
+     executes the gatekeeper promotion or release outside the modified
+     pipeline.
+
+### 5. End-to-end provenance from sign-off to distributed entry point
+
+Every distributed release of the verification entry point (for example, a
+`crates.io` package or binary toolchain archive) must faithfully correspond to
+a revision whose in-repo TCB has authorized human sign-off, with no
+un-signed-off mutations during build or packaging.
+
+- **Exceptions (logically total):**
+  1. **In-TCB isolated release pipeline:** Only a human-signed-off, isolated
+     release process builds and publishes from a signed-off revision.
+  2. **Direct human build and publication:** An authorized human performs and
+     signs off the build and publication directly.
+  3. **Explicit distribution-platform assumption
+     ([`META_PRINCIPLES.md`](META_PRINCIPLES.md) §2):** Post-publication
+     integrity of the distribution host is explicitly assumed.
+
+### 6. Faithful entry-point input/output binding and audit-log honesty
+
+At user runtime, the distributed entry point must faithfully bind the user's
+actual source code, build configuration, and requested specifications to the
+verified claim, and emit an exit status and TCB audit log that honestly reflect
+every trusted component and any taint—never silently skipping code, reusing
+stale verdicts, or omitting trusted components.
+
+- **Exception:** Integrity of the user's execution environment (such as an
+  uncompromised CI runner, OS, and operator-managed caches or installations) is
+  explicitly declared as an out-of-scope environment assumption per
+  [`META_PRINCIPLES.md`](META_PRINCIPLES.md) §2.
+
+### 7. Scoped, non-self-weakening delegation
+
+Delegated components remain part of the TCB; delegation governs how their
+sign-off is satisfied. Three delegation regimes are valid:
+
+1. **No delegation machinery:** Every TCB change requires direct sign-off from
+   an authorized human (no delegation subsystem exists in the TCB).
+2. **Platform-level human-to-human authorization:** Adding or removing co-equal
+   authorized human maintainers lives in the explicitly trusted hosting or
+   distribution platform's access controls (consistent with the
+   account-identity assumption).
+3. **In-repo scoped delegation (humans, agents, or mechanical processes):** The
+   delegation's scope, validity criteria, and revocation path are explicitly
+   defined inside the TCB.
+
+In every regime, a delegation rule must never grant a bounded or non-human
+delegate authority to modify the enforcement mechanism or delegation rules in a
+way that weakens or breaks enforcement going forward, because the effects of
+such a change are permanent rather than scoped. Modifying enforcement—or adding
+a co-equal authorized human maintainer—requires direct sign-off by an existing
+authorized human.
+
+## Second-level continuous goals
+
+The properties below are logically implied by the top-level continuous goals
+above and carry explicit exception conditions to avoid over-constraining the
+design:
+
+1. **Single source of truth for the TCB boundary:** Maintain one canonical
+   definition of what is in the TCB, from which review gating, CI and build
+   isolation, static and kernel audits, packaging, and audit-log generation all
+   derive.
+   - *Exception:* Multiple sources are acceptable if either (a) secondary
+     checks are mechanically derived from a single authoritative source, or (b)
+     multiple sources are co-equal and their semantic equivalence—not merely
+     syntactic similarity, failing closed on parser divergence—is mechanically
+     enforced.
+2. **Structural and physical boundary alignment:** Align trust boundaries with
+   coarse, immediately visible boundaries (separate directory, package,
+   workspace, or repository) rather than fine-grained allowlists or carving
+   untrusted holes inside a trusted tree.
+   - *Exception:* Finer-grained boundaries are acceptable if enforced
+     mechanically from a small canonical definition while remaining obvious to
+     human reviewers and producing clean diffs.
+3. **Intuition-faithful definitions, specifications, and guards:** Author every
+   TCB definition, specification, policy rule, and guard so that a qualified
+   human reviewer's first-impression intuition matches its actual mathematical
+   and operational meaning. Guard against vacuous implications (`if X then Y`
+   silently permitting arbitrary `Y` when `X` is uninhabited, unreachable, or
+   accidentally skipped), hidden negative-list exceptions, parser divergence,
+   formal-logic footguns, and misleadingly strong predicate names.
+   - *Exception:* Where formal or platform constraints require an unintuitive
+     encoding, isolate it behind a small, well-documented boundary and pair it
+     with a positive non-vacuity check confirming the guard actually fires and
+     fails when broken.
+4. **Content-bound sign-off stability:** Avoid spuriously invalidating human
+   TCB sign-off on non-TCB edits, rebases, or stacked non-TCB changes while
+   requiring fresh sign-off on any change to TCB content.
+   - *Exception:* Commit-level sign-off is acceptable if TCB changes are rare,
+     small, and land independently ahead of non-TCB work.
+5. **Decoupling high-churn non-TCB data from TCB artifacts:** Keep lists of
+   untrusted modules, non-TCB test suites, lint fixtures, proof libraries, and
+   non-policy documentation out of TCB files and TCB build or cache keys so
+   routine non-TCB churn never creates TCB diffs.
+   - *Exception:* Negative or adversarial tests guarding TCB invariants may
+     remain review-gated when removing them would weaken assurance without a
+     structural replacement.
+6. **Checker-over-generator factoring:** Keep search, lowering, optimization,
+   tactic execution, and user-facing ergonomics outside the TCB behind narrow,
+   independently checkable interfaces so the TCB focuses on checking rather
+   than computing.
+   - *Exception:* Components where a checker is no simpler than the generator,
+     or ergonomic front-ends sitting safely outside an authoritative verdict
+     gate that cannot forge a passing exit status or audit log.
+7. **Tool-agnostic core vs. domain-specific semantics:** Keep the generic
+   assurance substrate (certificate checking, isolation, tainting and
+   disclosure, receipt and audit-log emission) cleanly separable from
+   Rust-specific definitions where it does not significantly complicate the
+   TCB.
+   - *Exception:* Avoid speculative abstractions that enlarge or obscure
+     today's TCB without earning their keep.
+8. **Human-legible diffs at lock, pin, and promotion boundaries:** Ensure
+   routine TCB updates (pin bumps, lock refreshes, component graduations)
+   produce small, semantically legible diffs without opaque generated blobs or
+   mixed trusted/untrusted manifests.
+   - *Exception:* Unavoidable large upstream bumps should still isolate
+     mechanical churn from human-authored semantic changes.
+9. **Offline-inspectable TCB inventory:** Make it trivial for a downstream
+   adopter or external auditor to inspect the complete in-repo TCB and external
+   pins matching the user's TCB audit log.
+   - *Exception:* Historical sign-off records may rely on the hosting platform
+     API (consistent with the account-identity assumption), cleanly separated
+     from the offline-inspectable TCB inventory.
+
+## Design patterns and techniques
+
+The following reusable patterns are not mandatory design choices; they are
+techniques for human and agent designers to keep in mind when exploring
+architectures that satisfy the goals above.
+
+1. **Untrusted pure producer + trusted verifier (certificate-producing
+   pattern):** Move complex synthesis, lowering, extraction, optimization, or
+   proof search into untrusted code that produces an `(artifact, certificate)`
+   pair, and let a small trusted verifier check `(trusted_input, artifact,
+   certificate)` to upgrade the artifact to trusted. Two details are
+   load-bearing: (a) the producer must be contained so it cannot side-effect
+   the verifier, its inputs, or host/cache state while running, and (b) the
+   verifier must validate against the real trusted input rather than an
+   untrusted summary from the producer, and pass forward the exact checked
+   artifact.
+2. **Irreversible happens-before observation (pre-committed taint):** When the
+   goal is not to prevent untrusted code from having arbitrary side effects on
+   its own disposable environment, but solely to guarantee that an observer
+   cannot miss that untrusted code ran (for example, emitting a taint marker
+   under [`PRINCIPLES.md`](PRINCIPLES.md) Footnote 2), split execution so a
+   trusted step emits and durably commits the observation strictly *before* the
+   untrusted step runs—even if the subsequent untrusted step is unsandboxed.
+   Three conditions are load-bearing: (a) strict happens-before ordering (the
+   commit completes and is acknowledged before untrusted code starts), (b) zero
+   post-hoc erasure, overwriting, or masking capability held by the untrusted
+   step (for example, in CI workflows, note the difference between two steps in
+   the same job sharing runner state, exit status, and credentials versus
+   separate jobs or an external append-only sink), and (c) no implicit
+   buffering, caching, or eventual-consistency reordering between the
+   pre-commit and the downstream observer.
+3. **The "delete everything else" build test (non-interference by
+   construction):** Build and verify the distributed TCB artifacts from a clean
+   tree with every non-TCB file deleted (or replaced with adversarial content).
+   If the TCB builds and tests cleanly with zero non-TCB files present on disk,
+   build-time non-interference from non-TCB build scripts, procedural macros,
+   tests, and configurations holds by construction.
+4. **Tiny authoritative outer gate (split-privilege verdict wrapper):**
+   Separate complex orchestration and UX from a minimal, zero-dependency
+   verdict gate that owns the final exit code and TCB audit log. For tainted
+   modes, the outer gate can flip a monotonic taint latch (`Untainted ->
+   Tainted`, irreversible) before spawning sandboxed experimental code, making
+   it structurally impossible for the child to hijack the parent or suppress
+   taint warnings.
+5. **Physical isolation via separate workspace or repository:** Consider
+   housing the minimal TCB in a strictly separate workspace or repository where
+   every commit requires human review (eliminating path-matching rules and
+   boundary-drift checks), while fast-moving non-TCB work pins the TCB by hash
+   or version and evolves autonomously.
+6. **Trust-eliminating mechanical delegation (verified-core shrinking):**
+   Whenever a TCB component grows large, prove inside the proof kernel that it
+   refines a much smaller trusted specification, moving the large
+   implementation outside the TCB while retaining only the tiny specification
+   and proof-checking boundary inside it.
+7. **Build-graph-derived closure:** Make the compiler or build system enforce
+   the trust boundary as a compile, link, or build error (for example, disjoint
+   workspaces or packages where TCB targets physically cannot reference non-TCB
+   targets) rather than relying solely on after-the-fact lints.
+8. **Content-addressed TCB tree-hash sign-off:** Bind human approval to the
+   cryptographic digest of the TCB tree rather than a full-repo commit SHA or
+   PR number, so rebases, stacked PRs, and non-TCB edits leave sign-off intact
+   while any TCB change invalidates it.
+9. **Monotonic cache stratification or zero-trust caches:** Either strictly
+   partition caches so trusted builds read only caches written exclusively by
+   trusted-input builds (untrusted builds get read-only access), or treat
+   cached entries as untrusted hints mechanically re-verified by a trusted
+   checker before use.
+10. **Pinned-base control-plane execution:** Always execute CI and enforcement
+    code from the last human-signed-off revision rather than the candidate
+    change, and evaluate boundary changes under the union of base and candidate
+    rules so a change cannot de-classify and edit a TCB file simultaneously.
+11. **Untrusted assurance amplifiers:** Use non-TCB differential testing,
+    guard-mutation suites, and non-vacuity witnesses to catch semantic bugs and
+    make human review of TCB diffs faster and more reliable without pulling the
+    test harnesses into the TCB.
+12. **Canonical, partitioned manifests:** Keep trusted and untrusted entries in
+    separate, stably ordered, human-readable manifests rather than mixed files
+    or opaque generated blobs so TCB diffs stay minimal and legible.
+13. **Decoupled untrusted developer tool + tiny CI-only receipt/certificate
+    verifier:** Split the user workflow into two separate binaries: (a) a rich,
+    ergonomic, entirely untrusted main Anneal tool that developers run locally
+    (and as an initial CI step) for build orchestration, caching, proof search,
+    and diagnostics, emitting a verification bundle/receipt; and (b) a tiny,
+    headless, CI-only `verify` command inside the TCB whose sole purpose is to
+    consume that untrusted bundle and check it against the user's real inputs.
+    Two conditions are load-bearing: (a) the receipt cannot be a bare
+    "trust-me" summary—it must be a self-sufficient, independently checkable
+    certificate that the CI verifier binds to the user's actual source tree,
+    build configuration, and stated specifications (either by running a trusted
+    frontend/extractor on the real checkout or by checking a
+    translation-validation certificate against raw sources); and (b) the
+    untrusted run must be isolated from mutating the `verify` binary, its
+    environment/toolchain, or the checked-out user source tree (for example,
+    running the untrusted producer and the trusted verifier in separate CI jobs
+    passing the bundle as an untrusted artifact, or having the verifier sandbox
+    the producer with read-only access to the user's repo).
+
 ## Open questions for architecture design
 
 Two questions are intentionally left open to be resolved during design:
