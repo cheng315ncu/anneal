@@ -251,7 +251,11 @@ async function loadManifestRustc(manifestUrl) {
   const man = await resp.json();
   const r2 = man.tier2_rustc;
   if (!r2 || !r2.assets || !r2.assets.capture_wasm || !r2.assets.sysroot_core || !r2.assets.sysroot_compiler_builtins) {
-    throw new Error("tier2_rustc assets missing from manifest.json");
+    throw new Error(
+      "Live Rust capture is unavailable in this Tier-1-only preview build " +
+      "(tier2_rustc assets were not staged into assets/wasm/manifest.json). " +
+      "Rebuild site assets with --fetch-tier2-release or --tier2-dir."
+    );
   }
   return { siteRoot, r2 };
 }
