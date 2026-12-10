@@ -1,0 +1,31 @@
+{
+  "topics": [
+    "vcs",
+    "security",
+    "tooling"
+  ],
+  "subjects": [
+    {
+      "name": "GitHub Docs OpenAPI and Ruleset Specifications",
+      "identity": {
+        "repository": "github/docs",
+        "revision": "e43a105eb84144fe80372af4121f633069a54327"
+      }
+    },
+    {
+      "name": "google/anneal repository rulesets and deployment environments",
+      "identity": {
+        "repository": "google/anneal",
+        "url": "https://github.com/google/anneal"
+      }
+    },
+    {
+      "name": "google/zerocopy deployment environments",
+      "identity": {
+        "repository": "google/zerocopy",
+        "url": "https://github.com/google/zerocopy"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

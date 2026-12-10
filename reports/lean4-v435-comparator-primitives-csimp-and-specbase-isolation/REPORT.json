@@ -1,0 +1,27 @@
+{
+  "topics": [
+    "lean",
+    "lake",
+    "verification",
+    "security"
+  ],
+  "subjects": [
+    {
+      "name": "Lean 4 v4.35.0 toolchain, Lake Check/Comparator, and bundled kernels",
+      "identity": {
+        "repository": "leanprover/lean4",
+        "revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "version": "v4.35.0"
+      }
+    },
+    {
+      "name": "nanoda_lib external Lean 4 kernel crate",
+      "identity": {
+        "repository": "ammkrn/nanoda_lib",
+        "revision": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+        "version": "0.4.33"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

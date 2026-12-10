@@ -1,0 +1,35 @@
+{
+  "topics": [
+    "rustc",
+    "cargo",
+    "rust",
+    "verification",
+    "zerocopy"
+  ],
+  "subjects": [
+    {
+      "name": "rustc nightly compiler and rustc-src",
+      "identity": {
+        "repository": "rust-lang/rust",
+        "revision": "5c543b0b8c73c7b72bc8284ced4fb22ead15734d",
+        "version": "1.101.0-nightly"
+      }
+    },
+    {
+      "name": "rustc and cargo nightly toolchain",
+      "identity": {
+        "repository": "rust-lang/rust",
+        "revision": "3ef0c22cdb86ac42dc6b8f0f1ec36857daa6f2a1",
+        "version": "1.102.0-nightly"
+      }
+    },
+    {
+      "name": "zerocopy crate workspace",
+      "identity": {
+        "repository": "google/zerocopy",
+        "revision": "491825bcdbd10e1357c10658819c148da26a9cdd"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

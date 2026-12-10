@@ -52755,6 +52755,37 @@
         "vcs/github"
       ]
     },
+    "github-ruleset-required-reviewers-environments-and-self-review": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "github/docs",
+            "revision": "e43a105eb84144fe80372af4121f633069a54327"
+          },
+          "name": "GitHub Docs OpenAPI and Ruleset Specifications"
+        },
+        {
+          "identity": {
+            "repository": "google/anneal",
+            "url": "https://github.com/google/anneal"
+          },
+          "name": "google/anneal repository rulesets and deployment environments"
+        },
+        {
+          "identity": {
+            "repository": "google/zerocopy",
+            "url": "https://github.com/google/zerocopy"
+          },
+          "name": "google/zerocopy deployment environments"
+        }
+      ],
+      "topics": [
+        "vcs",
+        "security",
+        "tooling"
+      ]
+    },
     "github-rulesets-auditability-git-subtrees-and-crate-correspondence": {
       "observed_at": "2026-12-10",
       "subjects": [
@@ -67784,6 +67815,33 @@
         "anneal/theory",
         "verification/program-logics",
         "lean/kernel"
+      ]
+    },
+    "lean4-v435-comparator-primitives-csimp-and-specbase-isolation": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "leanprover/lean4",
+            "revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+            "version": "v4.35.0"
+          },
+          "name": "Lean 4 v4.35.0 toolchain, Lake Check/Comparator, and bundled kernels"
+        },
+        {
+          "identity": {
+            "repository": "ammkrn/nanoda_lib",
+            "revision": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+            "version": "0.4.33"
+          },
+          "name": "nanoda_lib external Lean 4 kernel crate"
+        }
+      ],
+      "topics": [
+        "lean",
+        "lake",
+        "verification",
+        "security"
       ]
     },
     "leap-second-smearing-utc-tai-epoch-folds-and-civil-tzdb-ambiguity-bugs": {
@@ -115992,6 +116050,41 @@
         "rustc",
         "rustc/codegen",
         "verification"
+      ]
+    },
+    "rustc-unpretty-expanded-fileloader-and-wasm-proc-macro-limits": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "5c543b0b8c73c7b72bc8284ced4fb22ead15734d",
+            "version": "1.101.0-nightly"
+          },
+          "name": "rustc nightly compiler and rustc-src"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "3ef0c22cdb86ac42dc6b8f0f1ec36857daa6f2a1",
+            "version": "1.102.0-nightly"
+          },
+          "name": "rustc and cargo nightly toolchain"
+        },
+        {
+          "identity": {
+            "repository": "google/zerocopy",
+            "revision": "491825bcdbd10e1357c10658819c148da26a9cdd"
+          },
+          "name": "zerocopy crate workspace"
+        }
+      ],
+      "topics": [
+        "rustc",
+        "cargo",
+        "rust",
+        "verification",
+        "zerocopy"
       ]
     },
     "rustc-unsafe-binders-move-linearity-llvm-attrs-and-three-subsystem-ices": {
