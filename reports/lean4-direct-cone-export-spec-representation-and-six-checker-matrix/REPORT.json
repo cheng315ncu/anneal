@@ -1,0 +1,44 @@
+{
+  "topics": [
+    "lean",
+    "lean/kernel",
+    "lean/export",
+    "verification",
+    "compilers",
+    "security"
+  ],
+  "subjects": [
+    {
+      "name": "Lean 4 v4.35.0 toolchain",
+      "identity": {
+        "repository": "leanprover/lean4",
+        "version": "4.35.0",
+        "revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+      }
+    },
+    {
+      "name": "lean4export NDJSON v3.1.0",
+      "identity": {
+        "name": "lean4export",
+        "version": "3.1.0",
+        "lean_revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+      }
+    },
+    {
+      "name": "nanoda_bin 0.4.19",
+      "identity": {
+        "name": "nanoda_bin",
+        "version": "0.4.19",
+        "bundle": "leanprover/lean4 v4.35.0"
+      }
+    },
+    {
+      "name": "con-ron, con-leche, leanchecker, leanchecker-paranoid, lean4lean (v4.35.0 bundle)",
+      "identity": {
+        "bundle": "leanprover/lean4 v4.35.0",
+        "lean_revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

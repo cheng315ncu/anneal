@@ -26594,6 +26594,52 @@
         "security/supply-chain"
       ]
     },
+    "cargo-env-force-warm-target-bypass-and-rustc-sourcemap-binding": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "rust-lang/cargo",
+            "revision": "3acc79c0c841844675bc53a605922dbfc441e750",
+            "version": "1.100.0"
+          },
+          "name": "Cargo 1.100.0"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "0ef1bc386059596dada8fb65b50425aab2ea637a",
+            "version": "1.100.0"
+          },
+          "name": "rustc 1.100.0"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/cargo",
+            "revision": "ae8f06eb41b8c4a534d0f280f1b9d287f45ead73",
+            "version": "1.102.0-nightly"
+          },
+          "name": "Cargo 1.102.0-nightly"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "739adecd444342128b4ef32cbbd8352856cb1651",
+            "version": "1.102.0-nightly"
+          },
+          "name": "rustc 1.102.0-nightly"
+        }
+      ],
+      "topics": [
+        "cargo",
+        "cargo/config",
+        "rustc",
+        "rustc/sourcemap",
+        "rust",
+        "security",
+        "verification"
+      ]
+    },
     "cargo-profile-and-compiler-flag-census-in-the-wild": {
       "observed_at": "2026-11-13",
       "subjects": [
@@ -52613,6 +52659,39 @@
         "tooling/ci"
       ]
     },
+    "github-cross-repo-reusable-workflows-fulcio-oid-policy-and-ruleset-split": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "github/docs",
+            "revision": "6c6156e23d1f3cd3a4425a4d1b0575c101895c78"
+          },
+          "name": "github/docs ruleset and reusable workflow specifications"
+        },
+        {
+          "identity": {
+            "repository": "cli/cli",
+            "revision": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+            "version": "2.103.3"
+          },
+          "name": "GitHub CLI (cli/cli) attestation verifier"
+        },
+        {
+          "identity": {
+            "path": "docs/oid-info.md",
+            "repository": "sigstore/fulcio",
+            "revision": "1f2ca20735273e08fa82da1b88029cdc1733d88d"
+          },
+          "name": "Sigstore Fulcio X.509 OID specification"
+        }
+      ],
+      "topics": [
+        "security",
+        "vcs",
+        "tooling"
+      ]
+    },
     "github-merge-group-workflow-origin-check-spoofing-and-review-deception": {
       "observed_at": "2026-12-10",
       "subjects": [
@@ -66980,6 +67059,50 @@
         "rust/unsafe",
         "verification/soundness",
         "verification/tcb-audit"
+      ]
+    },
+    "lean4-direct-cone-export-spec-representation-and-six-checker-matrix": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "leanprover/lean4",
+            "revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+            "version": "4.35.0"
+          },
+          "name": "Lean 4 v4.35.0 toolchain"
+        },
+        {
+          "identity": {
+            "lean_revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+            "name": "lean4export",
+            "version": "3.1.0"
+          },
+          "name": "lean4export NDJSON v3.1.0"
+        },
+        {
+          "identity": {
+            "bundle": "leanprover/lean4 v4.35.0",
+            "name": "nanoda_bin",
+            "version": "0.4.19"
+          },
+          "name": "nanoda_bin 0.4.19"
+        },
+        {
+          "identity": {
+            "bundle": "leanprover/lean4 v4.35.0",
+            "lean_revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+          },
+          "name": "con-ron, con-leche, leanchecker, leanchecker-paranoid, lean4lean (v4.35.0 bundle)"
+        }
+      ],
+      "topics": [
+        "lean",
+        "lean/kernel",
+        "lean/export",
+        "verification",
+        "compilers",
+        "security"
       ]
     },
     "lean4-elaboration-vacuity-systemverilog-widths-and-defi-rounding-traps": {

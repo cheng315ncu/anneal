@@ -1,0 +1,33 @@
+{
+  "topics": [
+    "security",
+    "vcs",
+    "tooling"
+  ],
+  "subjects": [
+    {
+      "name": "github/docs ruleset and reusable workflow specifications",
+      "identity": {
+        "repository": "github/docs",
+        "revision": "6c6156e23d1f3cd3a4425a4d1b0575c101895c78"
+      }
+    },
+    {
+      "name": "GitHub CLI (cli/cli) attestation verifier",
+      "identity": {
+        "repository": "cli/cli",
+        "revision": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+        "version": "2.103.3"
+      }
+    },
+    {
+      "name": "Sigstore Fulcio X.509 OID specification",
+      "identity": {
+        "repository": "sigstore/fulcio",
+        "revision": "1f2ca20735273e08fa82da1b88029cdc1733d88d",
+        "path": "docs/oid-info.md"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}
