@@ -1,0 +1,14 @@
+name = "lean_probe"
+version = "0.1.0"
+
+[[lean_lib]]
+name = "SpecBase"
+
+[[lean_lib]]
+name = "Expected"
+
+[[lean_lib]]
+name = "Helpers"
+
+[[lean_lib]]
+name = "Proof"

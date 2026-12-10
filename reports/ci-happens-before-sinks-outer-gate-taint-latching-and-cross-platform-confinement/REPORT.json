@@ -1,0 +1,93 @@
+{
+  "topics": [
+    "build/sandboxing",
+    "security/ci-isolation",
+    "security/happens-before-sinks",
+    "security/outer-gate-confinement",
+    "security/process-isolation",
+    "systems/cross-platform-sandboxing",
+    "systems/linux-namespaces",
+    "tooling/github-actions"
+  ],
+  "subjects": [
+    {
+      "name": "GitHub Actions Runner",
+      "identity": {
+        "repository": "actions/runner",
+        "revision": "75697f7df6b1104a47f8109b276e38f700fd921f"
+      }
+    },
+    {
+      "name": "GitHub Actions Runner Images",
+      "identity": {
+        "repository": "actions/runner-images",
+        "revision": "1937559d16e74ef8152d9c781d2ebafd2501d8b5",
+        "images": "ubuntu-24.04 (20261129.29.1), macos-15-arm64 (20261130.0572.1), windows-2025 (20261129.346.1), windows-2022 (20261129.381.1)"
+      }
+    },
+    {
+      "name": "GitHub Actions Toolkit (@actions/artifact)",
+      "identity": {
+        "repository": "actions/toolkit",
+        "revision": "0c3a9c332b678ff1e776f93d728a4ad279803abe"
+      }
+    },
+    {
+      "name": "GitHub Actions upload-artifact",
+      "identity": {
+        "repository": "actions/upload-artifact",
+        "revision": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+      }
+    },
+    {
+      "name": "GitHub Actions cache",
+      "identity": {
+        "repository": "actions/cache",
+        "revision": "3edfce9056124e459a23f683a21433670d47daca"
+      }
+    },
+    {
+      "name": "GitHub Actions Official Documentation",
+      "identity": {
+        "repository": "github/docs",
+        "revision": "e43a105eb84144fe80372af4121f633069a54327"
+      }
+    },
+    {
+      "name": "Sigstore Rekor Transparency Log",
+      "identity": {
+        "repository": "sigstore/rekor",
+        "revision": "74ade1158c7debdb838966981d7bfda830d77a1c"
+      }
+    },
+    {
+      "name": "bubblewrap",
+      "identity": {
+        "repository": "containers/bubblewrap",
+        "revision": "10041dc38b56305317862a0f69d61f8f2113f774",
+        "executed_version": "0.12.0"
+      }
+    },
+    {
+      "name": "Linux kernel process-isolation interfaces (Yama, Landlock, openat2, TIOCSTI, OOM)",
+      "identity": {
+        "repository": "torvalds/linux",
+        "versions": "v6.2, v6.8, v6.12 (source); 7.1.6 x86_64 (executed)"
+      }
+    },
+    {
+      "name": "Apple macOS Seatbelt / Virtualization.framework / Containerization",
+      "identity": {
+        "repositories": "apple/container@1c16a0e33a22d71f9a0e3fb94dcc74ad08748476, apple/containerization@6cb6f84610bcd3fc6a35d9175fc6fc78d673c1ce",
+        "os_interfaces": "macOS sandbox_init(3) / sandbox-exec(1), Virtualization.framework"
+      }
+    },
+    {
+      "name": "Microsoft Windows Win32 Process Isolation Primitives",
+      "identity": {
+        "os_interfaces": "CreateRestrictedToken, Job Objects (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE), AppContainer / LPAC, PROC_THREAD_ATTRIBUTE_HANDLE_LIST"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

@@ -1,0 +1,337 @@
+{
+  "observed_at": "2026-12-10",
+  "target_triple": "x86_64-unknown-linux-gnu",
+  "rustc_version": "rustc 1.102.0-nightly (3ef0c22cd 2026-11-11)",
+  "cargo_version": "cargo 1.102.0-nightly (c07ac2c4d 2026-11-06)",
+  "dependency_scope": "normal + build transitive dependencies reachable from root (excluding dev-dependencies)",
+  "measurements": [
+    {
+      "case": "std_only",
+      "root_versions": {},
+      "transitive_crates": 0,
+      "custom_build_count": 0,
+      "proc_macro_count": 0,
+      "custom_build_crates": [],
+      "proc_macro_crates": []
+    },
+    {
+      "case": "anyhow",
+      "root_versions": {
+        "anyhow": "1.0.105"
+      },
+      "transitive_crates": 1,
+      "custom_build_count": 1,
+      "proc_macro_count": 0,
+      "custom_build_crates": [
+        "anyhow"
+      ],
+      "proc_macro_crates": []
+    },
+    {
+      "case": "serde_no_derive",
+      "root_versions": {
+        "serde": "1.0.230"
+      },
+      "transitive_crates": 2,
+      "custom_build_count": 2,
+      "proc_macro_count": 0,
+      "custom_build_crates": [
+        "serde",
+        "serde_core"
+      ],
+      "proc_macro_crates": []
+    },
+    {
+      "case": "clap_no_derive",
+      "root_versions": {
+        "clap": "4.6.10"
+      },
+      "transitive_crates": 4,
+      "custom_build_count": 0,
+      "proc_macro_count": 0,
+      "custom_build_crates": [],
+      "proc_macro_crates": []
+    },
+    {
+      "case": "thiserror",
+      "root_versions": {
+        "thiserror": "2.0.21"
+      },
+      "transitive_crates": 6,
+      "custom_build_count": 3,
+      "proc_macro_count": 1,
+      "custom_build_crates": [
+        "proc-macro2",
+        "quote",
+        "thiserror"
+      ],
+      "proc_macro_crates": [
+        "thiserror-impl"
+      ]
+    },
+    {
+      "case": "sha2",
+      "root_versions": {
+        "sha2": "0.10.9"
+      },
+      "transitive_crates": 9,
+      "custom_build_count": 1,
+      "proc_macro_count": 0,
+      "custom_build_crates": [
+        "generic-array"
+      ],
+      "proc_macro_crates": []
+    },
+    {
+      "case": "serde_json_with_derive",
+      "root_versions": {
+        "serde": "1.0.230",
+        "serde_json": "1.0.157"
+      },
+      "transitive_crates": 11,
+      "custom_build_count": 6,
+      "proc_macro_count": 1,
+      "custom_build_crates": [
+        "proc-macro2",
+        "quote",
+        "serde",
+        "serde_core",
+        "serde_json",
+        "zmij"
+      ],
+      "proc_macro_crates": [
+        "serde_derive"
+      ]
+    },
+    {
+      "case": "toml",
+      "root_versions": {
+        "serde": "1.0.230",
+        "toml": "0.8.23"
+      },
+      "transitive_crates": 12,
+      "custom_build_count": 2,
+      "proc_macro_count": 0,
+      "custom_build_crates": [
+        "serde",
+        "serde_core"
+      ],
+      "proc_macro_crates": []
+    },
+    {
+      "case": "clap_derive",
+      "root_versions": {
+        "clap": "4.6.10"
+      },
+      "transitive_crates": 17,
+      "custom_build_count": 2,
+      "proc_macro_count": 1,
+      "custom_build_crates": [
+        "proc-macro2",
+        "quote"
+      ],
+      "proc_macro_crates": [
+        "clap_derive"
+      ]
+    },
+    {
+      "case": "rustls",
+      "root_versions": {
+        "rustls": "0.23.48"
+      },
+      "transitive_crates": 22,
+      "custom_build_count": 5,
+      "proc_macro_count": 0,
+      "custom_build_crates": [
+        "aws-lc-rs",
+        "aws-lc-sys",
+        "libc",
+        "ring",
+        "rustls"
+      ],
+      "proc_macro_crates": []
+    },
+    {
+      "case": "ed25519_dalek",
+      "root_versions": {
+        "ed25519-dalek": "2.2.0",
+        "serde": "1.0.230",
+        "sha2": "0.10.9"
+      },
+      "transitive_crates": 32,
+      "custom_build_count": 7,
+      "proc_macro_count": 1,
+      "custom_build_crates": [
+        "curve25519-dalek",
+        "generic-array",
+        "libc",
+        "proc-macro2",
+        "quote",
+        "serde",
+        "serde_core"
+      ],
+      "proc_macro_crates": [
+        "curve25519-dalek-derive"
+      ]
+    },
+    {
+      "case": "git2",
+      "root_versions": {
+        "git2": "0.20.4",
+        "serde": "1.0.230"
+      },
+      "transitive_crates": 51,
+      "custom_build_count": 11,
+      "proc_macro_count": 4,
+      "custom_build_crates": [
+        "icu_normalizer_data",
+        "icu_properties_data",
+        "libc",
+        "libgit2-sys",
+        "libssh2-sys",
+        "libz-sys",
+        "openssl-sys",
+        "proc-macro2",
+        "quote",
+        "serde",
+        "serde_core"
+      ],
+      "proc_macro_crates": [
+        "displaydoc",
+        "yoke-derive",
+        "zerofrom-derive",
+        "zerovec-derive"
+      ]
+    },
+    {
+      "case": "reqwest_rustls",
+      "root_versions": {
+        "reqwest": "0.12.28",
+        "rustls": "0.23.48",
+        "serde": "1.0.230",
+        "thiserror": "2.0.21"
+      },
+      "transitive_crates": 102,
+      "custom_build_count": 15,
+      "proc_macro_count": 5,
+      "custom_build_crates": [
+        "cpufeatures",
+        "getrandom",
+        "httparse",
+        "icu_normalizer_data",
+        "icu_properties_data",
+        "libc",
+        "proc-macro2",
+        "quinn",
+        "quinn-udp",
+        "quote",
+        "ring",
+        "rustls",
+        "serde",
+        "serde_core",
+        "thiserror"
+      ],
+      "proc_macro_crates": [
+        "displaydoc",
+        "thiserror-impl",
+        "yoke-derive",
+        "zerofrom-derive",
+        "zerovec-derive"
+      ]
+    },
+    {
+      "case": "gix",
+      "root_versions": {
+        "gix": "0.70.0",
+        "serde": "1.0.230",
+        "thiserror": "2.0.21"
+      },
+      "transitive_crates": 172,
+      "custom_build_count": 19,
+      "proc_macro_count": 9,
+      "custom_build_crates": [
+        "ahash",
+        "crc32fast",
+        "crossbeam-utils",
+        "encoding_rs",
+        "filetime",
+        "getrandom",
+        "icu_normalizer_data",
+        "icu_properties_data",
+        "libc",
+        "parking_lot_core",
+        "proc-macro2",
+        "quote",
+        "rustix",
+        "rustversion",
+        "serde",
+        "serde_core",
+        "signal-hook",
+        "thiserror",
+        "zerocopy"
+      ],
+      "proc_macro_crates": [
+        "displaydoc",
+        "jiff-static",
+        "maybe-async",
+        "multiversion_no_op",
+        "rustversion",
+        "thiserror-impl",
+        "yoke-derive",
+        "zerofrom-derive",
+        "zerovec-derive"
+      ]
+    },
+    {
+      "case": "bundle_cli_crypto_toml_json",
+      "root_versions": {
+        "anyhow": "1.0.105",
+        "clap": "4.6.10",
+        "ed25519-dalek": "2.2.0",
+        "serde": "1.0.230",
+        "serde_json": "1.0.157",
+        "sha2": "0.10.9",
+        "toml": "0.8.23"
+      },
+      "transitive_crates": 61,
+      "custom_build_count": 10,
+      "proc_macro_count": 3
+    },
+    {
+      "case": "bundle_plus_git2_reqwest",
+      "root_versions": {
+        "anyhow": "1.0.105",
+        "clap": "4.6.10",
+        "ed25519-dalek": "2.2.0",
+        "git2": "0.20.4",
+        "reqwest": "0.12.28",
+        "rustls": "0.23.48",
+        "serde": "1.0.230",
+        "serde_json": "1.0.157",
+        "sha2": "0.10.9",
+        "thiserror": "2.0.21",
+        "toml": "0.8.23"
+      },
+      "transitive_crates": 160,
+      "custom_build_count": 24,
+      "proc_macro_count": 8
+    },
+    {
+      "case": "bundle_plus_gix",
+      "root_versions": {
+        "anyhow": "1.0.105",
+        "clap": "4.6.10",
+        "ed25519-dalek": "2.2.0",
+        "gix": "0.70.0",
+        "serde": "1.0.230",
+        "serde_json": "1.0.157",
+        "sha2": "0.10.9",
+        "thiserror": "2.0.21",
+        "toml": "0.8.23"
+      },
+      "transitive_crates": 220,
+      "custom_build_count": 24,
+      "proc_macro_count": 12
+    }
+  ]
+}

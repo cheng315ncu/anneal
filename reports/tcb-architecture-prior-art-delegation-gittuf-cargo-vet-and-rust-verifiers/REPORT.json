@@ -1,0 +1,182 @@
+{
+  "topics": [
+    "verification/tcb-architecture",
+    "verification/rust-verifiers",
+    "security/delegation-and-anti-rollback",
+    "vcs/gittuf",
+    "cargo/vet-and-dependency-footprint",
+    "tooling/reproducible-builds-and-code-review"
+  ],
+  "subjects": [
+    {
+      "name": "gittuf specification and implementation",
+      "identity": {
+        "repository": "gittuf/gittuf",
+        "revision": "f05be50b86dea05f961bde54761d09bd18f4c56c"
+      }
+    },
+    {
+      "name": "gittuf NDSS 2025 paper",
+      "identity": {
+        "doi": "10.14722/ndss.2025.241008",
+        "publication": "NDSS Symposium 2025"
+      }
+    },
+    {
+      "name": "cargo-vet supply-chain auditing tool",
+      "identity": {
+        "repository": "mozilla/cargo-vet",
+        "revision": "edb2365bdba26f4b68a9541e965e3cd1fd16da11"
+      }
+    },
+    {
+      "name": "Verus Rust verifier and cargo-verus",
+      "identity": {
+        "repository": "verus-lang/verus",
+        "revision": "c2e19315d036cd0764d30c7f1b487ef10695bbdc"
+      }
+    },
+    {
+      "name": "Kani Rust model checker",
+      "identity": {
+        "repository": "model-checking/kani",
+        "revision": "2ab619d529aca4f3f24a175a4874adc0ae5b3f02"
+      }
+    },
+    {
+      "name": "Creusot Rust deductive verifier",
+      "identity": {
+        "repository": "creusot-rs/creusot",
+        "revision": "3e9a5bf8000b59f31458c2ef5bcc28b88b7d711e"
+      }
+    },
+    {
+      "name": "Aeneas Rust verification toolchain",
+      "identity": {
+        "repository": "AeneasVerif/aeneas",
+        "revision": "0a8562fa5bf989a4ecfd7d89af51f6b70509142b"
+      }
+    },
+    {
+      "name": "Charon MIR-to-LLBC frontend",
+      "identity": {
+        "repository": "AeneasVerif/charon",
+        "revision": "9b4e63c09acd66c161d1402c8f16f0fc720e2985"
+      }
+    },
+    {
+      "name": "RefinedRust foundational verifier papers and artifact",
+      "identity": {
+        "doi": "10.1145/3656422",
+        "zenodo": "21636474"
+      }
+    },
+    {
+      "name": "seL4 microkernel repository",
+      "identity": {
+        "repository": "seL4/seL4",
+        "revision": "6afa59fbcddffdb7029ab5559c10a0cad5caaa74"
+      }
+    },
+    {
+      "name": "seL4 L4.verified proof repository",
+      "identity": {
+        "repository": "seL4/l4v",
+        "revision": "302d892d9c2061cf81a74658fa692616c978b505"
+      }
+    },
+    {
+      "name": "seL4 verification manifest",
+      "identity": {
+        "repository": "seL4/verification-manifest",
+        "revision": "2bd73f43c1e60a995ab247ed6df825b8ff2474a5"
+      }
+    },
+    {
+      "name": "seL4 binary translation validation paper",
+      "identity": {
+        "doi": "10.1145/2462156.2462183",
+        "publication": "PLDI 2013"
+      }
+    },
+    {
+      "name": "Lean 4 compiler and kernel repository",
+      "identity": {
+        "repository": "leanprover/lean4",
+        "revision": "5e4354dad84268120db5611aac22741f655109ad"
+      }
+    },
+    {
+      "name": "mathlib4 formal mathematics library",
+      "identity": {
+        "repository": "leanprover-community/mathlib4",
+        "revision": "c023b122913af98d2d33f8f20ace221de3b6688b"
+      }
+    },
+    {
+      "name": "Sigstore TUF root-signing repository",
+      "identity": {
+        "repository": "sigstore/root-signing",
+        "revision": "76fb086487d6f3777a43a4c058f4f19b8383d7c8"
+      }
+    },
+    {
+      "name": "CompCert verified compiler overview paper",
+      "identity": {
+        "doi": "10.1145/1538788.1538814",
+        "publication": "Communications of the ACM, 2009"
+      }
+    },
+    {
+      "name": "Csmith empirical compiler bug study",
+      "identity": {
+        "doi": "10.1145/1993498.1993532",
+        "publication": "PLDI 2011"
+      }
+    },
+    {
+      "name": "Bitcoin Core Guix bootstrappable build scripts",
+      "identity": {
+        "repository": "bitcoin/bitcoin",
+        "revision": "f3136990412781b6d7e95ee34d405712fe6559a8"
+      }
+    },
+    {
+      "name": "Bitcoin Core Guix multi-party attestations repository",
+      "identity": {
+        "repository": "bitcoin-core/guix.sigs",
+        "revision": "a1eea776d3eba1e292ed97e40ee345fc83930a4d"
+      }
+    },
+    {
+      "name": "rebuilderd independent package rebuilder",
+      "identity": {
+        "repository": "kpcyrd/rebuilderd",
+        "revision": "ade3aa81604b59410e39f04b10707c4ad26bc56a"
+      }
+    },
+    {
+      "name": "Bacchelli and Bird ICSE 2013 modern code review study",
+      "identity": {
+        "doi": "10.1109/ICSE.2013.6606617",
+        "publication": "ICSE 2013"
+      }
+    },
+    {
+      "name": "Rigby and Bird ESEC/FSE 2013 peer review convergence study",
+      "identity": {
+        "doi": "10.1145/2491411.2491444",
+        "publication": "ESEC/FSE 2013"
+      }
+    },
+    {
+      "name": "Rust Cargo crates.io dependency graph resolution",
+      "identity": {
+        "toolchain": "rustc 1.102.0-nightly (3ef0c22cd 2026-11-11)",
+        "cargo": "cargo 1.102.0-nightly (c07ac2c4d 2026-11-06)",
+        "target": "x86_64-unknown-linux-gnu"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

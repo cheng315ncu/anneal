@@ -1,0 +1,122 @@
+{
+  "topics": [
+    "build/reproducibility",
+    "security/archive-extraction",
+    "security/filesystem-toctou",
+    "security/parser-differentials",
+    "security/supply-chain",
+    "systems/elf-loader",
+    "tooling/bash",
+    "tooling/python",
+    "vcs/git"
+  ],
+  "subjects": [
+    {
+      "name": "CPython",
+      "identity": {
+        "repository": "python/cpython",
+        "version": "3.13.18"
+      }
+    },
+    {
+      "name": "PEP 552 (Deterministic pycs)",
+      "identity": {
+        "specification": "PEP 552",
+        "url": "https://peps.python.org/pep-0552/"
+      }
+    },
+    {
+      "name": "PEP 706 (Filter for tarfile.extractall)",
+      "identity": {
+        "specification": "PEP 706",
+        "url": "https://peps.python.org/pep-0706/"
+      }
+    },
+    {
+      "name": "GNU Bash",
+      "identity": {
+        "project": "GNU Bash",
+        "version": "5.3.9"
+      }
+    },
+    {
+      "name": "GNU tar",
+      "identity": {
+        "project": "GNU tar",
+        "version": "1.35"
+      }
+    },
+    {
+      "name": "Git",
+      "identity": {
+        "repository": "git/git",
+        "version": "2.56.1"
+      }
+    },
+    {
+      "name": "jq",
+      "identity": {
+        "repository": "jqlang/jq",
+        "version": "1.8.2"
+      }
+    },
+    {
+      "name": "PyYAML",
+      "identity": {
+        "repository": "yaml/pyyaml",
+        "version": "6.0.3"
+      }
+    },
+    {
+      "name": "GNU GCC",
+      "identity": {
+        "project": "GCC",
+        "version": "15.2.0"
+      }
+    },
+    {
+      "name": "Linux kernel openat2 interface",
+      "identity": {
+        "architecture": "x86_64",
+        "interface": "openat2(2) (Linux >= 5.6)",
+        "kernel_version": "7.1.6"
+      }
+    },
+    {
+      "name": "RFC 8259 (JSON Data Interchange Format)",
+      "identity": {
+        "specification": "RFC 8259",
+        "url": "https://datatracker.ietf.org/doc/html/rfc8259"
+      }
+    },
+    {
+      "name": "YAML 1.2.2 Specification",
+      "identity": {
+        "specification": "YAML 1.2.2",
+        "url": "https://yaml.org/spec/1.2.2/"
+      }
+    },
+    {
+      "name": "TOML v1.0.0 Specification",
+      "identity": {
+        "specification": "TOML v1.0.0",
+        "url": "https://toml.io/en/v1.0.0"
+      }
+    },
+    {
+      "name": "POSIX PAX Archive Format",
+      "identity": {
+        "format": "PAX extended headers",
+        "specification": "IEEE Std 1003.1-2024 (POSIX.1-2024) pax"
+      }
+    },
+    {
+      "name": "Rust tar and async-tar Security Advisories",
+      "identity": {
+        "advisories": "RUSTSEC-2025-0110, RUSTSEC-2025-0111, RUSTSEC-2026-0066, RUSTSEC-2026-0068",
+        "cves": "CVE-2025-62518, CVE-2026-32766, CVE-2026-33055"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

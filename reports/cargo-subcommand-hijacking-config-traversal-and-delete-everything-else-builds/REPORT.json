@@ -1,0 +1,78 @@
+{
+  "topics": [
+    "build/hermeticity",
+    "build/isolation",
+    "cargo",
+    "cargo/aliases",
+    "cargo/build-scripts",
+    "cargo/config",
+    "cargo/install",
+    "cargo/lockfile",
+    "cargo/package",
+    "cargo/workspaces",
+    "rustc/dep-info",
+    "rustc/proc-macros",
+    "security/build-isolation",
+    "security/supply-chain",
+    "tooling/rustup"
+  ],
+  "subjects": [
+    {
+      "name": "Cargo",
+      "identity": {
+        "repository": "rust-lang/cargo",
+        "revision": "c07ac2c4d12237effc4b94f4543769b421790045",
+        "version": "1.102.0-nightly"
+      }
+    },
+    {
+      "name": "Cargo",
+      "identity": {
+        "repository": "rust-lang/cargo",
+        "revision": "3acc79c0c841844675bc53a605922dbfc441e750",
+        "version": "1.100.0"
+      }
+    },
+    {
+      "name": "Cargo",
+      "identity": {
+        "repository": "rust-lang/cargo",
+        "revision": "5f94df4789f005f9a352888e8355ffc645b7ed0e",
+        "version": "1.99.1"
+      }
+    },
+    {
+      "name": "Cargo",
+      "identity": {
+        "repository": "rust-lang/cargo",
+        "revision": "5ffbef3211a8c378857905775a15c5b32a174d3b",
+        "version": "1.83.0"
+      }
+    },
+    {
+      "name": "rustc",
+      "identity": {
+        "repository": "rust-lang/rust",
+        "revision": "3ef0c22cdb86ac42dc6b8f0f1ec36857daa6f2a1",
+        "version": "1.102.0-nightly"
+      }
+    },
+    {
+      "name": "rustc",
+      "identity": {
+        "repository": "rust-lang/rust",
+        "revision": "0ef1bc386059596dada8fb65b50425aab2ea637a",
+        "version": "1.100.0"
+      }
+    },
+    {
+      "name": "rustup",
+      "identity": {
+        "repository": "rust-lang/rustup",
+        "revision": "edbc831cec44dc2858a4a4dce768c74361d027dc",
+        "version": "1.29.3"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

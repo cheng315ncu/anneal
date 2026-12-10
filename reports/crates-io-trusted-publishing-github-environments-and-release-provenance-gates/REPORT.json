@@ -1,0 +1,104 @@
+{
+  "topics": [
+    "build/toolchains",
+    "cargo/crates-io",
+    "cargo/distribution",
+    "cargo/trusted-publishing",
+    "security/attestations",
+    "security/provenance",
+    "security/supply-chain",
+    "tooling/release-gates",
+    "vcs/github-environments",
+    "vcs/github-rulesets"
+  ],
+  "subjects": [
+    {
+      "name": "crates.io server and Trusted Publishing implementation",
+      "identity": {
+        "repository": "rust-lang/crates.io",
+        "revision": "cbbc11ac14747909a2ca3a390e192f80190e0f4c"
+      }
+    },
+    {
+      "name": "crates-io-auth-action",
+      "identity": {
+        "repository": "rust-lang/crates-io-auth-action",
+        "revision": "1c0b74064207b121c656e503307dd9efbf11d4b3"
+      }
+    },
+    {
+      "name": "Rust RFC 3691: Trusted Publishing for crates.io",
+      "identity": {
+        "repository": "rust-lang/rfcs",
+        "path": "text/3691-trusted-publishing-cratesio.md",
+        "git_blob_sha": "469e9f7675abe4f6ac1b69885b189988ea82b5f6"
+      }
+    },
+    {
+      "name": "GitHub documentation and REST OpenAPI specification",
+      "identity": {
+        "repository": "github/docs",
+        "revision": "e43a105eb84144fe80372af4121f633069a54327",
+        "rest_api_schema": "fpt-2026-03-10"
+      }
+    },
+    {
+      "name": "GitHub REST API (live public endpoints)",
+      "identity": {
+        "endpoint": "https://api.github.com",
+        "api_version": "2022-11-28",
+        "probed_repositories": "rust-lang/rust, rust-lang/crates.io, rust-lang/rustup, cli/cli, leanprover/lean4"
+      }
+    },
+    {
+      "name": "Sigstore Fulcio X.509 OID specification",
+      "identity": {
+        "repository": "sigstore/fulcio",
+        "revision": "1f2ca20735273e08fa82da1b88029cdc1733d88d"
+      }
+    },
+    {
+      "name": "Cargo",
+      "identity": {
+        "repository": "rust-lang/cargo",
+        "revision": "6aa769575247f8c55684fae33885e457205174a4"
+      }
+    },
+    {
+      "name": "cargo-binstall",
+      "identity": {
+        "repository": "cargo-bins/cargo-binstall",
+        "revision": "d8bad1897aea8d5fad40a74b8b94a7d9c3cd8b6a"
+      }
+    },
+    {
+      "name": "rustup",
+      "identity": {
+        "repository": "rust-lang/rustup",
+        "revision": "94b41dce054ce89dfdea06d639df6a33f0b5c01a"
+      }
+    },
+    {
+      "name": "elan",
+      "identity": {
+        "repository": "leanprover/elan",
+        "revision": "a39a93da45933cf1244b1cda1a300b5804366a15"
+      }
+    },
+    {
+      "name": "Lean 4 GitHub Release artifacts",
+      "identity": {
+        "repository": "leanprover/lean4",
+        "tag": "v4.36.0"
+      }
+    },
+    {
+      "name": "cargo-auditable",
+      "identity": {
+        "repository": "rust-secure-code/cargo-auditable",
+        "revision": "74ae287406c16070a2410bd0b9791cd515ca9e16"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

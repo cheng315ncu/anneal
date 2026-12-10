@@ -1,0 +1,63 @@
+{
+  "topics": [
+    "security/ci",
+    "security/supply-chain",
+    "tooling/ci",
+    "vcs/git",
+    "vcs/github"
+  ],
+  "subjects": [
+    {
+      "name": "GitHub Docs",
+      "identity": {
+        "repository": "github/docs",
+        "revision": "e43a105eb84144fe80372af4121f633069a54327"
+      }
+    },
+    {
+      "name": "GitHub REST API Description",
+      "identity": {
+        "repository": "github/rest-api-description",
+        "revision": "601d38e6d1ede5c41c063b66321f0fc997f75c3d",
+        "schema": "descriptions/api.github.com/api.github.com.2026-03-10.json"
+      }
+    },
+    {
+      "name": "GitHub Actions Runner",
+      "identity": {
+        "repository": "actions/runner",
+        "revision": "75697f7df6b1104a47f8109b276e38f700fd921f"
+      }
+    },
+    {
+      "name": "GitHub Linguist",
+      "identity": {
+        "repository": "github-linguist/linguist",
+        "revision": "ebda35ed17a8c60935e25f0a9845507b1417e479"
+      }
+    },
+    {
+      "name": "GitHub GraphQL API and GitHub Advisory Database",
+      "identity": {
+        "endpoints": "https://api.github.com/graphql, https://api.github.com/advisories",
+        "advisories": "GHSA-mrrh-fwg8-r2c3 (CVE-2025-30066), GHSA-qmg3-hpqr-gqvc (CVE-2025-30154)"
+      }
+    },
+    {
+      "name": "GitHub Actions Live Public Workflow Runs",
+      "identity": {
+        "endpoints": "https://api.github.com",
+        "probed_runs": "bevyengine/bevy#47497285677 (merge_group), bevyengine/bevy#48659487128 (fork pull_request), cli/cli#48600772739 (same-repo pull_request)"
+      }
+    },
+    {
+      "name": "Git",
+      "identity": {
+        "tool": "git",
+        "version": "2.56.1",
+        "platform": "x86_64-linux"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

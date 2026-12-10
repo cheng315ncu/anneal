@@ -1,0 +1,50 @@
+{
+  "topics": [
+    "lean/runtime-escapes",
+    "lean/compiler-tcb",
+    "lake/execution-surfaces",
+    "tooling/elan",
+    "security/trust-boundaries",
+    "verification/audit"
+  ],
+  "subjects": [
+    {
+      "name": "Lean 4 and Lake (primary observed toolchain)",
+      "identity": {
+        "repository": "leanprover/lean4",
+        "revision": "3b0f2862196c6a8af9eb0025ee650252694013dd",
+        "version": "v4.28.0-rc1",
+        "lake_version": "5.0.0-src+3b0f286",
+        "target": "x86_64-unknown-linux-gnu"
+      }
+    },
+    {
+      "name": "Lean 4 and Lake (cross-checked newer release)",
+      "identity": {
+        "repository": "leanprover/lean4",
+        "revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "version": "v4.35.0",
+        "lake_version": "5.0.0-src+eb6cafb",
+        "target": "x86_64-unknown-linux-gnu"
+      }
+    },
+    {
+      "name": "elan Lean version manager",
+      "identity": {
+        "repository": "leanprover/elan",
+        "revision": "3d5138e1526a569a23901b8ee559032793cf445e",
+        "version": "4.2.1"
+      }
+    },
+    {
+      "name": "rustc Unicode/Trojan Source lint comparator",
+      "identity": {
+        "repository": "rust-lang/rust",
+        "revision": "3ef0c22cd",
+        "version": "1.102.0-nightly",
+        "target": "x86_64-unknown-linux-gnu"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

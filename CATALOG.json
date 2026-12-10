@@ -26905,6 +26905,84 @@
         "zerocopy/workspaces"
       ]
     },
+    "cargo-subcommand-hijacking-config-traversal-and-delete-everything-else-builds": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "rust-lang/cargo",
+            "revision": "c07ac2c4d12237effc4b94f4543769b421790045",
+            "version": "1.102.0-nightly"
+          },
+          "name": "Cargo"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/cargo",
+            "revision": "3acc79c0c841844675bc53a605922dbfc441e750",
+            "version": "1.100.0"
+          },
+          "name": "Cargo"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/cargo",
+            "revision": "5f94df4789f005f9a352888e8355ffc645b7ed0e",
+            "version": "1.99.1"
+          },
+          "name": "Cargo"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/cargo",
+            "revision": "5ffbef3211a8c378857905775a15c5b32a174d3b",
+            "version": "1.83.0"
+          },
+          "name": "Cargo"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "3ef0c22cdb86ac42dc6b8f0f1ec36857daa6f2a1",
+            "version": "1.102.0-nightly"
+          },
+          "name": "rustc"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "0ef1bc386059596dada8fb65b50425aab2ea637a",
+            "version": "1.100.0"
+          },
+          "name": "rustc"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rustup",
+            "revision": "edbc831cec44dc2858a4a4dce768c74361d027dc",
+            "version": "1.29.3"
+          },
+          "name": "rustup"
+        }
+      ],
+      "topics": [
+        "build/hermeticity",
+        "build/isolation",
+        "cargo",
+        "cargo/aliases",
+        "cargo/build-scripts",
+        "cargo/config",
+        "cargo/install",
+        "cargo/lockfile",
+        "cargo/package",
+        "cargo/workspaces",
+        "rustc/dep-info",
+        "rustc/proc-macros",
+        "security/build-isolation",
+        "security/supply-chain",
+        "tooling/rustup"
+      ]
+    },
     "cargo-unit-graphs-feature-resolution-and-rustc-invocations": {
       "observed_at": "2026-10-03",
       "subjects": [
@@ -28776,6 +28854,99 @@
         "cargo",
         "cargo/caching",
         "tooling/ci"
+      ]
+    },
+    "ci-happens-before-sinks-outer-gate-taint-latching-and-cross-platform-confinement": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "actions/runner",
+            "revision": "75697f7df6b1104a47f8109b276e38f700fd921f"
+          },
+          "name": "GitHub Actions Runner"
+        },
+        {
+          "identity": {
+            "images": "ubuntu-24.04 (20261129.29.1), macos-15-arm64 (20261130.0572.1), windows-2025 (20261129.346.1), windows-2022 (20261129.381.1)",
+            "repository": "actions/runner-images",
+            "revision": "1937559d16e74ef8152d9c781d2ebafd2501d8b5"
+          },
+          "name": "GitHub Actions Runner Images"
+        },
+        {
+          "identity": {
+            "repository": "actions/toolkit",
+            "revision": "0c3a9c332b678ff1e776f93d728a4ad279803abe"
+          },
+          "name": "GitHub Actions Toolkit (@actions/artifact)"
+        },
+        {
+          "identity": {
+            "repository": "actions/upload-artifact",
+            "revision": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+          },
+          "name": "GitHub Actions upload-artifact"
+        },
+        {
+          "identity": {
+            "repository": "actions/cache",
+            "revision": "3edfce9056124e459a23f683a21433670d47daca"
+          },
+          "name": "GitHub Actions cache"
+        },
+        {
+          "identity": {
+            "repository": "github/docs",
+            "revision": "e43a105eb84144fe80372af4121f633069a54327"
+          },
+          "name": "GitHub Actions Official Documentation"
+        },
+        {
+          "identity": {
+            "repository": "sigstore/rekor",
+            "revision": "74ade1158c7debdb838966981d7bfda830d77a1c"
+          },
+          "name": "Sigstore Rekor Transparency Log"
+        },
+        {
+          "identity": {
+            "executed_version": "0.12.0",
+            "repository": "containers/bubblewrap",
+            "revision": "10041dc38b56305317862a0f69d61f8f2113f774"
+          },
+          "name": "bubblewrap"
+        },
+        {
+          "identity": {
+            "repository": "torvalds/linux",
+            "versions": "v6.2, v6.8, v6.12 (source); 7.1.6 x86_64 (executed)"
+          },
+          "name": "Linux kernel process-isolation interfaces (Yama, Landlock, openat2, TIOCSTI, OOM)"
+        },
+        {
+          "identity": {
+            "os_interfaces": "macOS sandbox_init(3) / sandbox-exec(1), Virtualization.framework",
+            "repositories": "apple/container@1c16a0e33a22d71f9a0e3fb94dcc74ad08748476, apple/containerization@6cb6f84610bcd3fc6a35d9175fc6fc78d673c1ce"
+          },
+          "name": "Apple macOS Seatbelt / Virtualization.framework / Containerization"
+        },
+        {
+          "identity": {
+            "os_interfaces": "CreateRestrictedToken, Job Objects (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE), AppContainer / LPAC, PROC_THREAD_ATTRIBUTE_HANDLE_LIST"
+          },
+          "name": "Microsoft Windows Win32 Process Isolation Primitives"
+        }
+      ],
+      "topics": [
+        "build/sandboxing",
+        "security/ci-isolation",
+        "security/happens-before-sinks",
+        "security/outer-gate-confinement",
+        "security/process-isolation",
+        "systems/cross-platform-sandboxing",
+        "systems/linux-namespaces",
+        "tooling/github-actions"
       ]
     },
     "ci-performance-tracking-fork-safe-github-pages-dashboards-and-regression-detection": {
@@ -36038,6 +36209,110 @@
         "rustc",
         "rustc/codegen",
         "rustc/mir"
+      ]
+    },
+    "crates-io-trusted-publishing-github-environments-and-release-provenance-gates": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "rust-lang/crates.io",
+            "revision": "cbbc11ac14747909a2ca3a390e192f80190e0f4c"
+          },
+          "name": "crates.io server and Trusted Publishing implementation"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/crates-io-auth-action",
+            "revision": "1c0b74064207b121c656e503307dd9efbf11d4b3"
+          },
+          "name": "crates-io-auth-action"
+        },
+        {
+          "identity": {
+            "git_blob_sha": "469e9f7675abe4f6ac1b69885b189988ea82b5f6",
+            "path": "text/3691-trusted-publishing-cratesio.md",
+            "repository": "rust-lang/rfcs"
+          },
+          "name": "Rust RFC 3691: Trusted Publishing for crates.io"
+        },
+        {
+          "identity": {
+            "repository": "github/docs",
+            "rest_api_schema": "fpt-2026-03-10",
+            "revision": "e43a105eb84144fe80372af4121f633069a54327"
+          },
+          "name": "GitHub documentation and REST OpenAPI specification"
+        },
+        {
+          "identity": {
+            "api_version": "2022-11-28",
+            "endpoint": "https://api.github.com",
+            "probed_repositories": "rust-lang/rust, rust-lang/crates.io, rust-lang/rustup, cli/cli, leanprover/lean4"
+          },
+          "name": "GitHub REST API (live public endpoints)"
+        },
+        {
+          "identity": {
+            "repository": "sigstore/fulcio",
+            "revision": "1f2ca20735273e08fa82da1b88029cdc1733d88d"
+          },
+          "name": "Sigstore Fulcio X.509 OID specification"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/cargo",
+            "revision": "6aa769575247f8c55684fae33885e457205174a4"
+          },
+          "name": "Cargo"
+        },
+        {
+          "identity": {
+            "repository": "cargo-bins/cargo-binstall",
+            "revision": "d8bad1897aea8d5fad40a74b8b94a7d9c3cd8b6a"
+          },
+          "name": "cargo-binstall"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rustup",
+            "revision": "94b41dce054ce89dfdea06d639df6a33f0b5c01a"
+          },
+          "name": "rustup"
+        },
+        {
+          "identity": {
+            "repository": "leanprover/elan",
+            "revision": "a39a93da45933cf1244b1cda1a300b5804366a15"
+          },
+          "name": "elan"
+        },
+        {
+          "identity": {
+            "repository": "leanprover/lean4",
+            "tag": "v4.36.0"
+          },
+          "name": "Lean 4 GitHub Release artifacts"
+        },
+        {
+          "identity": {
+            "repository": "rust-secure-code/cargo-auditable",
+            "revision": "74ae287406c16070a2410bd0b9791cd515ca9e16"
+          },
+          "name": "cargo-auditable"
+        }
+      ],
+      "topics": [
+        "build/toolchains",
+        "cargo/crates-io",
+        "cargo/distribution",
+        "cargo/trusted-publishing",
+        "security/attestations",
+        "security/provenance",
+        "security/supply-chain",
+        "tooling/release-gates",
+        "vcs/github-environments",
+        "vcs/github-rulesets"
       ]
     },
     "creusot-std-prophetic-resolve-perm-containers-and-iterator-laws": {
@@ -52295,6 +52570,69 @@
         "tooling/ci"
       ]
     },
+    "github-merge-group-workflow-origin-check-spoofing-and-review-deception": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "github/docs",
+            "revision": "e43a105eb84144fe80372af4121f633069a54327"
+          },
+          "name": "GitHub Docs"
+        },
+        {
+          "identity": {
+            "repository": "github/rest-api-description",
+            "revision": "601d38e6d1ede5c41c063b66321f0fc997f75c3d",
+            "schema": "descriptions/api.github.com/api.github.com.2026-03-10.json"
+          },
+          "name": "GitHub REST API Description"
+        },
+        {
+          "identity": {
+            "repository": "actions/runner",
+            "revision": "75697f7df6b1104a47f8109b276e38f700fd921f"
+          },
+          "name": "GitHub Actions Runner"
+        },
+        {
+          "identity": {
+            "repository": "github-linguist/linguist",
+            "revision": "ebda35ed17a8c60935e25f0a9845507b1417e479"
+          },
+          "name": "GitHub Linguist"
+        },
+        {
+          "identity": {
+            "advisories": "GHSA-mrrh-fwg8-r2c3 (CVE-2025-30066), GHSA-qmg3-hpqr-gqvc (CVE-2025-30154)",
+            "endpoints": "https://api.github.com/graphql, https://api.github.com/advisories"
+          },
+          "name": "GitHub GraphQL API and GitHub Advisory Database"
+        },
+        {
+          "identity": {
+            "endpoints": "https://api.github.com",
+            "probed_runs": "bevyengine/bevy#47497285677 (merge_group), bevyengine/bevy#48659487128 (fork pull_request), cli/cli#48600772739 (same-repo pull_request)"
+          },
+          "name": "GitHub Actions Live Public Workflow Runs"
+        },
+        {
+          "identity": {
+            "platform": "x86_64-linux",
+            "tool": "git",
+            "version": "2.56.1"
+          },
+          "name": "Git"
+        }
+      ],
+      "topics": [
+        "security/ci",
+        "security/supply-chain",
+        "tooling/ci",
+        "vcs/git",
+        "vcs/github"
+      ]
+    },
     "gkat-bigkat-coalgebraic-automata-and-decidable-cfg-alignment": {
       "observed_at": "2026-11-19",
       "subjects": [
@@ -66657,6 +66995,105 @@
         "verification/proof-certificates"
       ]
     },
+    "lean4-external-kernel-checkers-certificate-size-and-decoupled-verifier-economics": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "leanprover/lean4",
+            "revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+            "version": "v4.35.0"
+          },
+          "name": "Lean 4 toolchain (v4.35.0)"
+        },
+        {
+          "identity": {
+            "repository": "leanprover/lean4",
+            "revision": "7e01a1bf5c70fc6167d49c345d3bf80596e9a79b",
+            "version": "v4.28.0"
+          },
+          "name": "Lean 4 toolchain (v4.28.0, .olean header reference)"
+        },
+        {
+          "identity": {
+            "repository": "leanprover/lean4checker",
+            "revision": "91a7f0e8e9dffe927089f5a6edcfeeb8a0e07709"
+          },
+          "name": "lean4checker"
+        },
+        {
+          "identity": {
+            "format_version": "3.1.0",
+            "repository": "leanprover/lean4export",
+            "revision": "26cd00e9c7aee06dffe313226ada0edafb58a717"
+          },
+          "name": "lean4export"
+        },
+        {
+          "identity": {
+            "repository": "ammkrn/nanoda_lib",
+            "revision": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+            "version": "0.4.33"
+          },
+          "name": "nanoda_lib"
+        },
+        {
+          "identity": {
+            "paper": "arXiv:2403.14064",
+            "repository": "digama0/lean4lean",
+            "revision": "23fd0341e823a332ce5df21a1897c8afcbf34471"
+          },
+          "name": "lean4lean"
+        },
+        {
+          "identity": {
+            "repository": "leanprover/comparator",
+            "revision": "865edc14486c3388e9225daa971da8e157488c3e"
+          },
+          "name": "Comparator"
+        },
+        {
+          "identity": {
+            "repository": "GasStationManager/SafeVerify",
+            "revision": "b291b588a53999a7e837dda61c7dbfe8c550c814"
+          },
+          "name": "SafeVerify"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "3ef0c22cdb86ac42dc6b8f0f1ec36857daa6f2a1",
+            "version": "1.102.0-nightly"
+          },
+          "name": "Rust compiler toolchain (x86_64-unknown-linux-gnu)"
+        },
+        {
+          "identity": {
+            "doi": "10.1145/263699.263712",
+            "venue": "ACM POPL 1997"
+          },
+          "name": "Proof-Carrying Code (Necula 1997)"
+        },
+        {
+          "identity": {
+            "doi": "10.1109/LICS.2001.932501",
+            "venue": "IEEE LICS 2001"
+          },
+          "name": "Foundational Proof-Carrying Code (Appel 2001)"
+        }
+      ],
+      "topics": [
+        "build/scratch-builds",
+        "lean/export-format",
+        "lean/external-checkers",
+        "lean/kernel",
+        "rustc/build-economics",
+        "security/artifact-boundaries",
+        "verification/pcc",
+        "verification/statement-origin",
+        "verification/tcb"
+      ]
+    },
     "lean4-kernel-memory-maxrecdepth-and-per-body-mir-proof-sharding": {
       "observed_at": "2026-11-19",
       "subjects": [
@@ -66855,6 +67292,56 @@
         "lean/elaboration",
         "lean/tactics",
         "lean/codegen"
+      ]
+    },
+    "lean4-lake-elan-runtime-escapes-and-compiled-checker-tcb-boundaries": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "lake_version": "5.0.0-src+3b0f286",
+            "repository": "leanprover/lean4",
+            "revision": "3b0f2862196c6a8af9eb0025ee650252694013dd",
+            "target": "x86_64-unknown-linux-gnu",
+            "version": "v4.28.0-rc1"
+          },
+          "name": "Lean 4 and Lake (primary observed toolchain)"
+        },
+        {
+          "identity": {
+            "lake_version": "5.0.0-src+eb6cafb",
+            "repository": "leanprover/lean4",
+            "revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+            "target": "x86_64-unknown-linux-gnu",
+            "version": "v4.35.0"
+          },
+          "name": "Lean 4 and Lake (cross-checked newer release)"
+        },
+        {
+          "identity": {
+            "repository": "leanprover/elan",
+            "revision": "3d5138e1526a569a23901b8ee559032793cf445e",
+            "version": "4.2.1"
+          },
+          "name": "elan Lean version manager"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "3ef0c22cd",
+            "target": "x86_64-unknown-linux-gnu",
+            "version": "1.102.0-nightly"
+          },
+          "name": "rustc Unicode/Trojan Source lint comparator"
+        }
+      ],
+      "topics": [
+        "lean/runtime-escapes",
+        "lean/compiler-tcb",
+        "lake/execution-surfaces",
+        "tooling/elan",
+        "security/trust-boundaries",
+        "verification/audit"
       ]
     },
     "lean4-lake-incremental-caching-in-nix-and-ci": {
@@ -89597,6 +90084,128 @@
         "compilers/jit",
         "systems",
         "systems/concurrency"
+      ]
+    },
+    "python-shell-archive-and-git-tree-hygiene-traps-for-tcb-tooling": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "python/cpython",
+            "version": "3.13.18"
+          },
+          "name": "CPython"
+        },
+        {
+          "identity": {
+            "specification": "PEP 552",
+            "url": "https://peps.python.org/pep-0552/"
+          },
+          "name": "PEP 552 (Deterministic pycs)"
+        },
+        {
+          "identity": {
+            "specification": "PEP 706",
+            "url": "https://peps.python.org/pep-0706/"
+          },
+          "name": "PEP 706 (Filter for tarfile.extractall)"
+        },
+        {
+          "identity": {
+            "project": "GNU Bash",
+            "version": "5.3.9"
+          },
+          "name": "GNU Bash"
+        },
+        {
+          "identity": {
+            "project": "GNU tar",
+            "version": "1.35"
+          },
+          "name": "GNU tar"
+        },
+        {
+          "identity": {
+            "repository": "git/git",
+            "version": "2.56.1"
+          },
+          "name": "Git"
+        },
+        {
+          "identity": {
+            "repository": "jqlang/jq",
+            "version": "1.8.2"
+          },
+          "name": "jq"
+        },
+        {
+          "identity": {
+            "repository": "yaml/pyyaml",
+            "version": "6.0.3"
+          },
+          "name": "PyYAML"
+        },
+        {
+          "identity": {
+            "project": "GCC",
+            "version": "15.2.0"
+          },
+          "name": "GNU GCC"
+        },
+        {
+          "identity": {
+            "architecture": "x86_64",
+            "interface": "openat2(2) (Linux >= 5.6)",
+            "kernel_version": "7.1.6"
+          },
+          "name": "Linux kernel openat2 interface"
+        },
+        {
+          "identity": {
+            "specification": "RFC 8259",
+            "url": "https://datatracker.ietf.org/doc/html/rfc8259"
+          },
+          "name": "RFC 8259 (JSON Data Interchange Format)"
+        },
+        {
+          "identity": {
+            "specification": "YAML 1.2.2",
+            "url": "https://yaml.org/spec/1.2.2/"
+          },
+          "name": "YAML 1.2.2 Specification"
+        },
+        {
+          "identity": {
+            "specification": "TOML v1.0.0",
+            "url": "https://toml.io/en/v1.0.0"
+          },
+          "name": "TOML v1.0.0 Specification"
+        },
+        {
+          "identity": {
+            "format": "PAX extended headers",
+            "specification": "IEEE Std 1003.1-2024 (POSIX.1-2024) pax"
+          },
+          "name": "POSIX PAX Archive Format"
+        },
+        {
+          "identity": {
+            "advisories": "RUSTSEC-2025-0110, RUSTSEC-2025-0111, RUSTSEC-2026-0066, RUSTSEC-2026-0068",
+            "cves": "CVE-2025-62518, CVE-2026-32766, CVE-2026-33055"
+          },
+          "name": "Rust tar and async-tar Security Advisories"
+        }
+      ],
+      "topics": [
+        "build/reproducibility",
+        "security/archive-extraction",
+        "security/filesystem-toctou",
+        "security/parser-differentials",
+        "security/supply-chain",
+        "systems/elf-loader",
+        "tooling/bash",
+        "tooling/python",
+        "vcs/git"
       ]
     },
     "quic-packet-number-spaces-bbr-fluid-models-and-rocev2-pfc-deadlock-storms": {
@@ -125530,6 +126139,188 @@
         "lean/kernel-replay",
         "lean/olean",
         "compilers/tarjan-scc"
+      ]
+    },
+    "tcb-architecture-prior-art-delegation-gittuf-cargo-vet-and-rust-verifiers": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "gittuf/gittuf",
+            "revision": "f05be50b86dea05f961bde54761d09bd18f4c56c"
+          },
+          "name": "gittuf specification and implementation"
+        },
+        {
+          "identity": {
+            "doi": "10.14722/ndss.2025.241008",
+            "publication": "NDSS Symposium 2025"
+          },
+          "name": "gittuf NDSS 2025 paper"
+        },
+        {
+          "identity": {
+            "repository": "mozilla/cargo-vet",
+            "revision": "edb2365bdba26f4b68a9541e965e3cd1fd16da11"
+          },
+          "name": "cargo-vet supply-chain auditing tool"
+        },
+        {
+          "identity": {
+            "repository": "verus-lang/verus",
+            "revision": "c2e19315d036cd0764d30c7f1b487ef10695bbdc"
+          },
+          "name": "Verus Rust verifier and cargo-verus"
+        },
+        {
+          "identity": {
+            "repository": "model-checking/kani",
+            "revision": "2ab619d529aca4f3f24a175a4874adc0ae5b3f02"
+          },
+          "name": "Kani Rust model checker"
+        },
+        {
+          "identity": {
+            "repository": "creusot-rs/creusot",
+            "revision": "3e9a5bf8000b59f31458c2ef5bcc28b88b7d711e"
+          },
+          "name": "Creusot Rust deductive verifier"
+        },
+        {
+          "identity": {
+            "repository": "AeneasVerif/aeneas",
+            "revision": "0a8562fa5bf989a4ecfd7d89af51f6b70509142b"
+          },
+          "name": "Aeneas Rust verification toolchain"
+        },
+        {
+          "identity": {
+            "repository": "AeneasVerif/charon",
+            "revision": "9b4e63c09acd66c161d1402c8f16f0fc720e2985"
+          },
+          "name": "Charon MIR-to-LLBC frontend"
+        },
+        {
+          "identity": {
+            "doi": "10.1145/3656422",
+            "zenodo": "21636474"
+          },
+          "name": "RefinedRust foundational verifier papers and artifact"
+        },
+        {
+          "identity": {
+            "repository": "seL4/seL4",
+            "revision": "6afa59fbcddffdb7029ab5559c10a0cad5caaa74"
+          },
+          "name": "seL4 microkernel repository"
+        },
+        {
+          "identity": {
+            "repository": "seL4/l4v",
+            "revision": "302d892d9c2061cf81a74658fa692616c978b505"
+          },
+          "name": "seL4 L4.verified proof repository"
+        },
+        {
+          "identity": {
+            "repository": "seL4/verification-manifest",
+            "revision": "2bd73f43c1e60a995ab247ed6df825b8ff2474a5"
+          },
+          "name": "seL4 verification manifest"
+        },
+        {
+          "identity": {
+            "doi": "10.1145/2462156.2462183",
+            "publication": "PLDI 2013"
+          },
+          "name": "seL4 binary translation validation paper"
+        },
+        {
+          "identity": {
+            "repository": "leanprover/lean4",
+            "revision": "5e4354dad84268120db5611aac22741f655109ad"
+          },
+          "name": "Lean 4 compiler and kernel repository"
+        },
+        {
+          "identity": {
+            "repository": "leanprover-community/mathlib4",
+            "revision": "c023b122913af98d2d33f8f20ace221de3b6688b"
+          },
+          "name": "mathlib4 formal mathematics library"
+        },
+        {
+          "identity": {
+            "repository": "sigstore/root-signing",
+            "revision": "76fb086487d6f3777a43a4c058f4f19b8383d7c8"
+          },
+          "name": "Sigstore TUF root-signing repository"
+        },
+        {
+          "identity": {
+            "doi": "10.1145/1538788.1538814",
+            "publication": "Communications of the ACM, 2009"
+          },
+          "name": "CompCert verified compiler overview paper"
+        },
+        {
+          "identity": {
+            "doi": "10.1145/1993498.1993532",
+            "publication": "PLDI 2011"
+          },
+          "name": "Csmith empirical compiler bug study"
+        },
+        {
+          "identity": {
+            "repository": "bitcoin/bitcoin",
+            "revision": "f3136990412781b6d7e95ee34d405712fe6559a8"
+          },
+          "name": "Bitcoin Core Guix bootstrappable build scripts"
+        },
+        {
+          "identity": {
+            "repository": "bitcoin-core/guix.sigs",
+            "revision": "a1eea776d3eba1e292ed97e40ee345fc83930a4d"
+          },
+          "name": "Bitcoin Core Guix multi-party attestations repository"
+        },
+        {
+          "identity": {
+            "repository": "kpcyrd/rebuilderd",
+            "revision": "ade3aa81604b59410e39f04b10707c4ad26bc56a"
+          },
+          "name": "rebuilderd independent package rebuilder"
+        },
+        {
+          "identity": {
+            "doi": "10.1109/ICSE.2013.6606617",
+            "publication": "ICSE 2013"
+          },
+          "name": "Bacchelli and Bird ICSE 2013 modern code review study"
+        },
+        {
+          "identity": {
+            "doi": "10.1145/2491411.2491444",
+            "publication": "ESEC/FSE 2013"
+          },
+          "name": "Rigby and Bird ESEC/FSE 2013 peer review convergence study"
+        },
+        {
+          "identity": {
+            "cargo": "cargo 1.102.0-nightly (c07ac2c4d 2026-11-06)",
+            "target": "x86_64-unknown-linux-gnu",
+            "toolchain": "rustc 1.102.0-nightly (3ef0c22cd 2026-11-11)"
+          },
+          "name": "Rust Cargo crates.io dependency graph resolution"
+        }
+      ],
+      "topics": [
+        "verification/tcb-architecture",
+        "verification/rust-verifiers",
+        "security/delegation-and-anti-rollback",
+        "vcs/gittuf",
+        "cargo/vet-and-dependency-footprint",
+        "tooling/reproducible-builds-and-code-review"
       ]
     },
     "tcp-msg-zerocopy-errqueue-lifetimes-pcie-p2pdma-and-nvlink-peer-ordering": {

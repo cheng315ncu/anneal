@@ -1,0 +1,99 @@
+{
+  "topics": [
+    "build/scratch-builds",
+    "lean/export-format",
+    "lean/external-checkers",
+    "lean/kernel",
+    "rustc/build-economics",
+    "security/artifact-boundaries",
+    "verification/pcc",
+    "verification/statement-origin",
+    "verification/tcb"
+  ],
+  "subjects": [
+    {
+      "name": "Lean 4 toolchain (v4.35.0)",
+      "identity": {
+        "repository": "leanprover/lean4",
+        "revision": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "version": "v4.35.0"
+      }
+    },
+    {
+      "name": "Lean 4 toolchain (v4.28.0, .olean header reference)",
+      "identity": {
+        "repository": "leanprover/lean4",
+        "revision": "7e01a1bf5c70fc6167d49c345d3bf80596e9a79b",
+        "version": "v4.28.0"
+      }
+    },
+    {
+      "name": "lean4checker",
+      "identity": {
+        "repository": "leanprover/lean4checker",
+        "revision": "91a7f0e8e9dffe927089f5a6edcfeeb8a0e07709"
+      }
+    },
+    {
+      "name": "lean4export",
+      "identity": {
+        "repository": "leanprover/lean4export",
+        "revision": "26cd00e9c7aee06dffe313226ada0edafb58a717",
+        "format_version": "3.1.0"
+      }
+    },
+    {
+      "name": "nanoda_lib",
+      "identity": {
+        "repository": "ammkrn/nanoda_lib",
+        "revision": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+        "version": "0.4.33"
+      }
+    },
+    {
+      "name": "lean4lean",
+      "identity": {
+        "repository": "digama0/lean4lean",
+        "revision": "23fd0341e823a332ce5df21a1897c8afcbf34471",
+        "paper": "arXiv:2403.14064"
+      }
+    },
+    {
+      "name": "Comparator",
+      "identity": {
+        "repository": "leanprover/comparator",
+        "revision": "865edc14486c3388e9225daa971da8e157488c3e"
+      }
+    },
+    {
+      "name": "SafeVerify",
+      "identity": {
+        "repository": "GasStationManager/SafeVerify",
+        "revision": "b291b588a53999a7e837dda61c7dbfe8c550c814"
+      }
+    },
+    {
+      "name": "Rust compiler toolchain (x86_64-unknown-linux-gnu)",
+      "identity": {
+        "repository": "rust-lang/rust",
+        "revision": "3ef0c22cdb86ac42dc6b8f0f1ec36857daa6f2a1",
+        "version": "1.102.0-nightly"
+      }
+    },
+    {
+      "name": "Proof-Carrying Code (Necula 1997)",
+      "identity": {
+        "venue": "ACM POPL 1997",
+        "doi": "10.1145/263699.263712"
+      }
+    },
+    {
+      "name": "Foundational Proof-Carrying Code (Appel 2001)",
+      "identity": {
+        "venue": "IEEE LICS 2001",
+        "doi": "10.1109/LICS.2001.932501"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}
