@@ -811,6 +811,7 @@ noncomputable def operandListMentionsLocalV2 (lid : LocalId) :
 /-- Return `true` when `rv` mentions local `lid` in any operand or place. -/
 noncomputable def rvalueMentionsLocalV2 (lid : LocalId) : Rvalue → Bool
   | .use op | .useRetag op | .unaryOp _ op | .cast _ op _
+  | .reifyFnPtr _ op _
   | .repeat_ op _ _ | .aggregateRangeTo _ op | .aggregateRangeFrom _ op
   | .aggregateUnion _ _ op =>
     operandMentionsLocalV2 lid op
@@ -840,6 +841,10 @@ noncomputable def terminatorMentionsLocalV2 (lid : LocalId) :
   | .sysrootCall _ args dst _ _ | .callNe _ args dst _ _
   | .callVia _ _ args dst _ _ | .vtableCall _ _ args dst _ _ =>
     operandListMentionsLocalV2 lid args || placeMentionsLocalV2 lid dst
+  | .callIndirect func args dst _ _ =>
+    operandMentionsLocalV2 lid func ||
+      operandListMentionsLocalV2 lid args ||
+      placeMentionsLocalV2 lid dst
   | .drop place _ _ => placeMentionsLocalV2 lid place
 
 /-- Check static well-typedness of `.fakeAddressOf src` into unprojected local
@@ -1978,6 +1983,22 @@ mutual
 end
 
 
+mutual
+  /-- Whether `ty` contains a `MirTy.fnPtr` anywhere in its runtime value
+  representation (so its encoded bytes may carry reserved symbolic provenance
+  `some 0` or data provenance under `tbValBytesProvOk`). -/
+  noncomputable def tyHasFnPtrV2 : MirTy → Bool
+    | .fnPtr _ => true
+    | .array e _ | .option e | .recAdt _ e => tyHasFnPtrV2 e
+    | .tuple fs | .struct_ _ fs | .union_ _ fs | .adtEnum _ fs =>
+      tyListHasFnPtrV2 fs
+    | _ => false
+
+  noncomputable def tyListHasFnPtrV2 : List MirTy → Bool
+    | [] => false
+    | t :: ts => tyHasFnPtrV2 t || tyListHasFnPtrV2 ts
+end
+
 /-- Whether every byte in `bs` carries no pointer provenance
 (`OFFSET_IS_ADDR = false` CTFE check for non-pointer scalar/length words). -/
 noncomputable def tbBytesHaveNoProv (bs : List AllocByte) : Bool :=
@@ -1989,7 +2010,7 @@ mutual
   capacity/length, and fat-pointer length bytes must carry no provenance. -/
   noncomputable def tbValBytesProvOk (bytes : List AllocByte) (val : Val)
       (ty : MirTy) : Bool :=
-    if !tyHasRefV2 ty && !tyHasRawPtrTb ty && !tyHasDynV2 ty then
+    if !tyHasRefV2 ty && !tyHasRawPtrTb ty && !tyHasDynV2 ty && !tyHasFnPtrV2 ty then
       tbBytesHaveNoProv bytes
     else
       match val, ty with
@@ -1999,8 +2020,10 @@ mutual
       | .dynPtr _ _, .ref _ (.dynTrait _) | .dynPtr _ _, .rawPtr _ (.dynTrait _)
       | .dynMeta _, .dynMetadata _ =>
         true
-      | .ptr _, .ref _ _ | .ptr _, .rawPtr _ _ | .boxPtr _ Option.none, .box _ =>
+      | .ptr _, .ref _ _ | .ptr _, .rawPtr _ _ | .ptr _, .fnPtr _
+      | .boxPtr _ Option.none, .box _ =>
         true
+      | .tuple vs, .tuple fs => tbTupleBytesProvOk bytes 0 vs fs
       | .vec _ _ _, .vec _ =>
         tbBytesHaveNoProv (bytes.take 8) && tbBytesHaveNoProv ((bytes.drop vecLenOffsetV2).take 8)
       | .tuple vs, .struct_ l fs => tbFieldBytesProvOk bytes vs fs l.fieldOffsets
@@ -2061,6 +2084,21 @@ mutual
       tbValBytesProvOk ((bytes.drop off).take elemSize) v elem &&
         tbArrayBytesProvOk bytes (off + elemSize) elem elemSize vs
     | [] => true
+
+  noncomputable def tbTupleBytesProvOk (bytes : List AllocByte) (off : Nat) :
+      List Val → List MirTy → Bool
+    | v :: vs, f :: fs =>
+      match layoutOfTyV2 f with
+      | Option.some lay =>
+        let align := Nat.pow 2 lay.alignLog2
+        let alignedOff :=
+          if Nat.beq align 0 then off
+          else Nat.mul (Nat.div (off + align - 1) align) align
+        tbValBytesProvOk ((bytes.drop alignedOff).take lay.size) v f &&
+          tbTupleBytesProvOk bytes (alignedOff + lay.size) vs fs
+      | Option.none => false
+    | [], [] => true
+    | _, _ => false
 end
 
 /-- Verify CTFE `OFFSET_IS_ADDR = false` provenance discipline on memory bytes

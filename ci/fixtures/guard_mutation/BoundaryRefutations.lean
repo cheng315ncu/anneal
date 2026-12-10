@@ -1545,4 +1545,33 @@ theorem refute_boundary_tb_unsafe_call_discharges_safety_pre :
         dsimp only [strictUnsafeCalleeSafety] at hSafe
         cases hSafe
 
+/-- Guard `boundary_v2_terminator_calls_unsafe_indirect`:
+`terminatorCallsUnsafeV2` returns `true` for `.callIndirect` when the program
+contains an `unsafe fn` body, and `false` when all bodies are safe. -/
+theorem refute_boundary_v2_terminator_calls_unsafe_indirect :
+    let safeBody : Body := {
+      argumentCount := 0
+      locals := [.unit]
+      basicBlocks := [{ statements := [], terminator := .return_ }]
+      identity := "guard_mutation::safe_target"
+      isUnsafe := false
+    }
+    let unsafeBody : Body := { safeBody with
+      identity := "guard_mutation::unsafe_target"
+      isUnsafe := true
+    }
+    let term : TerminatorKind :=
+      .callIndirect (.copy ⟨1, []⟩) [] ⟨0, []⟩ (some 0) .continue_
+    let progUnsafe : Program := {
+      bodies := [safeBody, unsafeBody]
+      entryDefId := 0
+      pointerWidthBits := 64
+      mirProfileVersion := 2
+      scope := .crate
+    }
+    let progSafe : Program := { progUnsafe with bodies := [safeBody] }
+    terminatorCallsUnsafeV2 progUnsafe term = true ∧
+    terminatorCallsUnsafeV2 progSafe term = false :=
+  ⟨rfl, rfl⟩
+
 end GuardMutation

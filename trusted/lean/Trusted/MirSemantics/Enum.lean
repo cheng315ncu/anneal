@@ -846,7 +846,7 @@ noncomputable def isRefEnumTyV2 : MirTy → Bool
 
 mutual
   noncomputable def tyHasPtrOrRefLeafV2 : MirTy → Bool
-    | .ref _ _ | .rawPtr _ _ => true
+    | .ref _ _ | .rawPtr _ _ | .fnPtr _ | .dynTrait _ | .dynMetadata _ => true
     | .array elem _ => tyHasPtrOrRefLeafV2 elem
     | .option elem | .rangeTo elem | .rangeFrom elem | .range elem =>
       tyHasPtrOrRefLeafV2 elem
@@ -1356,9 +1356,19 @@ mutual
     -- of the same width (`FloatWidth.bitsWidth`).
     | .scalar sv, .float w => checkVal (.scalar sv) (.int w.bitsWidth false)
     | .unit, .fnDef _ => true
-    -- A function pointer is an opaque non-null pointer-sized address.
+    -- A function pointer is either an opaque non-null pointer-sized address
+    -- (`Val.scalar`, provenance-free) or a provenance-bearing pointer
+    -- (`Val.ptr` with reserved symbolic provenance `some 0` and non-zero
+    -- 1-based body index `callee + 1`, or non-null data provenance `some aid`
+    -- with `aid ≥ 1`).
     | .scalar sv, .fnPtr _ =>
       checkVal (.scalar sv) (.int .isize false) && !Nat.beq sv.bits.toNat 0
+    | .ptr p, .fnPtr _ =>
+      IntWidth.beq p.width .isize &&
+      match p.allocId with
+      | some 0 => !Nat.beq p.offsetBytes.toNat 0
+      | some _ => true
+      | none => false
     | .bool b, .bool => checkVal (.bool b) .bool
     | .char c, .char => checkVal (.char c) .char
     | .ordering ord, .ordering => checkVal (.ordering ord) .ordering
