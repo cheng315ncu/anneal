@@ -27081,6 +27081,49 @@
         "rustc/driver"
       ]
     },
+    "cargo-wrapper-precedence-rustc-private-and-patch-isolation": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "rust-lang/cargo",
+            "revision": "c07ac2c4d12237effc4b94f4543769b421790045",
+            "version": "1.102.0-nightly"
+          },
+          "name": "Cargo"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/cargo",
+            "revision": "ae8f06eb41b8c4a534d0f280f1b9d287f45ead73",
+            "version": "1.102.0-nightly"
+          },
+          "name": "Cargo"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "739adecd444342128b4ef32cbbd8352856cb1651",
+            "version": "1.102.0-nightly"
+          },
+          "name": "rustc"
+        }
+      ],
+      "topics": [
+        "build/hermeticity",
+        "build/isolation",
+        "cargo/build-scripts",
+        "cargo/config",
+        "cargo/lockfile",
+        "cargo/package",
+        "cargo/workspaces",
+        "rustc",
+        "rustc/mir",
+        "rustc/proc-macros",
+        "security/build-isolation",
+        "security/supply-chain"
+      ]
+    },
     "carry-free-gpu-swizzle-algebras-and-height-monotone-fp-error-bounds": {
       "observed_at": "2026-11-19",
       "subjects": [
