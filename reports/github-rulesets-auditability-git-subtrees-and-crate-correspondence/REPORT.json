@@ -1,0 +1,63 @@
+{
+  "topics": [
+    "vcs",
+    "vcs/github-rulesets",
+    "vcs/git-subtrees",
+    "cargo",
+    "cargo/packaging",
+    "security",
+    "security/provenance"
+  ],
+  "subjects": [
+    {
+      "name": "GitHub Docs & OpenAPI Schemas (fpt-2026-03-10, ghec-2026-03-10)",
+      "identity": {
+        "repository": "github/docs",
+        "revision": "e43a105e0a0072909887439042595461280982f0"
+      }
+    },
+    {
+      "name": "google/anneal public rulesets and merged PR API sample",
+      "identity": {
+        "repository": "google/anneal",
+        "revision": "f63dd962dcc1297e6cb68469443e1fe09df8414b"
+      }
+    },
+    {
+      "name": "rust-lang/rust non-admin public ruleset API sample",
+      "identity": {
+        "repository": "rust-lang/rust",
+        "revision": "e25a27c333ec51e8c440bb867f8f2995dcca69c3"
+      }
+    },
+    {
+      "name": "astral-sh/uv public tag ruleset API sample",
+      "identity": {
+        "repository": "astral-sh/uv",
+        "revision": "d228b22887770685ad2c1110e4d07105c0e3026a"
+      }
+    },
+    {
+      "name": "git CLI",
+      "identity": {
+        "version": "2.56.1.987.g2ec0ab4260-goog",
+        "sha256": "6901764ca19a6015d4602f61a3a7363d6b917b8ae9618bb5f1e29ed24cc0c73b"
+      }
+    },
+    {
+      "name": "cargo CLI (stable 1.100.0)",
+      "identity": {
+        "version": "1.100.0 (3acc79c0c 2026-11-05)",
+        "sha256": "84d55d77232a921da96bcf2e1f78532ef5c5221803aae4448d9e220d48ebd808"
+      }
+    },
+    {
+      "name": "cargo CLI (1.102.0-nightly)",
+      "identity": {
+        "version": "1.102.0-nightly (c07ac2c4d 2026-11-06)",
+        "sha256": "52959e2876ba1c6329a37407179f14bdb06175698585a78fc8c8d1e4c5bfcd5e"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

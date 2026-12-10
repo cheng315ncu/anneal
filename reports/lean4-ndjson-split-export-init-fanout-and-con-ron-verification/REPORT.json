@@ -1,0 +1,61 @@
+{
+  "topics": [
+    "lean",
+    "lean/external-checkers",
+    "lean/kernel",
+    "verification",
+    "compilers",
+    "security",
+    "security/tcb-hazards"
+  ],
+  "subjects": [
+    {
+      "name": "Lean 4 v4.35.0 lean binary",
+      "identity": {
+        "version": "4.35.0",
+        "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "sha256": "bf8d54e4714cc4b03d3f6bb34c83b7202b87e49c8bfcbff6895c085bb90ceb38"
+      }
+    },
+    {
+      "name": "lean4export (leanexport v3.1.0, Lean v4.35.0 toolchain)",
+      "identity": {
+        "exporter_version": "3.1.0",
+        "format_version": "3.1.0",
+        "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "sha256": "f6a6483d518a11b323c28b9bac176d2220df0e9fc3230833815db9586669c074"
+      }
+    },
+    {
+      "name": "con-ron (--verified Rust arena kernel checker, Lean v4.35.0 toolchain)",
+      "identity": {
+        "binary": "con-ron",
+        "allocator": "mimalloc",
+        "sha256": "60f4ca9fb9436c323789fa49aae33af6dcd1b9b54b43a66b461779ce79fd8eec"
+      }
+    },
+    {
+      "name": "nanoda_bin 0.4.19 (Lean v4.35.0 toolchain)",
+      "identity": {
+        "version": "0.4.19",
+        "sha256": "cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5"
+      }
+    },
+    {
+      "name": "leanchecker (Lean v4.35.0 toolchain)",
+      "identity": {
+        "binary": "leanchecker",
+        "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "sha256": "12c38901cdbfab178f1bf6145dd30012e9a3b2c11ca695292a5884fa3cbaddb6"
+      }
+    },
+    {
+      "name": "lean4lean (Lean v4.35.0 toolchain)",
+      "identity": {
+        "binary": "lean4lean",
+        "sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97"
+      }
+    }
+  ],
+  "observed_at": "2026-12-10"
+}

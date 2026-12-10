@@ -52676,6 +52676,69 @@
         "vcs/github"
       ]
     },
+    "github-rulesets-auditability-git-subtrees-and-crate-correspondence": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "repository": "github/docs",
+            "revision": "e43a105e0a0072909887439042595461280982f0"
+          },
+          "name": "GitHub Docs & OpenAPI Schemas (fpt-2026-03-10, ghec-2026-03-10)"
+        },
+        {
+          "identity": {
+            "repository": "google/anneal",
+            "revision": "f63dd962dcc1297e6cb68469443e1fe09df8414b"
+          },
+          "name": "google/anneal public rulesets and merged PR API sample"
+        },
+        {
+          "identity": {
+            "repository": "rust-lang/rust",
+            "revision": "e25a27c333ec51e8c440bb867f8f2995dcca69c3"
+          },
+          "name": "rust-lang/rust non-admin public ruleset API sample"
+        },
+        {
+          "identity": {
+            "repository": "astral-sh/uv",
+            "revision": "d228b22887770685ad2c1110e4d07105c0e3026a"
+          },
+          "name": "astral-sh/uv public tag ruleset API sample"
+        },
+        {
+          "identity": {
+            "sha256": "6901764ca19a6015d4602f61a3a7363d6b917b8ae9618bb5f1e29ed24cc0c73b",
+            "version": "2.56.1.987.g2ec0ab4260-goog"
+          },
+          "name": "git CLI"
+        },
+        {
+          "identity": {
+            "sha256": "84d55d77232a921da96bcf2e1f78532ef5c5221803aae4448d9e220d48ebd808",
+            "version": "1.100.0 (3acc79c0c 2026-11-05)"
+          },
+          "name": "cargo CLI (stable 1.100.0)"
+        },
+        {
+          "identity": {
+            "sha256": "52959e2876ba1c6329a37407179f14bdb06175698585a78fc8c8d1e4c5bfcd5e",
+            "version": "1.102.0-nightly (c07ac2c4d 2026-11-06)"
+          },
+          "name": "cargo CLI (1.102.0-nightly)"
+        }
+      ],
+      "topics": [
+        "vcs",
+        "vcs/github-rulesets",
+        "vcs/git-subtrees",
+        "cargo",
+        "cargo/packaging",
+        "security",
+        "security/provenance"
+      ]
+    },
     "gkat-bigkat-coalgebraic-automata-and-decidable-cfg-alignment": {
       "observed_at": "2026-11-19",
       "subjects": [
@@ -67436,6 +67499,67 @@
         "lake/readonly-dependencies",
         "lean/olean",
         "tooling/ci"
+      ]
+    },
+    "lean4-ndjson-split-export-init-fanout-and-con-ron-verification": {
+      "observed_at": "2026-12-10",
+      "subjects": [
+        {
+          "identity": {
+            "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+            "sha256": "bf8d54e4714cc4b03d3f6bb34c83b7202b87e49c8bfcbff6895c085bb90ceb38",
+            "version": "4.35.0"
+          },
+          "name": "Lean 4 v4.35.0 lean binary"
+        },
+        {
+          "identity": {
+            "exporter_version": "3.1.0",
+            "format_version": "3.1.0",
+            "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+            "sha256": "f6a6483d518a11b323c28b9bac176d2220df0e9fc3230833815db9586669c074"
+          },
+          "name": "lean4export (leanexport v3.1.0, Lean v4.35.0 toolchain)"
+        },
+        {
+          "identity": {
+            "allocator": "mimalloc",
+            "binary": "con-ron",
+            "sha256": "60f4ca9fb9436c323789fa49aae33af6dcd1b9b54b43a66b461779ce79fd8eec"
+          },
+          "name": "con-ron (--verified Rust arena kernel checker, Lean v4.35.0 toolchain)"
+        },
+        {
+          "identity": {
+            "sha256": "cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5",
+            "version": "0.4.19"
+          },
+          "name": "nanoda_bin 0.4.19 (Lean v4.35.0 toolchain)"
+        },
+        {
+          "identity": {
+            "binary": "leanchecker",
+            "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+            "sha256": "12c38901cdbfab178f1bf6145dd30012e9a3b2c11ca695292a5884fa3cbaddb6"
+          },
+          "name": "leanchecker (Lean v4.35.0 toolchain)"
+        },
+        {
+          "identity": {
+            "binary": "lean4lean",
+            "sha256": "baaec030a70c78562ced2c75866ab0d2410e81ce680b835179ed16570ad5ef97"
+          },
+          "name": "lean4lean (Lean v4.35.0 toolchain)"
+        }
+      ],
+      "topics": [
+        "lean",
+        "lean/external-checkers",
+        "lean/kernel",
+        "verification",
+        "compilers",
+        "security",
+        "security/tcb-hazards"
       ]
     },
     "lean4-realizeconst-diamond-collisions-chunked-mir-ast-and-olean-rss-scaling": {
